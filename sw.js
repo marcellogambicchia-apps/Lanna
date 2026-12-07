@@ -1,61 +1,87 @@
-/* Wallet-PRO 3.0.0: precache verificata, navigazione protetta, offline. */
-const CACHE_NAME = 'wallet-pro-v300-20261118';
-const ESSENTIAL = ['./index.html','./vendor/pdf.mjs','./vendor/pdf.worker.mjs',
- './vendor/xlsx.full.min.js','./vendor/tesseract.min.js','./vendor/worker.min.js',
- './vendor/tesseract-core.wasm.js','./vendor/tesseract-core.wasm',
- './vendor/lang/ita.traineddata.gz','./vendor/lang/eng.traineddata.gz'];
-const OPTIONAL = ['./','./manifest.json','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
-const ROOT = new URL('./', self.registration.scope);
-const HOME = new URL('index.html', ROOT).pathname;
-function isHome(path){ return path === ROOT.pathname || path === HOME; }
-async function cacheOne(cache,path){
- const req = new Request(new URL(path,ROOT),{cache:'reload'});
- const response = await fetch(req);
- if(!response.ok || response.type === 'opaque') throw new Error('Risorsa offline non disponibile: '+path+' HTTP '+response.status);
- await cache.put(req,response);
+/* Lanna Web: precache integrale verificata per scope. Non modifica gli archivi locali. */
+const HASH=Object.freeze({
+  "./apple-touch-icon.png": "997091af8d81f51c14414f7a4f8ed5b3ca6e493f34c16c07ea1bc01d2aa3e882",
+  "./assets/lanna-web-push.js": "b4860d4f6b5226a5c2ec8a69a0e0b2b9e11a3cbbfc2e28f8aa004ffc6553eeb2",
+  "./assets/lanna-web.js": "a541b611be444118241c5e57efc531c70c8fb297cda7ba6ba57aef5e66b943f8",
+  "./assets/notifiche-locali-5.0.0.js": "96b0527c295207e384107621d3a222260500b501b93929e39f4f692be8604a7e",
+  "./assets/onesignal-config-5.0.0.js": "60f4c02f62e8cd0f88eb2c582e00d5b49cda38eb45bd61d3ab42cc3cd3cccb0c",
+  "./icon-192.png": "268f9be64d348b78bf444765097675b5290a15c163fcf5cdec8f82fcc9a40b81",
+  "./icon-512.png": "9adf494fb4c9dee10bbd231b7403d47a8b69cbea7c4a554e3db594e71f6774b4",
+  "./index.html": "dac66b60b064cd1ba1cff6d282d69bbf54a4e234d5a8cc39d0224e531db012d5",
+  "./lanna-intro.mp4": "5814e0164ed7cf21575e1673ebbef3438186ca4f5aa0e33aa281ef09cd8a897f",
+  "./manifest.webmanifest": "bfd8ebe8a30f328dcd00a2db72c1f9e4e64f2d6d67c13fdd9f7ff6f625353e1d",
+  "./sounds28/lanna-bell-chat.wav": "055d8eae804188c7ce571e0b84636cb38d0a56f0f676f3ae0eb3a1a4e38b7d3a",
+  "./sounds28/lanna-bell-send.wav": "b5feec57a2fe84314aeb5ccb1d173f51f24110b06efb21aa7340ed52c9a55677",
+  "./sounds28/lanna-bell.wav": "cca9fb0ca724acb2c00e41b269ba0333a258bdb057d0087368364ec08f005310",
+  "./sounds28/lanna-classic.wav": "3ffee309c59766b14920a28e6856a55a30765afb68f0d31aad7823157ecfa308",
+  "./sounds28/lanna-crystal-chat.wav": "9f9fcb56783c718261807889ce1c484d62e0db43b02a23f199fad1e573a42a0c",
+  "./sounds28/lanna-crystal-send.wav": "9aaff9d99fa27c3f7c5d268e65ee2b8566be9f66c90882c84c1f667029c7f37a",
+  "./sounds28/lanna-crystal.wav": "2faa5877aebc289763bf95bb5b1a808286afa7f90ad68c38dfb70ed9107866ad",
+  "./sounds28/lanna-drop-chat.wav": "1e19e204e868ab5b9036509ff5e6fd28b68b1449a7f7f2ee36d3d9650bacebf0",
+  "./sounds28/lanna-drop-send.wav": "6455908ff7b45d454924cad54f56575cb75b21a63c69ddf74bb894a904d4b8d4",
+  "./sounds28/lanna-drop.wav": "91f8dd52fb92b95318be120a0627885703cc6f6bb1767e9fe2c1cc2231d2dd12",
+  "./sounds28/lanna-soft-chat.wav": "28c4b093711c8fde140d54d9e97308cfb5648a57026376fb4f84b970506b8c52",
+  "./sounds28/lanna-soft-send.wav": "dc951073cd84c13e838832d7c1895db2ff93c7f834ee41f5337bc63b0f84f2cb",
+  "./sounds28/lanna-soft.wav": "3b7c60d822ecb0e713a43c280cb331384f83932934207ef63287582bdceb3027",
+  "./sounds28/lanna-wood-chat.wav": "492696ed07f444bc792aeb4dae5781f73507e1cf709f463897580aced6ced685",
+  "./sounds28/lanna-wood-send.wav": "2af3be85af068014b2688d35d94cee7b8b6f6c0fd998e9687b9c3e661907504d",
+  "./sounds28/lanna-wood.wav": "80536382d323d86b07f0406d41ecc8963e6164310eb8fe4d2825a6d52ed4cf02",
+  "./vendor/SheetJS-0.20.3-LICENSE": "4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64",
+  "./vendor/Tesseract-Core-4.0.4-LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+  "./vendor/lang/Tessdata-Fast-COPYRIGHT.txt": "33fb8161898e34fcf5c6b8585d6be97642d7e8f34a922e783c6c5c970d0b09ad",
+  "./vendor/lang/eng.traineddata.gz": "75d12471a3f70f776364ddbbeb5032cce3e5457df4e7c3515cf2dfa08cb2e3c5",
+  "./vendor/lang/ita.traineddata.gz": "02cdb2adc096f65d5f746a5dd7c909497e113a86ed8a1a0fb19518e0955974a6",
+  "./vendor/pdf.mjs": "f1ee2b86d34109a9d3475b23f26882e1c8df38e051a74e4f1e8fd72c9a51885a",
+  "./vendor/pdf.worker.mjs": "43710009ea26bfbcb615524946e46e3aaf8ad927514f5e465e8ff6d18044ffe9",
+  "./vendor/tesseract-core.wasm": "a26ae92906331aa6303bda75e940ed56ae7d3f80ee60ad4074572405b25a83f7",
+  "./vendor/tesseract-core.wasm.js": "c7309ce105c085c6afffc18090d29a271c4991526a179b0a78b61ee708f5a09d",
+  "./vendor/tesseract.min.js": "99d4a84071a4d6c084a1a2a32f4df9a2290b2ad7da8270ee5d4fb152333e7440",
+  "./vendor/tesseract.min.js.LICENSE.txt": "cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2",
+  "./vendor/worker.min.js": "c1c22bcc747e414ed95e12c99a2480740bfd6ba038836edc8f28df836825fdcf",
+  "./vendor/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
+  "./vendor/xlsx.full.min.js": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
+});
+const VERSION="50e842bb47bd";
+const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
+const absolute=p=>new URL(p,ROOT);
+const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
+const HOME=absolute('./index.html');
+async function load(path) {
+ const req=new Request(absolute(path),{cache:'reload',credentials:'same-origin',redirect:'error'}),res=await fetch(req);
+ if(!res.ok||res.type==='opaque')throw Error('Risorsa non disponibile: '+path);
+ const buf=await res.clone().arrayBuffer();
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(digest!==HASH[path])throw Error('Risorsa non integra: '+path);
+ return res;
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
- const cache=await caches.open(CACHE_NAME);
- try {
-  await Promise.all(ESSENTIAL.map(path=>cacheOne(cache,path)));
-  await Promise.allSettled(OPTIONAL.map(path=>cacheOne(cache,path)));
-  await self.skipWaiting();
- } catch(e) { console.error('Wallet-PRO: installazione cache offline non riuscita', e); await caches.delete(CACHE_NAME); throw e; }
+ const cache=await caches.open(CACHE);
+ try{const outcomes=await Promise.allSettled(Object.keys(HASH).map(async p=>cache.put(absolute(p),await load(p))));
+ const bad=outcomes.find(x=>x.status==='rejected');if(bad)throw bad.reason;
+ await self.skipWaiting();}catch(e){await caches.delete(CACHE);throw e;}
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- const keys=await caches.keys();
- await Promise.all(keys.filter(k=>(k.startsWith('wallet-pro-test-')||k.startsWith('wallet-pro-v'))&&k!==CACHE_NAME).map(k=>caches.delete(k)));
+ for(const key of await caches.keys())if(key!==CACHE&&key.startsWith(PREFIX))await caches.delete(key);
  await self.clients.claim();
 })()));
+async function range(response,value) {
+ const m=/^bytes=(\d*)-(\d*)$/.exec(value);if(!m||(!m[1]&&!m[2]))return response;
+ const b=await response.arrayBuffer(),n=b.byteLength;
+ const suffix=m[1]==='',start=suffix?Math.max(0,n-Number(m[2])):Number(m[1]);
+ const end=suffix||m[2]===''?n-1:Math.min(Number(m[2]),n-1);
+ if(start>=n||end<start)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+n}});
+ const headers=new Headers(response.headers);headers.delete('Content-Encoding');headers.set('Content-Range','bytes '+start+'-'+end+'/'+n);headers.set('Content-Length',String(end-start+1));headers.set('Accept-Ranges','bytes');
+ return new Response(b.slice(start,end+1),{status:206,headers});
+}
 self.addEventListener('fetch',event=>{
- const req=event.request;
- if(req.method!=='GET')return;
- const url=new URL(req.url);
- if(url.origin!==self.location.origin || !url.pathname.startsWith(ROOT.pathname))return;
- if(req.mode==='navigate'){
-  if(!isHome(url.pathname))return;
-  event.respondWith((async()=>{
-   const cache=await caches.open(CACHE_NAME);
-   try {
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),5000);
-    let res;
-    try { res=await fetch(new Request(req,{cache:'no-store',signal:controller.signal})); }
-    finally { clearTimeout(timeout); }
-    if(res.ok&&res.type==='basic') await cache.put(new URL('index.html',ROOT),res.clone());
-    return res;
-   }catch(e){return (await cache.match(new URL('index.html',ROOT)))||Response.error();}
-  })());return;
- }
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==ROOT.origin||!u.pathname.startsWith(ROOT.pathname))return;
+ if(u.searchParams.has('walletpro_check'))return;
+ const p=req.mode==='navigate'&&(u.pathname===ROOT.pathname||u.pathname===HOME.pathname)?'./index.html':list.get(u.pathname);
+ if(!p)return;
  event.respondWith((async()=>{
-  const cache=await caches.open(CACHE_NAME);
-  const match=await cache.match(req,{ignoreSearch:true});
-  if(match)return match;
-  const response=await fetch(req);
-  if(response.ok&&response.type==='basic') {
-   try { await cache.put(req,response.clone()); }
-   catch(e) { console.error('Wallet-PRO: impossibile memorizzare una risorsa statica',e); }
-  }
-  return response;
+  const cache=await caches.open(CACHE),k=absolute(p);let hit=await cache.match(k);
+  if(!hit){try{hit=await load(p);await cache.put(k,hit.clone());}catch{return new Response('Risorsa non disponibile',{status:503});}}
+  const r=req.headers.get('Range');return r&&p.endsWith('.mp4')?range(hit,r):hit;
  })());
 });

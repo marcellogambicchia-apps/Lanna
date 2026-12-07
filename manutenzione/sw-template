@@ -1,0 +1,43 @@
+const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
+const absolute=p=>new URL(p,ROOT);
+const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
+const HOME=absolute('./index.html');
+async function load(path) {
+ const req=new Request(absolute(path),{cache:'reload',credentials:'same-origin',redirect:'error'}),res=await fetch(req);
+ if(!res.ok||res.type==='opaque')throw Error('Risorsa non disponibile: '+path);
+ const buf=await res.clone().arrayBuffer();
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(digest!==HASH[path])throw Error('Risorsa non integra: '+path);
+ return res;
+}
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ try{const outcomes=await Promise.allSettled(Object.keys(HASH).map(async p=>cache.put(absolute(p),await load(p))));
+ const bad=outcomes.find(x=>x.status==='rejected');if(bad)throw bad.reason;
+ await self.skipWaiting();}catch(e){await caches.delete(CACHE);throw e;}
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key!==CACHE&&key.startsWith(PREFIX))await caches.delete(key);
+ await self.clients.claim();
+})()));
+async function range(response,value) {
+ const m=/^bytes=(\d*)-(\d*)$/.exec(value);if(!m||(!m[1]&&!m[2]))return response;
+ const b=await response.arrayBuffer(),n=b.byteLength;
+ const suffix=m[1]==='',start=suffix?Math.max(0,n-Number(m[2])):Number(m[1]);
+ const end=suffix||m[2]===''?n-1:Math.min(Number(m[2]),n-1);
+ if(start>=n||end<start)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+n}});
+ const headers=new Headers(response.headers);headers.delete('Content-Encoding');headers.set('Content-Range','bytes '+start+'-'+end+'/'+n);headers.set('Content-Length',String(end-start+1));headers.set('Accept-Ranges','bytes');
+ return new Response(b.slice(start,end+1),{status:206,headers});
+}
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||u.origin!==ROOT.origin||!u.pathname.startsWith(ROOT.pathname))return;
+ if(u.searchParams.has('walletpro_check'))return;
+ const p=req.mode==='navigate'&&(u.pathname===ROOT.pathname||u.pathname===HOME.pathname)?'./index.html':list.get(u.pathname);
+ if(!p)return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE),k=absolute(p);let hit=await cache.match(k);
+  if(!hit){try{hit=await load(p);await cache.put(k,hit.clone());}catch{return new Response('Risorsa non disponibile',{status:503});}}
+  const r=req.headers.get('Range');return r&&p.endsWith('.mp4')?range(hit,r):hit;
+ })());
+});
