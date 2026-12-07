@@ -1,4 +1,4 @@
-/* Prova WebRTC per Pages. Nessun servizio di segnalazione e nessun dato reale. */
+/* Conto condiviso su Pages: associazione WebRTC a due QR. Nessun archivio letto o scritto. */
 (()=>{
 'use strict';
 const ui=document.getElementById('lannaWifiLab'), isPages=location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/');
@@ -7,36 +7,68 @@ if(!ui||(!isPages&&!isTest))return;
 ui.hidden=false;
 const $=id=>document.getElementById(id);
 const btn=name=>ui.querySelector('[data-lwl="'+name+'"]');
-const code=$('lwl-code'), status=$('lwl-status'), panel=ui.querySelector('.wp-budget-content');
-code.hidden=true;panel.querySelector('label[for=lwl-code]').hidden=true;
-const create=btn('create'), use=btn('join'), add=btn('sample'), leave=btn('leave');
-create.textContent='Mostra QR di invito';use.textContent='Usa codice';leave.textContent='Termina prova';
-panel.querySelector('p').textContent='Prova sullo stesso Wi‑Fi. Solo movimenti fittizi; il conto vero non viene aperto.';
-const area=document.createElement('div');area.className='lwl-pages-fields';
-const label=document.createElement('label');label.htmlFor='lwl-in';label.textContent='Codice ricevuto (invito o risposta)';
-const input=document.createElement('textarea');input.id=label.htmlFor;input.rows=2;input.className='form-input';input.spellcheck=false;input.autocapitalize='off';input.maxLength=20000;
-const outLabel=document.createElement('label');outLabel.htmlFor='lwl-out';outLabel.textContent='Codice da passare all’altro telefono';
-const output=document.createElement('textarea');output.id=outLabel.htmlFor;output.rows=2;output.readOnly=true;output.className='form-input';
-const copy=document.createElement('button');copy.type='button';copy.className='btn';copy.textContent='Copia codice';copy.hidden=true;
-const note=document.createElement('p');note.className='row-sub';note.textContent='Scambia i codici solo con la persona accanto. Se chiudi o ricarichi la pagina, rifai l’abbinamento.';
-const manual=document.createElement('details'), manualTitle=document.createElement('summary');
-manual.className='lwl-manual';manualTitle.textContent='Codice manuale';manual.append(manualTitle,area);
-area.append(label,input,outLabel,output,copy,use);status.before(manual);
+const status=$('lwl-status'), panel=ui.querySelector('.wp-budget-content');
+const create=btn('create');
+let outgoing='',connected=false;
+const nameKey='lanna-web-shared-account-name-v1:'+location.pathname.replace(/index[.]html$/,'');
+const translate=(it,en)=>window.LannaLocale?.language()==='en'?en:it;
+const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,48);
+let accountName='';
+try{accountName=cleanName(localStorage.getItem(nameKey));}catch(_){}
+const nameForm=document.createElement('form');nameForm.className='lwl-account-form';
+const nameLabel=document.createElement('label');nameLabel.htmlFor='lwl-account-name';
+const nameField=document.createElement('input');nameField.id='lwl-account-name';nameField.className='form-input';nameField.type='text';nameField.maxLength=48;nameField.value=accountName;nameField.autocomplete='off';
+const saveName=document.createElement('button');saveName.type='submit';saveName.className='mini-btn';
+const nameStatus=document.createElement('p');nameStatus.className='row-sub';nameStatus.setAttribute('role','status');
+nameForm.append(nameLabel,nameField,saveName,nameStatus);
+panel.prepend(nameForm);
+const movs=['incomeList','speseList'].map(id=>{
+ const anchor=$(id);if(!anchor)return null;
+ const card=document.createElement('div');card.className='list-card lwl-movement-card';
+ const row=document.createElement('div');row.className='lwl-movement-row';
+ const copy=document.createElement('div'), label=document.createElement('strong'), sub=document.createElement('div');
+ sub.className='row-sub';sub.setAttribute('role','status');
+ const button=document.createElement('button');button.type='button';button.className='mini-btn';
+ button.onclick=()=>window.lannaOpenSharedSettingsWeb?.();
+ copy.append(label,sub);row.append(copy,button);card.append(row);anchor.before(card);
+ return {label,sub,button,card,kind:id==='incomeList'?'in':'out'};
+}).filter(Boolean);
+function updateName(){
+ nameLabel.textContent=translate('Nome del conto condiviso','Shared account name');
+ nameField.placeholder=translate('Es. Conto famiglia','E.g. Family account');
+ saveName.textContent=translate('Salva nome','Save name');
+ for(const {label,sub,button} of movs){
+  label.textContent=accountName||translate('Conto condiviso','Shared account');
+  sub.textContent=connected?translate('Telefoni collegati','Phones connected'):translate('Telefoni non collegati','Phones not connected');
+  button.textContent=connected?translate('Apri','Open'):translate('Collega','Connect');
+  button.setAttribute('aria-label',connected?translate('Apri Conto condiviso','Open Shared account'):translate('Collega i telefoni','Connect phones'));
+ }
+}
+nameForm.addEventListener('submit',e=>{
+ e.preventDefault();
+ const value=cleanName(nameField.value);
+ try{
+  if(value)localStorage.setItem(nameKey,value);else localStorage.removeItem(nameKey);
+  accountName=value;nameField.value=value;updateName();
+  nameStatus.textContent=translate('Nome aggiornato in Movimenti.','Name updated in Transactions.');
+ }catch(_){nameStatus.textContent=translate('Il browser non ha salvato il nome.','Your browser did not save the name.');}
+});
+window.addEventListener('lanna:language-changed',updateName);
+updateName();
 const qrBox=document.createElement('figure'), qrGraphic=document.createElement('div'), qrCaption=document.createElement('figcaption');
 qrBox.className='lwl-qr-pages';qrBox.hidden=true;qrGraphic.setAttribute('role','img');
 qrBox.append(qrGraphic,qrCaption);
-const scan=document.createElement('button');scan.type='button';scan.className='btn';scan.id='lwl-scan';scan.textContent='Scansiona QR';
+const scan=document.createElement('button');scan.type='button';scan.className='mini-btn';scan.id='lwl-scan';scan.textContent='Scansiona QR';
 create.after(scan);
 const camera=document.createElement('div'), video=document.createElement('video'), stopCam=document.createElement('button');
 camera.className='lwl-camera';camera.hidden=true;
 video.playsInline=true;video.muted=true;video.autoplay=true;video.setAttribute('aria-label','Inquadra il QR di Lanna');
-stopCam.type='button';stopCam.className='btn';stopCam.textContent='Chiudi fotocamera';
+stopCam.type='button';stopCam.className='mini-btn';stopCam.textContent='Chiudi fotocamera';
 camera.append(video,stopCam);
-manual.before(qrBox,camera);status.after(note);
+status.before(qrBox,camera);
 const say=t=>{status.textContent=t;};
-const demo=[['Spesa di prova',-1250],['Entrata di prova',5000],['Utenza di prova',-1990]], fmt=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}), ids=new Set();
 const hex=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
-let p=null, ch=null, room='', waiting=false, busy=false;
+let p=null, ch=null, room='', waiting=false, busy=false, deadline=0;
 let stream=null, cameraAttempt=0, frame=0, scanOnce=false, lastFrame=0;
 const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
 function stopCamera(){
@@ -55,7 +87,7 @@ async function compact(raw){
 }
 async function expand(raw){
  if(!raw.startsWith('LQ1:'))return raw;
- if(raw.length>3800||typeof DecompressionStream!=='function')throw Error('QR non supportato qui. Usa il codice manuale.');
+ if(raw.length>3800||typeof DecompressionStream!=='function')throw Error('QR non supportato da questo browser.');
  let packed;
  try{packed=Uint8Array.from(atob(raw.slice(4)),x=>x.charCodeAt(0));}catch(_){throw Error('QR non valido.');}
  const reader=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
@@ -68,16 +100,16 @@ async function expand(raw){
  }finally{await reader.cancel().catch(()=>{});}
 }
 async function showQR(raw,isReply){
- if(!raw||typeof window.qrcode!=='function'){manual.open=true;return;}
+ if(!raw||typeof window.qrcode!=='function')throw Error('Generazione del QR non disponibile.');
  try{
   const encoded=await compact(raw);
-  if(output.value!==raw)return;
+  if(outgoing!==raw)return;
   const qr=window.qrcode(0,'M');qr.addData(encoded,'Byte');qr.make();
   qrGraphic.innerHTML=qr.createSvgTag({cellSize:4,margin:16,scalable:true});
   qrGraphic.setAttribute('aria-label',isReply?'QR di risposta':'QR di invito');
   qrCaption.textContent=isReply?'Mostra questo QR al primo telefono.':'Scansiona questo QR con Lanna sul secondo telefono.';
   qrBox.hidden=false;
- }catch(_){manual.open=true;say('Questo invito non entra in un QR. Usa il codice manuale.');}
+ }catch(_){throw Error('Non riesco a mostrare il QR. Riprova.');}
 }
 function nextFrame(time){
  if(!stream)return;
@@ -95,8 +127,8 @@ function nextFrame(time){
  frame=requestAnimationFrame(nextFrame);
 }
 scan.onclick=async()=>{
- if(busy||use.disabled)return;
- if(typeof window.jsQR!=='function'||!navigator.mediaDevices?.getUserMedia||!ctx){manual.open=true;say('Fotocamera non disponibile. Usa il codice manuale.');return;}
+ if(scan.disabled)return;
+ if(typeof window.jsQR!=='function'||!navigator.mediaDevices?.getUserMedia||!ctx){say('Fotocamera non disponibile. Apri Lanna in Safari e riprova.');return;}
  stopCamera();
  const attempt=cameraAttempt;
  camera.hidden=false;say('Inquadra il QR mostrato dall’altro telefono.');
@@ -105,7 +137,7 @@ scan.onclick=async()=>{
   if(attempt!==cameraAttempt){media.getTracks().forEach(t=>t.stop());return;}
   stream=media;video.srcObject=media;await video.play();
   if(attempt===cameraAttempt)frame=requestAnimationFrame(nextFrame);
- }catch(_){if(attempt===cameraAttempt){stopCamera();manual.open=true;say('Fotocamera non disponibile o permesso negato. Usa il codice manuale.');}}
+ }catch(_){if(attempt===cameraAttempt){stopCamera();say('Consenti l’accesso alla fotocamera e riprova.');}}
 };
 stopCam.onclick=()=>stopCamera();
 window.addEventListener('pagehide',stopCamera);
@@ -115,50 +147,43 @@ const options=document.getElementById('view-impostazioni');
 if(options)new MutationObserver(()=>{if(!options.classList.contains('active')||ui.classList.contains('settings-hidden-c'))stopCamera();}).observe(options,{attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>{if(ui.classList.contains('settings-hidden-c'))stopCamera();}).observe(ui,{attributes:true,attributeFilter:['class']});
 function render(){
- let cents=0;
- $('lwl-entries').replaceChildren(...[...ids].sort().map(id=>{const [name,n]=demo[Number(id.at(-1))];cents+=n;
-  const li=document.createElement('li');li.textContent=name+' · '+fmt.format(n/100);return li;}));
- $('lwl-total').textContent='Saldo di prova: '+fmt.format(cents/100);
+ connected=ch?.readyState==='open';
+ updateName();
+ create.hidden=connected;
+ scan.hidden=connected;
  create.disabled=busy||!!p||typeof RTCPeerConnection!=='function';
- use.disabled=busy||ch?.readyState==='open'||(!!p&&!waiting)||typeof RTCPeerConnection!=='function';
- add.disabled=ch?.readyState!=='open'||ids.size>=250;
- leave.disabled=!p||busy;
- copy.hidden=!output.value;
- scan.disabled=use.disabled;
+ scan.disabled=busy||connected||(!!p&&!waiting)||typeof RTCPeerConnection!=='function';
+ renderFlow();
 }
 function reset(){
- const last=p;p=null;ch=null;last?.close();room='';waiting=false;output.value='';input.value='';ids.clear();clearQR();stopCamera();render();
+ clearTimeout(deadline);
+ compatible=false;assembly=null;sending='';info='';
+ const last=p;p=null;ch=null;last?.close();room='';waiting=false;outgoing='';clearQR();stopCamera();render();
 }
-function share(){if(ch?.readyState==='open')ch.send(JSON.stringify({version:1,ids:[...ids]}));}
+function watch(owner){
+ clearTimeout(deadline);
+ deadline=setTimeout(()=>{if(p===owner&&ch?.readyState!=='open'){reset();say('Collegamento non riuscito. Controlla il Wi-Fi e genera un nuovo invito.');}},90000);
+}
 function link(channel,owner){
  if(channel.label!=='lanna-pages-demo'){channel.close();return;}
  ch=channel;
- channel.onopen=()=>{if(p!==owner)return;waiting=false;clearQR();stopCamera();say('Connessi via Wi‑Fi · conto di prova');render();share();};
- channel.onclose=()=>{if(p===owner){say('Collegamento chiuso. Termina la prova e crea un nuovo invito.');render();}};
- channel.onmessage=({data})=>{
-  if(p!==owner||typeof data!=='string'||data.length>12000)return;
-  try {
-   const d=JSON.parse(data);
-   if(d?.version!==1||!Array.isArray(d.ids)||d.ids.length>250||!d.ids.every(id=>typeof id==='string'&&/^[a-f0-9]{24}:[0-2]$/.test(id)))return;
-   const n=ids.size;
-   for(const id of d.ids)if(ids.size<250)ids.add(id);
-   if(ids.size!==n){render();share();}
-  }catch(_){}
- };
+ channel.onopen=()=>{if(p!==owner)return;clearTimeout(deadline);waiting=false;clearQR();stopCamera();say('Telefoni collegati via Wi-Fi.');render();direct('hello');};
+ channel.onmessage=e=>onMoveMessage(owner,e);
+ channel.onclose=()=>{if(p===owner){reset();say('Telefoni scollegati. Puoi creare un nuovo QR.');}};
 }
 function start(){
  const owner=p=new RTCPeerConnection({iceServers:[]});
  owner.ondatachannel=e=>{if(p===owner)link(e.channel,owner);};
  owner.onconnectionstatechange=()=>{
-  if(p===owner&&['failed','disconnected'].includes(owner.connectionState))say('Connessione non riuscita o interrotta. Verifica il Wi‑Fi e rifai l’abbinamento.');
+  if(p===owner&&owner.connectionState==='failed'){reset();say('Collegamento interrotto. Verifica il Wi-Fi e riprova.');}
  };
  return owner;
 }
 function encode(s){return btoa(JSON.stringify({version:1,room,type:s.type,sdp:s.sdp}));}
 function decode(raw){
- if(raw.length>20000||!raw.trim())throw Error('Codice mancante o troppo lungo.');
- let s;try{s=JSON.parse(atob(raw.replace(/\s+/g,'')));}catch(_){throw Error('Codice non valido. Copialo per intero.');}
- if(s?.version!==1||!['offer','answer'].includes(s.type)||typeof s.room!=='string'||!/^[a-f0-9]{24}$/.test(s.room)||typeof s.sdp!=='string'||!s.sdp.startsWith('v=0'))throw Error('Questo non è un codice Wi‑Fi di Lanna.');
+ if(raw.length>20000||!raw.trim())throw Error('QR non valido.');
+ let s;try{s=JSON.parse(atob(raw.replace(/\s+/g,'')));}catch(_){throw Error('QR non valido. Inquadra un QR di Lanna.');}
+ if(s?.version!==1||!['offer','answer'].includes(s.type)||typeof s.room!=='string'||!/^[a-f0-9]{24}$/.test(s.room)||typeof s.sdp!=='string'||!s.sdp.startsWith('v=0'))throw Error('Questo non è un QR di Lanna.');
  return s;
 }
 async function gather(owner,desc){
@@ -177,34 +202,208 @@ create.onclick=async()=>{
  if(p||busy)return;busy=true;render();
  try{
   room=hex();const owner=start();link(owner.createDataChannel('lanna-pages-demo'),owner);
-  output.value=encode(await gather(owner,await owner.createOffer()));waiting=true;
+  outgoing=encode(await gather(owner,await owner.createOffer()));waiting=true;watch(owner);
   say('Sul secondo telefono apri Lanna e tocca Scansiona QR.');
-  await showQR(output.value,false);
+  await showQR(outgoing,false);
  }catch(_){reset();say('Non riesco a creare l’invito in questo browser.');}
  finally{busy=false;render();}
 };
-use.onclick=()=>applyCode(input.value);
 async function applyCode(raw){
  if(busy)return;busy=true;render();
  try{
   const c=decode(await expand(String(raw||'').trim()));
   if(c.type==='offer'){
-   if(p)throw Error('Termina prima la prova già aperta.');
-   room=c.room;const owner=start();await owner.setRemoteDescription({type:'offer',sdp:c.sdp});
-   output.value=encode(await gather(owner,await owner.createAnswer()));input.value='';
+   if(p)throw Error('Attendi la conclusione del collegamento già aperto.');
+   room=c.room;const owner=start();watch(owner);await owner.setRemoteDescription({type:'offer',sdp:c.sdp});
+   outgoing=encode(await gather(owner,await owner.createAnswer()));
    say('Sul primo telefono tocca Scansiona QR e inquadra questa risposta.');
-   await showQR(output.value,true);
+   await showQR(outgoing,true);
   }else{
    if(!p||!waiting||room!==c.room)throw Error('La risposta non corrisponde all’invito aperto.');
-   await p.setRemoteDescription({type:'answer',sdp:c.sdp});waiting=false;input.value='';
-   say('Collegamento in corso…');
+   await p.setRemoteDescription({type:'answer',sdp:c.sdp});waiting=false;watch(p);
+   if(ch?.readyState!=='open')say('Collegamento in corso…');
   }
- }catch(e){if(p&&!waiting&&ch?.readyState!=='open')reset();say(e instanceof DOMException?'Il browser non ha accettato il codice. Riprova con un nuovo invito.':e.message);}
+ }catch(e){if(p&&!waiting&&ch?.readyState!=='open')reset();say(e instanceof DOMException?'Il browser non ha accettato il QR. Riprova con un nuovo invito.':e.message);}
  finally{busy=false;render();}
 };
-copy.onclick=async()=>{try{await navigator.clipboard.writeText(output.value);say('Codice copiato.');}catch(_){output.focus();output.select();say('Tieni premuto sul codice e scegli Copia.');}};
-add.onclick=()=>{if(ch?.readyState!=='open'||ids.size>=250)return;ids.add(hex()+':'+(ids.size%3));render();share();};
-leave.onclick=()=>{reset();say('Non abbinato');};
+const MAX_ROWS=20000,CHUNK=24,MAX_BYTES=32000;
+const eur=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
+const wire='lanna-shared/2';
+let compatible=false,received=[],pending=null,assembly=null,sending='',posting=false,transferring=false,info='',showLimit=40;
+const changeKey='schema1';
+const ed=new TextEncoder();
+const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',ed.encode(text))),n=>n.toString(16).padStart(2,'0')).join('');
+const keyOk=x=>typeof x==='string'&&/^[a-f0-9]{64}(?::[1-9][0-9]{0,4})?$/.test(x);
+const textField=(v,n)=>[...String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ')].slice(0,n).join('');
+const validDate=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v;};
+function validated(v){
+ if(!v||!keyOk(v.id)||!validDate(v.date)||!['in','out'].includes(v.kind)||!Number.isSafeInteger(v.cents)||Math.abs(v.cents)>1e13||v.cents===0||typeof v.description!=='string'||v.description.length>280||typeof v.category!=='string'||v.category.length>160)return null;
+ return {id:v.id,date:v.date,kind:v.kind,cents:v.cents,description:textField(v.description,140),category:textField(v.category,80)};
+}
+let dbOpening;
+function db(){
+ if(!dbOpening)dbOpening=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('LannaWebContoCondiviso',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('archivio');
+  req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();dbOpening=null;};resolve(req.result);};
+  req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Apri Lanna in una sola scheda.'));
+ }).catch(e=>{dbOpening=null;throw e;});
+ return dbOpening;
+}
+async function archive(put){
+ const d=await db();
+ return new Promise((resolve,reject)=>{
+  const tx=d.transaction('archivio',put?'readwrite':'readonly'),store=tx.objectStore('archivio');
+  const req=store.get(changeKey);
+  let rows=[],added=0;
+  req.onsuccess=()=>{
+   rows=Array.isArray(req.result)?req.result.map(validated).filter(Boolean):[];
+   if(!put)return;
+   const by=new Map(rows.map(r=>[r.id,r]));
+   for(const r of put)if(!by.has(r.id)){by.set(r.id,r);added++;}
+   if(by.size>MAX_ROWS*2){tx.abort();return;}
+   rows=[...by.values()];store.put(rows,changeKey);
+  };
+  tx.oncomplete=()=>resolve({rows,added});
+  tx.onabort=tx.onerror=()=>reject(tx.error||Error('Archivio non disponibile.'));
+ });
+}
+const direct=(type,props={})=>{
+ if(ch?.readyState!=='open')return;
+ ch.send(JSON.stringify({wire,type,...props}));
+};
+function renderFlow(){
+ const sendingButtonText=sending?'Invio in attesa':'Invia tutti i movimenti';
+ for(const z of flows){
+  z.box.hidden=!connected&&!pending&&!received.length;
+  z.note.textContent=info||(connected&&!compatible?'Verifica del collegamento con l’altro telefono…':'');
+  z.send.hidden=!connected;
+  z.send.textContent=sendingButtonText;
+  z.send.disabled=!compatible||!!sending;
+  z.preview.hidden=!pending;
+  z.accept.disabled=posting;z.reject.disabled=posting;
+  z.previewText.textContent=pending?(pending.rows.length===1?'1 movimento ricevuto, da importare.':pending.rows.length+' movimenti ricevuti, da importare.'):'';z.previewList.replaceChildren();
+  if(pending&&!z.previewList.hidden)z.previewList.append(...pending.rows.slice(0,12).map(rowLine));
+  z.saved.hidden=!received.length;
+  z.savedTitle.textContent=(received.length===1?'1 movimento nel Conto condiviso':received.length+' movimenti nel Conto condiviso');
+  z.savedBody.replaceChildren();
+  if(z.saved.open){
+   const all=received.filter(r=>!z.kind||r.kind===z.kind).slice().sort((a,b)=>b.date.localeCompare(a.date));
+   z.savedBody.append(...all.slice(0,showLimit).map(rowLine));
+   z.more.hidden=all.length<=showLimit;
+  }
+ }
+}
+function rowLine(r){
+ const row=document.createElement('li');
+ row.textContent=r.date.split('-').reverse().join('/')+' · '+(r.description||r.category||(r.kind==='in'?'Entrata':'Uscita'))+' · '+(r.cents*(r.kind==='out'?-1:1)<0?'−':'+')+eur.format(Math.abs(r.cents)/100);
+ return row;
+}
+function makeFlow(parent,kind){
+ const box=document.createElement('div');box.className='lwl-flow';box.hidden=true;
+ const add=(target,tag,text,klass)=>{const e=document.createElement(tag);if(tag==='button'){e.type='button';e.className='mini-btn';}if(klass)e.className=klass;e.textContent=text;target.append(e);return e;};
+ const send=add(box,'button','Invia tutti i movimenti','mini-btn');
+ const note=add(box,'p','','row-sub');note.setAttribute('role','status');
+ const preview=add(box,'div','','lwl-import-preview');const previewText=add(preview,'strong','');
+ const previewList=add(preview,'ul','');previewList.hidden=true;
+ add(preview,'button','Mostra anteprima').onclick=()=>{previewList.hidden=!previewList.hidden;renderFlow();};
+ const accept=add(preview,'button','Importa tutto');accept.onclick=acceptPending;
+ const reject=add(preview,'button','Non importare');reject.onclick=rejectPending;
+ const saved=add(box,'details','');const savedTitle=add(saved,'summary','');const savedBody=add(saved,'ul','');const more=add(saved,'button','Mostra altri');
+ saved.ontoggle=renderFlow;more.onclick=()=>{showLimit+=40;renderFlow();};
+ send.onclick=sendAll;
+ parent.append(box);
+ return {box,send,note,preview,previewText,previewList,accept,reject,saved,savedTitle,savedBody,more,kind};
+}
+const flows=[makeFlow(panel,null),...movs.map(x=>makeFlow(x.card,x.kind))];
+function onMoveMessage(owner,event){
+ if(p!==owner||typeof event.data!=='string'||event.data.length>MAX_BYTES)return;
+ let v;try{v=JSON.parse(event.data);}catch(_){return;}
+ if(v?.wire!==wire)return;
+ if(v.type==='hello'||v.type==='ready'){
+  compatible=true;
+  if(v.type==='hello')direct('ready');
+  renderFlow();return;
+ }
+ if(!compatible)return;
+ if(v.type==='begin'){
+  if(!/^[a-f0-9]{24}$/.test(v.ref||'')||!Number.isInteger(v.total)||v.total<1||v.total>MAX_ROWS)return;
+  if(assembly||pending||posting){direct('result',{ref:v.ref,count:0,accepted:false});return;}
+  assembly={ref:v.ref,total:v.total,rows:[],keys:new Set()};
+ }else if(v.type==='rows'&&assembly&&assembly.ref===v.ref){
+  if(!Array.isArray(v.rows)||!v.rows.length||v.rows.length>CHUNK||assembly.rows.length+v.rows.length>assembly.total){
+   const ref=assembly.ref;assembly=null;direct('result',{ref,count:0,accepted:false});return;
+  }
+  for(const raw of v.rows){
+   const row=validated(raw);
+   if(!row||assembly.keys.has(row.id)){const ref=assembly.ref;assembly=null;direct('result',{ref,count:0,accepted:false});return;}
+   assembly.keys.add(row.id);assembly.rows.push(row);
+  }
+ }else if(v.type==='end'&&assembly&&assembly.ref===v.ref){
+  const done=assembly;assembly=null;
+  if(done.rows.length!==done.total){direct('result',{ref:done.ref,count:0,accepted:false});return;}
+  pending=done;info='Scegli se importare lo storico ricevuto.';renderFlow();
+ }else if(v.type==='cancel'&&assembly&&assembly.ref===v.ref){
+  assembly=null;
+ }else if(v.type==='result'&&sending===v.ref){
+  sending='';info=v.accepted?'Importazione confermata sull’altro telefono.':'L’altro telefono non ha importato questo invio.';renderFlow();
+ }
+}
+async function sendAll(){
+ if(!compatible||sending||transferring||!connected||typeof window.lannaSharedMovementRows!=='function')return;
+ transferring=true;const channel=ch,ref=hex();
+ const active=()=>ch===channel&&channel.readyState==='open';
+ sending=ref;
+ info='Preparo lo storico locale…';renderFlow();
+ try{
+  const raw=window.lannaSharedMovementRows();
+  if(!raw.length){sending='';info='Non ci sono movimenti locali da inviare.';return;}
+  if(raw.length>MAX_ROWS){sending='';info='Lo storico supera 20.000 movimenti: nessun dato è stato inviato.';return;}
+  const identity=await hash(getSender()), rows=[],occurrences=new Map();
+  for(const r of raw){
+   const base=await hash(JSON.stringify([identity,r.kind,r.date,r.cents,r.description,r.category]));
+   const count=(occurrences.get(base)||0)+1;occurrences.set(base,count);
+   rows.push({...r,id:base+':'+count});
+  }
+  if(!active())return;
+  direct('begin',{ref,total:rows.length});
+  for(let i=0;i<rows.length;i+=CHUNK){
+   const wait=performance.now()+15000;
+   while(active()&&channel.bufferedAmount>512000&&performance.now()<wait)await new Promise(r=>setTimeout(r,25));
+   if(!active()||channel.bufferedAmount>512000)throw Error('buffer');
+   if(sending!==ref)return;
+   direct('rows',{ref,rows:rows.slice(i,i+CHUNK)});
+  }
+  direct('end',{ref});info=rows.length+' movimenti inviati. Attendo la scelta dell’altro telefono.';
+ }catch(_){
+  if(active())try{direct('cancel',{ref});}catch(_){}
+  if(sending===ref)sending='';info='Invio non riuscito. Riprova.';
+ }finally{transferring=false;renderFlow();}
+}
+function getSender(){
+ const key=nameKey+':sender';let id=localStorage.getItem(key);
+ if(!/^[a-f0-9]{24}$/.test(id||'')){id=hex();localStorage.setItem(key,id);}
+ return id;
+}
+async function acceptPending(){
+ if(!pending||posting)return;
+ const item=pending;posting=true;renderFlow();
+ try{
+  const res=await archive(item.rows);
+  received=res.rows;pending=null;
+  info=res.added?res.added+' movimenti importati nel Conto condiviso.':'Questi movimenti sono già nel Conto condiviso.';
+  try{direct('result',{ref:item.ref,count:res.added,accepted:true});}catch(_){}
+ }catch(_){info='Importazione non riuscita. Il tuo archivio personale non è stato modificato.';}
+ finally{posting=false;updateName();renderFlow();}
+}
+function rejectPending(){
+ if(!pending||posting)return;
+ const item=pending;pending=null;info='Importazione annullata. Nessun movimento salvato.';
+ try{direct('result',{ref:item.ref,count:0,accepted:false});}catch(_){}
+ renderFlow();
+}
+archive().then(r=>{received=r.rows;updateName();renderFlow();}).catch(()=>{});
+
 if(typeof RTCPeerConnection!=='function')say('Collegamento diretto non disponibile in questo browser.');
 render();
 })();

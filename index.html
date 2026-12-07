@@ -4599,7 +4599,7 @@ html:not(.lanna-web-wallet-push) #view-impostazioni :is(#wpNotifyTest,#lannaWebP
       <p class="row-sub" id="lannaSoundNotificationStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="section-header" data-settings-section-c="budget">Budget</div>
-    <div class="list-card wp-budget-group"><details class="wp-budget-item" id="lannaWifiLab" hidden><summary><span>Conto condiviso · prova Wi‑Fi</span><span class="wp-arrow" aria-hidden="true">⌄</span></summary><div class="wp-budget-content"><p>Solo movimenti dimostrativi. Nessun movimento reale verrà letto o modificato.</p><div class="lwl-controls"><button type="button" class="btn" data-lwl="create">Crea prova</button><button type="button" class="btn" data-lwl="join">Abbina</button></div><label for="lwl-code">Codice abbinamento</label><input id="lwl-code" class="form-input" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="lwl-status" role="status" aria-live="polite">Non abbinato</p><div class="lwl-controls"><button type="button" class="btn" data-lwl="sample" disabled>Aggiungi movimento di prova</button><button type="button" class="btn" data-lwl="leave" disabled>Scollega</button></div><output id="lwl-total">Saldo di prova: 0,00 €</output><ul id="lwl-entries"></ul></div></details><details class="wp-budget-item" id="bankBudgetMenuC"><summary>Budget <span class="wp-arrow" aria-hidden="true">⌄</span></summary><div class="wp-budget-content"><label class="form-label">Banca<select class="form-input" id="bankBudgetAccountC"></select></label><div id="bankBudgetFieldsC"></div><details class="wp-budget-item settings-hidden-c" hidden inert aria-hidden="true" id="bankBudgetLegacyControlsC"><summary>Budget</summary>
+    <div class="list-card wp-budget-group"><details class="wp-budget-item" id="lannaWifiLab" hidden><summary><span>Conto condiviso</span></summary><div class="wp-budget-content"><p>Apri Lanna su entrambi i telefoni, collegati allo stesso Wi-Fi.</p><div class="lwl-controls"><button type="button" class="mini-btn" data-lwl="create">Mostra QR di invito</button></div><p role="status" id="lwl-status" aria-live="polite">Non collegati</p></div></details><details class="wp-budget-item" id="bankBudgetMenuC"><summary>Budget <span class="wp-arrow" aria-hidden="true">⌄</span></summary><div class="wp-budget-content"><label class="form-label">Banca<select class="form-input" id="bankBudgetAccountC"></select></label><div id="bankBudgetFieldsC"></div><details class="wp-budget-item settings-hidden-c" hidden inert aria-hidden="true" id="bankBudgetLegacyControlsC"><summary>Budget</summary>
       <div class="list-row">
         <div><div>Budget Spesa Mensile</div><div class="row-sub">0 per nascondere la barra</div></div>
         <input type="text" inputmode="decimal" autocomplete="off" id="inpBudgetLimit" class="form-input" style="width:110px;text-align:right;padding:7px 10px;" placeholder="1500">
@@ -11544,6 +11544,13 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     return id||bankAccountsC()[0]?.id||'';
   }
   function bankRowsC(){return [...state.expenses.map(r=>({row:r,kind:'Uscita'})),...(state.bankIncomeEntries||[]).map(r=>({row:r,kind:'Entrata'}))];}
+  window.lannaSharedMovementRows=()=>{
+    if(location.origin!=='https://marcellogambicchia-apps.github.io'||!location.pathname.startsWith('/Lanna/'))return [];
+    const text=(x,n)=>[...String(x??'').replace(/[\u0000-\u001f\u007f]/g,' ')].slice(0,n).join('');
+    return bankRowsC().filter(({row:r})=>bankDateValidC(r?.date)&&Number.isSafeInteger(Math.round(Number(r.amount)*100))&&Math.abs(Number(r.amount))<=1e11&&Math.round(Number(r.amount)*100)!==0).map(({row:r,kind})=>({
+      date:r.date,kind:kind==='Entrata'?'in':'out',cents:Math.round(Number(r.amount)*100),description:text(r.desc,140),category:text(r.category,80)
+    }));
+  };
   async function bankCommitC(change,successMessage='Modifica banca salvata'){
     if(bankBusyC||stabilityMainCorrupt||!window.LannaDBPrimary?.canWrite){showToast('Archivio non disponibile: modifica annullata');return false;}
     bankBusyC=true;
@@ -17114,6 +17121,13 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
     const budget=sections.find(s=>s.title==='Budget e Conti');
     const bank=sections.find(s=>s.body.id==='bankSettingsC');
     const wifiLab=budget?.body.querySelector('#lannaWifiLab');
+    const wifiPages=location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/');
+    const wifiTest=/^(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3})$/.test(location.hostname)&&new URLSearchParams(location.search).get('collaudo')==='manuale';
+    const wifiMenu=!!wifiLab&&(wifiPages||wifiTest);
+    if(wifiMenu){
+      const card=document.createElement('div');card.className='list-card wp-budget-group lwl-section-card';
+      wifiLab.open=true;card.append(wifiLab);sharedBody.append(card);
+    }
     const budgetItems=budget?[...budget.body.children].filter(x=>x.tagName==='DETAILS'&&x!==wifiLab):[];
     const budgetLabels=[['Budget','Budget','gauge103C','Limiti mensili e per categoria','Monthly and category limits'],['Gestione categorie','Manage categories','folder','Entrate e uscite','Income and expenses'],['Obiettivi di risparmio','Savings goals','pig103C','Gestisci i tuoi obiettivi','Manage your goals'],['Saldo disponibile','Available balance','bank','Saldo senza conti configurati','Balance without accounts'],['Gestione abbonamenti','Manage subscriptions','bell','Costi e rinnovi','Costs and renewals']];
     const budgetNav=document.createElement('div');budgetNav.className='settings-subnav-c';if(budget)budget.body.prepend(budgetNav);
@@ -17126,12 +17140,12 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
     function draw(){
       root.classList.toggle('settings-root-home-c',!page);head.replaceChildren();nav.replaceChildren();if(data)dataNav.replaceChildren();if(budget)budgetNav.replaceChildren();if(intelligence)intelNav.replaceChildren();
       for(const s of sections){if(s===bank||s===patrimonio||s===shared||s===report||s===sounds||s===customDash)continue;const v=labels[s.title];labelCard(nav,s.title,v[0],v[1],null,null,()=>go(s));}
-      const title=document.createElement('h2');title.textContent=page===patrimonio&&patType?patTypeNameF6(patType):page?(detail?tr(...(page===budget?budgetLabels[budgetItems.indexOf(detail)]:page===intelligence?intelLabels[intelItems.indexOf(detail)]:dataLabels[dataDetails.indexOf(detail)]).slice(0,2)):tr(page.title,labels[page.title][0])):tr('Opzioni','Settings');
+      const title=document.createElement('h2');title.textContent=page===patrimonio&&patType?patTypeNameF6(patType):page?(detail?tr(...(page===budget?budgetLabels[budgetItems.indexOf(detail)]:page===intelligence?intelLabels[intelItems.indexOf(detail)]:dataLabels[dataDetails.indexOf(detail)]).slice(0,2)):tr(page===shared&&wifiMenu?'Conto condiviso':page.title,labels[page.title][0])):tr('Opzioni','Settings');
       if(page){const back=document.createElement('button');back.type='button';back.className='settings-back-c';back.textContent='‹ '+((page===sounds||page===customDash)?tr('Aspetto','Appearance'):page===patrimonio?(patType?tr('Portafoglio Finanziario','Financial Portfolio'):tr('Budget e Conti','Budget and Accounts')):detail?tr(page.title,labels[page.title][0]):(page===bank||page===shared||page===report)?tr('Budget e Conti','Budget and Accounts'):tr('Opzioni','Settings'));back.onclick=()=>{if(page===patrimonio&&patType){patType=null;go(patrimonio);}else go((page===sounds||page===customDash)?soundParent:detail?page:(page===bank||page===patrimonio||page===shared||page===report)?budget:null);};head.append(back);}
       head.append(title);hide(nav,!!page);
       for(const n of children){hide(n,!!page||sections.some(s=>s.body===n||s.header===n));}
-      for(const a of sections){if(a.body.tagName==='DETAILS')a.body.open=a===page;}if(page)hide(page.body,false);if(page===feedback)drawFeedback();if(page===patrimonio)patRenderF6(patBody,patType,id=>{patType=id;go(patrimonio);});if(page===shared)sharedRenderF71(sharedBody);if(page===report)window.LannaWidget93?.reportMenuF68(reportBody);
-      if(budget){if(wifiLab)hide(wifiLab,page!==budget||!!detail);hide(budgetNav,!!detail&&page===budget);if(bank){const v=labels[bank.title];labelCard(budgetNav,bank.title,v[0],v[1],v[2],v[3],()=>go(bank));}const pv=labels[patrimonio.title];labelCard(budgetNav,patrimonio.title,pv[0],pv[1],pv[2],pv[3],()=>go(patrimonio));const rv=labels[report.title];labelCard(budgetNav,report.title,rv[0],rv[1],rv[2],rv[3],()=>go(report));budgetItems.forEach((d,i)=>{const a=budgetLabels[i];if(!a)return;if(d.querySelector('#wpSaveBalance')&&bankAccountsC().length){hide(d,true);return;}labelCard(budgetNav,...a,()=>go(budget,d));hide(d,page!==budget||detail!==d);if(page===budget&&detail===d)d.open=true;});}
+      for(const a of sections){if(a.body.tagName==='DETAILS')a.body.open=a===page;}if(page)hide(page.body,false);if(page===feedback)drawFeedback();if(page===patrimonio)patRenderF6(patBody,patType,id=>{patType=id;go(patrimonio);});if(page===shared&&!wifiMenu)sharedRenderF71(sharedBody);if(page===report)window.LannaWidget93?.reportMenuF68(reportBody);
+      if(budget){if(wifiLab)hide(wifiLab,page!==shared);hide(budgetNav,!!detail&&page===budget);if(bank){const v=labels[bank.title];labelCard(budgetNav,bank.title,v[0],v[1],v[2],v[3],()=>go(bank));}const pv=labels[patrimonio.title];labelCard(budgetNav,patrimonio.title,pv[0],pv[1],pv[2],pv[3],()=>go(patrimonio));if(wifiMenu){const sv=labels[shared.title];labelCard(budgetNav,'Conto condiviso',sv[0],sv[1],'Collega due telefoni via Wi-Fi','Connect two phones over Wi-Fi',()=>go(shared));}const rv=labels[report.title];labelCard(budgetNav,report.title,rv[0],rv[1],rv[2],rv[3],()=>go(report));budgetItems.forEach((d,i)=>{const a=budgetLabels[i];if(!a)return;if(d.querySelector('#wpSaveBalance')&&bankAccountsC().length){hide(d,true);return;}labelCard(budgetNav,...a,()=>go(budget,d));hide(d,page!==budget||detail!==d);if(page===budget&&detail===d)d.open=true;});}
       if(intelligence){hide(intelNav,page===intelligence&&!!detail);intelItems.forEach((d,i)=>{const a=intelLabels[i];if(!a)return;labelCard(intelNav,...a,()=>go(intelligence,d));hide(d,page!==intelligence||detail!==d);if(page===intelligence&&detail===d)d.open=true;});}
       if(data){if(detail===dataDetails[0]){const select=document.getElementById('settingsImportBankC');if(select)bankOptionsC(select,false,false,bankAccountsC()[0]?.id);}if(detail===dataDetails[2]){const years=document.getElementById('settingsExportYearC');if(years){const old=years.value,known=new Set([...Object.keys(state.monthly),...bankRowsC().map(x=>String(x.row.date||'').slice(0,4))]);years.replaceChildren(new Option(tr('Tutti gli anni','All years'),'all'));for(const y of [...known].filter(y=>/^\d{4}$/.test(y)).sort().reverse())years.add(new Option(y,y));if([...years.options].some(o=>o.value===old))years.value=old;}}hide(dataNav,!!detail);dataDetails.forEach((d,i)=>{const a=dataLabels[i];if(!a)return;labelCard(dataNav,...a,()=>go(data,d));hide(d,d!==detail);if(detail===d)d.open=true;});}
     }
@@ -17140,6 +17154,10 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
     dataDetails.forEach(d=>d.addEventListener('toggle',()=>{if(root.classList.contains('active')&&page===data&&detail===d&&!d.open)d.open=true;}));
     if(bank)bank.body.addEventListener('toggle',()=>{if(bank.body.open&&page!==bank&&root.classList.contains('active'))go(bank);});
     window.lannaOpenBankSettingsC=()=>{if(bank)go(bank);};window.lannaResetSettingsC=()=>go(null);
+    if(wifiMenu)window.lannaOpenSharedSettingsWeb=()=>{
+      if(!root.classList.contains('active'))document.querySelector('[data-tab="impostazioni"]')?.click();
+      go(shared);
+    };
     window.addEventListener('lanna:language-changed',draw);
     draw();
     bankOptionsElasticC(root);
@@ -21291,7 +21309,7 @@ var resumeAudio=null;
 function audio(fromGesture){
  try{
   var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
-  if(!ctx||ctx.state==='closed')ctx=new A();
+  if(!ctx||ctx.state==='closed'){try{ctx=new A({latencyHint:'interactive'});}catch(_){ctx=new A();}}
   if(ctx.state!=='running'&&(!resumeAudio||fromGesture)){
    var pending=ctx.resume().catch(function(){}).finally(function(){if(resumeAudio===pending)resumeAudio=null;});
    resumeAudio=pending;
@@ -21307,6 +21325,46 @@ function tone(freq,duration,delay,volume,allowed){
  }
  try{var t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(volume||0.055,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+duration);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+duration+0.01)}catch(e){}
 }
+const menuBytes=new Map(),menuBuffers=new Map(),menuDecoding=new Map();
+let menuSerial=0,menuSource=null;
+function preloadMenu(profile,a){
+ if(profile==='classic'||profile==='none')return;
+ if(!menuBytes.has(profile)){
+  const url='./sounds28/'+assetStem('menu',profile)+'.wav';
+  menuBytes.set(profile,fetch(url,{credentials:'same-origin',cache:'force-cache'}).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
+ }
+ if(a&&!menuBuffers.has(profile)&&!menuDecoding.has(profile)){
+  const q=menuBytes.get(profile).then(bytes=>bytes?a.decodeAudioData(bytes.slice(0)):null).then(buffer=>{if(buffer)menuBuffers.set(profile,buffer);}).catch(()=>{}).finally(()=>menuDecoding.delete(profile));
+  menuDecoding.set(profile,q);
+ }
+}
+function menuTap(preview=false){
+ const profile=selected.menu;
+ if((!menuEnabled&&!preview)||document.hidden||profile==='none')return;
+ if(nativeFeedback('menu',profile))return;
+ const a=audio(true), seq=++menuSerial, pressedAt=performance.now();
+ if(!a)return;
+ preloadMenu(profile,a);
+ const start=()=>{
+  if(a.state!=='running'||seq!==menuSerial||(!menuEnabled&&!preview)||document.hidden||selected.menu!==profile||performance.now()-pressedAt>95)return;
+  try{
+   if(menuSource)try{menuSource.stop();}catch(_){}
+   menuSource=null;
+   const buffer=menuBuffers.get(profile);
+   if(buffer){
+    const src=a.createBufferSource();src.buffer=buffer;src.connect(a.destination);
+    src.onended=()=>{if(menuSource===src)menuSource=null;src.disconnect();};
+    menuSource=src;src.start();
+   }else{
+    const t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+    o.type='sine';o.frequency.setValueAtTime(520,t);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.018,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.037);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+0.04);
+   }
+  }catch(_){}
+ };
+ if(a.state==='running')start();else resumeAudio?.then(start);
+}
 function play(kind,offset){
  if(!enabled||document.hidden)return;
  function allowed(){return enabled;}
@@ -21321,7 +21379,14 @@ window.Lanna99Sound=function(kind){
  if(kind==='chart'){tone(660,0.075,0,0.028);tone(990,0.095,0.065,0.026)}
  else if(kind==='switch'){tone(410,0.055,0,0.025);tone(570,0.06,0.04,0.021)}
 };
+let soundControlsBound=false;
 function init(){
+ if(soundControlsBound)return;soundControlsBound=true;
+ if(menuEnabled&&!window.Capacitor?.isNativePlatform?.())preloadMenu(selected.menu);
+ document.addEventListener('pointerdown',function(e){
+  if(e.pointerType!=='mouse'||!e.isTrusted||document.hidden||!menuEnabled||selected.menu==='none'||window.Capacitor?.isNativePlatform?.())return;
+  if(e.target.closest?.('button,.tab-item,[role="button"],.switch,select,input[type="checkbox"],input[type="radio"]'))preloadMenu(selected.menu,audio(true));
+ },{capture:true,passive:true});
  // Suono tattile breve per controlli interattivi, senza audio per scorrimento o digitazione.
  document.addEventListener('pointerup',function(e){
   if(!menuEnabled||document.hidden)return;
@@ -21332,10 +21397,10 @@ function init(){
   if(el.matches('.switch, input[type="checkbox"], input[type="radio"]')||el.closest('.switch')){window.Lanna99Sound('switch');return}
   if(el.closest('.chart-pill, [id^="pills-"]'))return;
   if(selected.menu==='none')return;
-  if(!nativeFeedback('menu',selected.menu)){if(selected.menu!=='classic'&&recordedFeedback('menu',selected.menu))return;audio(true);tone(520,0.045,0,0.018);}
- },{passive:true});
+  menuTap();
+ },{capture:true,passive:true});
  var sw=document.getElementById('lannaChatSounds');if(sw){sw.checked=enabled;sw.addEventListener('change',function(){enabled=sw.checked;try{window.safeSet(KEY,String(enabled))}catch(e){};if(enabled&&selected.chat!=='none'&&!nativeFeedback('receive',selected.chat))audio(true)})}
- var menuSw=document.getElementById('lannaMenuSounds');if(menuSw){menuSw.checked=menuEnabled;menuSw.addEventListener('change',function(){menuEnabled=menuSw.checked;try{window.safeSet(MENU_KEY,String(menuEnabled))}catch(e){};if(menuEnabled)audio()})}
+ var menuSw=document.getElementById('lannaMenuSounds');if(menuSw){menuSw.checked=menuEnabled;menuSw.addEventListener('change',function(){menuEnabled=menuSw.checked;try{window.safeSet(MENU_KEY,String(menuEnabled))}catch(e){};if(menuEnabled&&!window.Capacitor?.isNativePlatform?.())preloadMenu(selected.menu,audio(true))})}
  for(const [group,suffix] of [['chat','Chat'],['menu','Menu'],['notification','Notification']]){
   const select=document.getElementById('lannaSound'+suffix), preview=document.getElementById('lannaSound'+suffix+'Try');if(!select||!preview)continue;
   const localize=()=>{if(group!=='notification'){const chat=group==='chat',en=window.LannaLocale?.language()==='en';preview.setAttribute('aria-label',en?(chat?'Preview chat sound':'Preview menu sound'):(chat?'Ascolta il suono della chat':'Ascolta il suono del menu'));}};
@@ -21346,10 +21411,11 @@ function init(){
      toggle.addEventListener('change',()=>{try{window.safeSet(notificationEnabledKey,String(toggle.checked));notificationEnabled=toggle.checked;sync();window.dispatchEvent(new Event('lanna:notification-sound-changed'));}catch(_){toggle.checked=notificationEnabled;sync();}});
   }}
   select.addEventListener('change',()=>{const v=select.value;if(!profiles.includes(v)&&!(group==='notification'&&v==='default'))return;
-    try{window.safeSet(profileKeys[group],v);selected[group]=v;sync();if(group==='notification')window.dispatchEvent(new Event('lanna:notification-sound-changed'));}catch(_){select.value=selected[group];sync();}});
+    try{window.safeSet(profileKeys[group],v);selected[group]=v;sync();if(group==='menu'&&!window.Capacitor?.isNativePlatform?.())preloadMenu(v,audio(true));if(group==='notification')window.dispatchEvent(new Event('lanna:notification-sound-changed'));}catch(_){select.value=selected[group];sync();}});
   preview.addEventListener('click',()=>{const profile=selected[group];
     if(group==='notification'){const test=document.getElementById('wpNotifyTest');if(test)test.click();return;}
-    const kind=group==='chat'?'receive':'chart';if(profile==='none'||nativeFeedback(kind,profile))return;
+    if(group==='menu'){menuTap(true);return;}
+    const kind='receive';if(profile==='none'||nativeFeedback(kind,profile))return;
     if(profile==='classic'&&group==='chat'){audio(true);tone(620,.105,0,.09);tone(880,.14,.123,.08);}
     else recordedFeedback(kind,profile);
   });

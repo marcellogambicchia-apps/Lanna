@@ -1,20 +1,38 @@
 #lannaWifiLab[hidden]{display:none!important}
 #lannaWifiLab .lwl-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}
 #lannaWifiLab button{padding:.45rem .8rem;border-radius:999px;max-width:100%;white-space:normal}
-#lwl-code{width:min(100%,25ch);font-family:monospace;text-transform:lowercase}
 #lwl-status{min-height:1.6em}
-#lwl-entries{padding-inline-start:1.3rem}
-#lwl-total{font-weight:650}
 #view-impostazioni .wp-budget-group>#lannaWifiLab:not(.settings-hidden-c)>summary{display:flex!important;align-items:center;justify-content:space-between}
 #lannaWifiLab [hidden]{display:none!important}
-#lannaWifiLab .lwl-pages-fields{display:grid;gap:.45rem;margin-top:.7rem}
-#lannaWifiLab .lwl-pages-fields textarea{width:100%;font-family:monospace;overflow-wrap:anywhere;resize:vertical;min-height:3em}
-#lannaWifiLab .lwl-pages-fields button{justify-self:start}
 #lannaWifiLab .lwl-qr-pages{margin:12px auto;text-align:center}
 #lannaWifiLab .lwl-qr-pages [role=img]{width:min(100%,290px);margin:0 auto 8px;padding:4px;background:#fff;border-radius:8px}
 #lannaWifiLab .lwl-qr-pages svg{display:block;width:100%;height:auto}
 #lannaWifiLab .lwl-qr-pages figcaption{font-size:.875rem}
 #lannaWifiLab .lwl-camera{margin:10px 0}
 #lannaWifiLab .lwl-camera video{display:block;width:min(100%,360px);aspect-ratio:4/3;object-fit:contain;background:#111;border-radius:12px;margin-bottom:8px}
-#lannaWifiLab .lwl-manual{padding:.35rem 0}
-#lannaWifiLab .lwl-manual summary{cursor:pointer}
+
+#view-impostazioni .lwl-section-card>#lannaWifiLab:not(.settings-hidden-c)>summary{display:none!important}
+.lwl-section-card #lannaWifiLab>.wp-budget-content{display:block;padding:14px 14px 12px}
+
+.lwl-section-card #lwl-status{margin:8px 0 0}.lwl-section-card #lwl-status[role=status]{font-weight:600}
+
+#lannaWifiLab .lwl-account-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 0 12px}
+#lannaWifiLab .lwl-account-form label,#lannaWifiLab .lwl-account-form p{grid-column:1/-1}
+#lannaWifiLab .lwl-account-form .form-input,#lannaWifiLab .lwl-account-form p{margin:0}
+#lannaWifiLab .lwl-account-form p:empty{display:none}
+.lwl-movement-card{margin-bottom:10px}
+.lwl-movement-card .lwl-movement-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
+.lwl-movement-card .lwl-movement-row>div{min-width:0;overflow-wrap:anywhere}
+.lwl-movement-card .lwl-movement-row .row-sub{margin-top:4px}
+.lwl-movement-card .mini-btn{border-radius:999px;flex-shrink:0}
+
+.lwl-flow{padding:10px 14px}
+#lannaWifiLab .lwl-flow{padding:6px 0 0}
+.lwl-movement-card [hidden],#lannaWifiLab [hidden]{display:none!important}
+.lwl-flow ul{margin:8px 0;padding-inline-start:20px;overflow-wrap:anywhere}
+.lwl-flow button{max-width:100%;margin:4px 8px 3px 0}
+.lwl-flow details{margin-top:4px}
+.lwl-import-preview{padding:10px 12px;border:1px solid var(--border);border-radius:16px;margin:6px 0}
+.lwl-import-preview strong{display:block;margin-bottom:6px}
+
+#lannaWifiLab .mini-btn,.lwl-movement-card .mini-btn{min-height:40px}
