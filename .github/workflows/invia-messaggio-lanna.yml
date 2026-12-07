@@ -1,0 +1,108 @@
+name: Invia messaggio Lanna
+
+"on":
+  workflow_dispatch:
+    inputs:
+      destinatari:
+        description: "Prova = solo il dispositivo configurato"
+        type: choice
+        options:
+          - prova
+          - tutti
+        default: prova
+        required: true
+      titolo:
+        description: "Titolo della notifica"
+        type: string
+        required: true
+      messaggio:
+        description: "Testo della notifica, senza dati personali"
+        type: string
+        required: true
+      conferma:
+        description: "Digita INVIA A TUTTI solo per l’invio generale"
+        type: string
+        required: false
+
+permissions: {}
+
+jobs:
+  invia:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'marcellogambicchia-apps/Lanna' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Consegna a OneSignal
+        env:
+          LANNA_API_KEY: ${{ secrets.LANNA_ONESIGNAL_APP_API_KEY }}
+          LANNA_TEST_ID: ${{ secrets.LANNA_ONESIGNAL_TEST_SUBSCRIPTION_ID }}
+          DESTINATARI: ${{ inputs.destinatari }}
+          TITOLO: ${{ inputs.titolo }}
+          MESSAGGIO: ${{ inputs.messaggio }}
+          CONFERMA: ${{ inputs.conferma }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import uuid
+          from urllib.error import HTTPError, URLError
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+          APP_ID = "27b1b431-03ba-4725-8644-287e83811562"
+          ENDPOINT = "https://api.onesignal.com/notifications"
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(message)
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          key = os.environ.get("LANNA_API_KEY", "").strip()
+          require(bool(key) and key.isascii() and all(33 <= ord(c) <= 126 for c in key),
+                  "Secret LANNA_ONESIGNAL_APP_API_KEY mancante o non valido.")
+          title = os.environ.get("TITOLO", "").strip()
+          body = os.environ.get("MESSAGGIO", "").strip()
+          require(1 <= len(title) <= 80 and 1 <= len(body) <= 240,
+                  "Titolo: 1–80 caratteri. Messaggio: 1–240 caratteri.")
+          target = os.environ.get("DESTINATARI")
+          if target == "prova":
+              raw = os.environ.get("LANNA_TEST_ID", "").strip()
+              try:
+                  subscription = str(uuid.UUID(raw))
+              except ValueError:
+                  raise SystemExit("Imposta il secret LANNA_ONESIGNAL_TEST_SUBSCRIPTION_ID con il Subscription ID del tuo iPhone.")
+              audience = {"include_subscription_ids": [subscription]}
+          elif target == "tutti":
+              require(os.environ.get("CONFERMA", "").strip() == "INVIA A TUTTI",
+                      "Invio generale non confermato. Nessun messaggio inviato.")
+              audience = {"included_segments": ["Total Subscriptions"]}
+          else:
+              raise SystemExit("Destinatari non validi: nessun messaggio inviato.")
+
+          run = os.environ.get("GITHUB_RUN_ID", "")
+          require(run.isdecimal(), "ID esecuzione GitHub non disponibile.")
+          payload = {
+              "app_id": APP_ID,
+              "target_channel": "push",
+              **audience,
+              "headings": {"it": title, "en": title},
+              "contents": {"it": body, "en": body},
+              "url": "https://marcellogambicchia-apps.github.io/Lanna/",
+              "idempotency_key": str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/marcellogambicchia-apps/Lanna/actions/runs/{run}")),
+          }
+          req = Request(ENDPOINT, data=json.dumps(payload).encode(),
+                        headers={"Authorization": "Key " + key, "Content-Type": "application/json"},
+                        method="POST")
+          try:
+              with build_opener(NoRedirect()).open(req, timeout=20) as res:
+                  result = json.load(res)
+          except HTTPError as exc:
+              raise SystemExit(f"OneSignal ha restituito HTTP {exc.code}. Controlla chiave, app e destinatari prima di riprovare.")
+          except (URLError, TimeoutError, ValueError):
+              raise SystemExit("Esito non verificabile. Controlla i messaggi nella dashboard OneSignal prima di riprovare.")
+          if not isinstance(result, dict) or not result.get("id"):
+              raise SystemExit("OneSignal non ha creato il messaggio. Controlla che il destinatario sia iscritto.")
+          print("Messaggio accettato da OneSignal. Verifica la ricezione sul dispositivo.")
+          PY
