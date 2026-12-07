@@ -13,7 +13,7 @@ let outgoing='',connected=false;
 const nameKey='lanna-web-shared-account-name-v1:'+location.pathname.replace(/index[.]html$/,'');
 const translate=(it,en)=>window.LannaLocale?.language()==='en'?en:it;
 const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,48);
-let accountName='';
+let accountName='',peerName='';
 try{accountName=cleanName(localStorage.getItem(nameKey));}catch(_){}
 const nameForm=document.createElement('form');nameForm.className='lwl-account-form';
 const nameLabel=document.createElement('label');nameLabel.htmlFor='lwl-account-name';
@@ -28,17 +28,23 @@ const movs=['incomeList','speseList'].map(id=>{
  const row=document.createElement('div');row.className='lwl-movement-row';
  const copy=document.createElement('div'), label=document.createElement('strong'), sub=document.createElement('div');
  sub.className='row-sub';sub.setAttribute('role','status');
- const button=document.createElement('button');button.type='button';button.className='mini-btn';
+ const button=document.createElement('button');button.type='button';button.className='mini-btn';button.dataset.lannaUserText='';
  button.onclick=()=>window.lannaOpenSharedSettingsWeb?.();
  copy.append(label,sub);row.append(copy,button);card.append(row);anchor.before(card);
  return {label,sub,button,card,kind:id==='incomeList'?'in':'out'};
 }).filter(Boolean);
 function updateName(){
+ if(window.LannaWebSharedBank){
+  const key=JSON.stringify([accountName,peerName,connected,received.length]);
+  if(key!==window.LannaWebSharedBank.last){
+   window.LannaWebSharedBank.last=key;window.dispatchEvent(new Event('lanna-web-shared-bank-change'));
+  }
+ }
  nameLabel.textContent=translate('Nome del conto condiviso','Shared account name');
  nameField.placeholder=translate('Es. Conto famiglia','E.g. Family account');
  saveName.textContent=translate('Salva nome','Save name');
  for(const {label,sub,button} of movs){
-  label.textContent=accountName||translate('Conto condiviso','Shared account');
+  label.textContent=accountName||peerName||translate('Conto condiviso','Shared account');
   sub.textContent=connected?translate('Telefoni collegati','Phones connected'):translate('Telefoni non collegati','Phones not connected');
   button.textContent=connected?translate('Apri','Open'):translate('Collega','Connect');
   button.setAttribute('aria-label',connected?translate('Apri Conto condiviso','Open Shared account'):translate('Collega i telefoni','Connect phones'));
@@ -49,7 +55,7 @@ nameForm.addEventListener('submit',e=>{
  const value=cleanName(nameField.value);
  try{
   if(value)localStorage.setItem(nameKey,value);else localStorage.removeItem(nameKey);
-  accountName=value;nameField.value=value;updateName();
+  accountName=value;nameField.value=value;updateName();if(compatible)direct('ready',{name:accountName});
   nameStatus.textContent=translate('Nome aggiornato in Movimenti.','Name updated in Transactions.');
  }catch(_){nameStatus.textContent=translate('Il browser non ha salvato il nome.','Your browser did not save the name.');}
 });
@@ -157,7 +163,7 @@ function render(){
 }
 function reset(){
  clearTimeout(deadline);
- compatible=false;assembly=null;sending='';info='';
+ compatible=false;peerName='';assembly=null;sending='';info='';
  const last=p;p=null;ch=null;last?.close();room='';waiting=false;outgoing='';clearQR();stopCamera();render();
 }
 function watch(owner){
@@ -167,7 +173,7 @@ function watch(owner){
 function link(channel,owner){
  if(channel.label!=='lanna-pages-demo'){channel.close();return;}
  ch=channel;
- channel.onopen=()=>{if(p!==owner)return;clearTimeout(deadline);waiting=false;clearQR();stopCamera();say('Telefoni collegati via Wi-Fi.');render();direct('hello');};
+ channel.onopen=()=>{if(p!==owner)return;clearTimeout(deadline);waiting=false;clearQR();stopCamera();say('Telefoni collegati via Wi-Fi.');render();direct('hello',{name:accountName});};
  channel.onmessage=e=>onMoveMessage(owner,e);
  channel.onclose=()=>{if(p===owner){reset();say('Telefoni scollegati. Puoi creare un nuovo QR.');}};
 }
@@ -230,6 +236,11 @@ const MAX_ROWS=20000,CHUNK=24,MAX_BYTES=32000;
 const eur=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
 const wire='lanna-shared/2';
 let compatible=false,received=[],pending=null,assembly=null,sending='',posting=false,transferring=false,info='',showLimit=40;
+window.LannaWebSharedBank={
+ name:()=>accountName||peerName||translate('Conto condiviso','Shared account'),
+ enabled:()=>!!(accountName||peerName||connected||received.length),
+ rows:()=>received
+};
 const changeKey='schema1';
 const ed=new TextEncoder();
 const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',ed.encode(text))),n=>n.toString(16).padStart(2,'0')).join('');
@@ -322,8 +333,9 @@ function onMoveMessage(owner,event){
  if(v?.wire!==wire)return;
  if(v.type==='hello'||v.type==='ready'){
   compatible=true;
-  if(v.type==='hello')direct('ready');
-  renderFlow();return;
+  if(typeof v.name==='string')peerName=cleanName(v.name.slice(0,48));
+  if(v.type==='hello')direct('ready',{name:accountName});
+  updateName();renderFlow();return;
  }
  if(!compatible)return;
  if(v.type==='begin'){
@@ -391,6 +403,8 @@ async function acceptPending(){
  try{
   const res=await archive(item.rows);
   received=res.rows;pending=null;
+  if(!accountName&&peerName){try{localStorage.setItem(nameKey,peerName);accountName=peerName;nameField.value=accountName;}catch(_){}}
+
   info=res.added?res.added+' movimenti importati nel Conto condiviso.':'Questi movimenti sono già nel Conto condiviso.';
   try{direct('result',{ref:item.ref,count:res.added,accepted:true});}catch(_){}
  }catch(_){info='Importazione non riuscita. Il tuo archivio personale non è stato modificato.';}

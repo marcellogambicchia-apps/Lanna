@@ -11375,7 +11375,50 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     let wasLocked=document.documentElement.classList.contains('lanna-preauth')||!!document.getElementById('lannaNativeLock')?.classList.contains('active');const lockChange=()=>{const locked=document.documentElement.classList.contains('lanna-preauth')||!!document.getElementById('lannaNativeLock')?.classList.contains('active');if(locked===wasLocked)return;wasLocked=locked;if(locked){reset();sharedPause103A().catch(()=>{});document.getElementById('sharedNotice103E')?.remove();}else sharedWake103A();};
     const lockObserver=new MutationObserver(lockChange);lockObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']});const lock=document.getElementById('lannaNativeLock');if(lock)lockObserver.observe(lock,{attributes:true,attributeFilter:['class']});sharedWake103A();
   }
-  function sharedMovEnabledF742(){return !!sharedNormalizeF71(prefs.sharedDraftF71).name;}
+  let sharedWebSelectedF742=false;
+  function sharedWebBankF742(){return window.LannaWebSharedBank?.enabled()?window.LannaWebSharedBank:null;}
+  function sharedWebActiveF742(){return sharedWebSelectedF742&&!!sharedWebBankF742()&&document.body.dataset.view==='movimenti';}
+  function sharedMovEnabledF742(){return !!sharedMovNativeF742()&&!!sharedNormalizeF71(prefs.sharedDraftF71).name;}
+  function sharedBankMenuEnabledF742(){return sharedMovEnabledF742()||!!sharedWebBankF742();}
+  function sharedWebSelectF742(on){
+    sharedWebSelectedF742=on;
+    document.body.toggleAttribute('data-web-shared-list',on);
+    if(typeof movementListRevisionR25==='number')movementListRevisionR25++;
+    syncYearDropdown();bankRefreshC();renderEntrate();renderSpese();
+  }
+  function sharedWebRenderF742(kind){
+    const api=sharedWebBankF742(), income=kind==='income', pref=income?'income':'expense', t=bankTextC;
+    if(!api)return;
+    const host=document.getElementById(income?'incomeList':'speseList');
+    const month=document.getElementById(pref+'MonthFilter').value;
+    const term=document.getElementById(pref+'Search').value.trim().toLocaleLowerCase();
+    const mode=document.getElementById(pref+'SearchMode').value;
+    const rows=api.rows().filter(r=>r.kind===(income?'in':'out')&&Number(r.date.slice(0,4))===Number(currentYear)&&(month==='all'||Number(r.date.slice(5,7))-1===Number(month))&&(!term||String(mode==='category'?r.category:mode==='description'?r.description:[r.description,r.category,r.date,r.cents/100].join(' ')).toLocaleLowerCase().includes(term))).sort((a,b)=>b.date.localeCompare(a.date));
+    const label=api.name();
+    document.getElementById(income?'incomeHeaderTitle':'speseHeaderTitle').textContent=(income?t('Entrate','Income'):t('Uscite','Expenses'))+' '+currentYear;
+    const count=document.getElementById(pref+'SearchCount');count.replaceChildren();
+    bankElC('span',rows.length+' '+t('movimenti condivisi','shared transactions'),count);
+    const cents=rows.reduce((n,r)=>n+BigInt(r.cents),0n);
+    const max=BigInt(Number.MAX_SAFE_INTEGER);
+    bankElC('span',t('Totale condiviso: ','Shared total: ')+(cents>=-max&&cents<=max?bankBalanceMoneyC(Number(cents)):'—'),count);
+    host.replaceChildren();
+    const intro=bankElC('div',null,host,'shared-mov-note-f742');bankElC('strong',label,intro).dataset.lannaUserText='';bankElC('div',t('Movimenti ricevuti · Sola lettura','Received transactions · Read only'),intro,'row-sub');
+    if(!rows.length)bankElC('div',t('Nessun movimento condiviso per questo filtro.','No shared transactions for this filter.'),host,'list-row');
+    const next=bankBtnC(t('Mostra altri','Show more'),host,()=>draw());
+    let offset=0;
+    function draw(){
+      const until=Math.min(rows.length,offset+80);
+      for(;offset<until;offset++){
+        const r=rows[offset],el=bankElC('div',null,null,'list-row e713-movement shared-mov-row-f742');
+        el.dataset.lannaUserText='';const head=bankElC('div',null,el,'bank-row-head-c');bankElC('span',r.category||t('Altro','Other'),head,'shared-mov-category-f742');bankElC('span',label,head,'shared-mov-bank-f742');
+        const body=bankElC('div',null,el,'e713-movement-body'),desc=bankElC('div',null,body,'e713-movement-desc');bankElC('b',r.description||r.category||t('Movimento','Transaction'),desc);
+        bankElC('div',bankBalanceDateC(r.date),desc,'row-sub');const amount=bankElC('span',((income?r.cents:-r.cents)<0?'−':'+')+bankBalanceMoneyC(Math.abs(r.cents)),body,'shared-mov-amount-f742');amount.style.color=income?'var(--green)':'var(--red)';
+        host.insertBefore(el,next);
+      }
+      next.hidden=offset>=rows.length;
+    }
+    draw();
+  }
   function sharedMovActiveF742(){return !!sharedMovF742&&document.body.dataset.view==='movimenti'&&!document.hidden;}
   function sharedMovNativeF742(){const C=window.Capacitor;return C?.isNativePlatform?.()?(C.Plugins?.LannaNative||C.registerPlugin?.('LannaNative')):null;}
   function sharedMovClearF742(){sharedResumePeer103A=null;sharedMovRequestF742++;sharedMovF742=null;sharedPullDragging103C=false;document.body.removeAttribute('data-shared-mov-f742');}
@@ -11593,12 +11636,12 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
   function bankBalanceDateC(d){return d?d.split('-').reverse().join('/'):'—';}
   function bankRefreshC(){
     const trigger=document.getElementById('bankCapsuleC');if(!trigger)return;
-    bankFilterC=bankScopeC(bankFilterC);bankDashboardFilterC=bankScopeC(bankDashboardFilterC);trigger.disabled=bankAccountsC().length<2&&!sharedMovEnabledF742();trigger.hidden=(!bankAccountsC().length&&!sharedMovEnabledF742())||document.body.dataset.view!=='movimenti';trigger.classList.toggle('bank-static-c',trigger.disabled);bankDashboardPickerC();
+    bankFilterC=bankScopeC(bankFilterC);bankDashboardFilterC=bankScopeC(bankDashboardFilterC);trigger.disabled=bankAccountsC().length<2&&!sharedBankMenuEnabledF742();trigger.hidden=(!bankAccountsC().length&&!sharedBankMenuEnabledF742())||document.body.dataset.view!=='movimenti';trigger.classList.toggle('bank-static-c',trigger.disabled);bankDashboardPickerC();
     bankCapsuleStyleC(trigger,bankFindC(bankFilterC)?.capsuleColors);
-    const label=sharedMovActiveF742()?sharedMovF742.local.name:(bankFindC(bankFilterC)?.name||bankScopeNameC(bankFilterC));
+    const label=sharedWebActiveF742()?sharedWebBankF742().name():sharedMovActiveF742()?sharedMovF742.local.name:(!bankAccountsC().length&&sharedWebBankF742()?bankTextC('Banca','Bank'):(bankFindC(bankFilterC)?.name||bankScopeNameC(bankFilterC)));
     trigger.querySelector('.bank-logo-c').textContent=label;trigger.title=label;
-    if(sharedMovActiveF742())bankCapsuleStyleC(trigger,null);bankScheduleFitC();
-    trigger.setAttribute('aria-label',bankTextC('Filtra banca: ','Filter bank: ')+(sharedMovActiveF742()?bankTextC('Conto Condiviso','Shared account')+' '+sharedMovF742.local.name:(bankFindC(bankFilterC)?.name||bankScopeNameC(bankFilterC))));
+    if(sharedMovActiveF742()||sharedWebActiveF742())bankCapsuleStyleC(trigger,null);bankScheduleFitC();
+    trigger.setAttribute('aria-label',bankTextC('Filtra banca: ','Filter bank: ')+label);
     const list=document.getElementById('bankAccountsListC');if(!list)return;
     list.replaceChildren();
     if(!bankAccountsC().length)bankElC('p','Nessuna banca configurata. Tutti i movimenti rimangono disponibili.',list,'row-sub');
@@ -12009,7 +12052,9 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       observer.observe(dashboard,{childList:true,subtree:true});
     }
     const trigger=document.getElementById('bankCapsuleC');if(!trigger)return;
-    trigger.onclick=async()=>{if(bankAccountsC().length<2&&!sharedMovEnabledF742())return;const d=bankDialogC(bankTextC('Seleziona banca','Select bank'));const pick=id=>{sharedMovClearF742();bankFilterC=id;d.close();syncYearDropdown();bankRefreshC();renderEntrate();renderSpese();};const own=bankScopeChoicesC();if(!own.length)own.push(['all',bankTextC('Conti personali','Personal accounts')]);own.forEach(([id,name])=>bankBtnC(name,d.panel,()=>pick(id)));
+    trigger.onclick=async()=>{if(bankAccountsC().length<2&&!sharedBankMenuEnabledF742())return;const d=bankDialogC(bankTextC('Seleziona banca','Select bank'));const pick=id=>{sharedMovClearF742();bankFilterC=id;d.close();sharedWebSelectF742(false);};const own=bankScopeChoicesC();if(!own.length)own.push(['all',bankTextC('Conti personali','Personal accounts')]);own.forEach(([id,name])=>bankBtnC(name,d.panel,()=>pick(id)));
+      const web=sharedWebBankF742();
+      if(web){const group=bankElC('div',null,d.panel,'shared-mov-picker-f742');bankElC('strong',bankTextC('Conto condiviso','Shared account'),group);bankBtnC(web.name(),group,()=>{sharedMovClearF742();d.close();sharedWebSelectF742(true);}).dataset.lannaUserText='';return;}
       if(!sharedMovEnabledF742())return;const group=bankElC('div',null,d.panel,'shared-mov-picker-f742');bankElC('strong',bankTextC('Conto Condiviso','Shared account'),group);const status=bankElC('p',bankTextC('Verifica dati disponibili…','Checking available data…'),group,'row-sub');
       try{const p=sharedMovNativeF742();const result=p?await p.sharedStatusF72():null;if(!d.overlay.isConnected)return;const peers=(result?.peers||[]).filter(x=>Number(x.syncAt)>0);status.textContent=peers.length?bankTextC('Seleziona il dispositivo con cui hai sincronizzato.','Select the device you exchanged with.'):bankTextC('Sincronizza prima da Opzioni → Conto Condiviso.','Sync first in Settings → Shared account.');for(const peer of peers){const label=sharedNormalizeF71(prefs.sharedDraftF71).name+(peers.length>1?' · '+peer.name:'');bankBtnC(label,group,()=>sharedMovSelectF742(peer,d));}}
       catch(_){status.textContent=bankTextC('Dati non disponibili.','Data unavailable.');}
@@ -12050,12 +12095,17 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     const incomeControls=document.getElementById('movCtlEntrate');
     const expenseControls=document.getElementById('movCtlSpese');
     function place(){
-      trigger.hidden=document.body.dataset.view!=='movimenti'||(!bankAccountsC().length&&!sharedMovEnabledF742());
+      trigger.hidden=document.body.dataset.view!=='movimenti'||(!bankAccountsC().length&&!sharedBankMenuEnabledF742());
       const slot=document.getElementById(movMode==='spese'?'bankYearSlotExpenseC':'bankYearSlotC');
       if(trigger.parentElement!==slot)slot.append(trigger);bankScheduleFitC();
     }
-    const observer=new MutationObserver(()=>{place();if(document.body.dataset.view!=='movimenti')sharedResumePeer103A=null;if(document.body.dataset.view!=='movimenti'&&sharedMovF742){sharedMovClearF742();syncYearDropdown();bankRefreshC();renderEntrate();renderSpese();}else if(document.body.dataset.view==='movimenti'){trigger.disabled=bankAccountsC().length<2&&!sharedMovEnabledF742();trigger.classList.toggle('bank-static-c',trigger.disabled);}});
+    const observer=new MutationObserver(()=>{place();if(document.body.dataset.view!=='movimenti')sharedResumePeer103A=null;if(document.body.dataset.view!=='movimenti'&&sharedMovF742){sharedMovClearF742();syncYearDropdown();bankRefreshC();renderEntrate();renderSpese();}else if(document.body.dataset.view==='movimenti'){bankRefreshC();}});
     observer.observe(document.body,{attributes:true,attributeFilter:['data-view']});
+    window.addEventListener('lanna-web-shared-bank-change',()=>{
+      if(sharedWebSelectedF742&&!sharedWebBankF742()){sharedWebSelectF742(false);return;}
+      if(sharedWebActiveF742()){syncYearDropdown();renderEntrate();renderSpese();}
+      if(document.body.dataset.view==='movimenti')bankRefreshC();
+    });
     document.addEventListener('visibilitychange',()=>{if(document.hidden){const selected=!!sharedMovF742,resumeId=sharedMovF742?.peer.id||sharedResumePeer103A;sharedMovClearF742();sharedResumePeer103A=resumeId;document.getElementById('bankDialogC')?.remove();if(selected){syncYearDropdown();bankRefreshC();renderEntrate();renderSpese();}}});
     for(const controls of [incomeControls,expenseControls]){
       observer.observe(controls,{attributes:true,attributeFilter:['style','hidden','class']});
@@ -12373,6 +12423,10 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     var sel = document.getElementById('yearSelect');
     var years = getAvailableYears();
     if(sharedMovActiveF742()){if(Number.isInteger(currentYear)&&!years.includes(currentYear))years.push(currentYear);for(const snap of [sharedMovF742.local,sharedMovF742.remote])for(const b of snap.banks)for(const r of b.rows){const y=Number(r.date.slice(0,4));if(Number.isInteger(y)&&y>=1900&&y<=9999&&!years.includes(y))years.push(y);}years.sort((a,b)=>b-a);}
+    if(sharedWebActiveF742()){
+      for(const row of sharedWebBankF742().rows()){const y=Number(row.date.slice(0,4));if(!years.includes(y))years.push(y);}
+      years.sort((a,b)=>b-a);
+    }
     sel.innerHTML = '';
     years.forEach(function(y) {
       var opt = document.createElement('option');
@@ -13160,6 +13214,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     showToast(added+' entrate applicate, '+skipped+' duplicati ignorati');
   });
   function renderSpese() {
+    if(sharedWebActiveF742()){sharedWebRenderF742('expense');return;}
     if(sharedMovActiveF742()){sharedMovRenderF742('expense');return;}
     document.getElementById('speseHeaderTitle').textContent = 'Uscite ' + currentYear;
     var mFilter = document.getElementById('expenseMonthFilter').value;
@@ -13469,7 +13524,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       lastTranslatedNodes.set(node,translated);
     });
     document.querySelectorAll('[placeholder],[aria-label],[title],option').forEach(function(el) {
-      if(el.matches('#bankCapsuleC,[data-bank-row-c] option'))return;
+      if(el.matches('#bankCapsuleC,[data-bank-row-c] option,.lwl-movement-card button'))return;
       var saved = originalAttributes.get(el) || {};
       ['placeholder','aria-label','title'].forEach(function(a) {
         if (el.hasAttribute(a)) {
@@ -13546,6 +13601,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
   }
   // Stessa struttura e stesso modello di gestione delle Uscite.
   function renderEntrate() {
+    if(sharedWebActiveF742()){sharedWebRenderF742('income');return;}
     if(sharedMovActiveF742()){sharedMovRenderF742('income');return;}
     renderIncomeRecurring();
     var el=document.getElementById('incomeList'); if(!el)return;
@@ -13643,14 +13699,14 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     const key = movementListKeyR25(name);
     render();
     translatePage();
-    if (!sharedMovActiveF742() && key === movementListKeyR25(name)) {
+    if (!sharedMovActiveF742() && !sharedWebActiveF742() && key === movementListKeyR25(name)) {
       movementListsR25[name] = {key, state, list: name === 'entrate' ? state.bankIncomeEntries : state.expenses};
     }
   }
   function showMovementListR25(name) {
     const cached = movementListsR25[name];
     const rows = name === 'entrate' ? state.bankIncomeEntries : state.expenses;
-    if (!sharedMovActiveF742() && cached?.state === state &&
+    if (!sharedMovActiveF742() && !sharedWebActiveF742() && cached?.state === state &&
         cached.list === rows && cached.key === movementListKeyR25(name)) return;
     if (name === 'entrate') renderEntrate();
     else renderSpese();
@@ -13671,6 +13727,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
     });
     document.body.setAttribute('data-view', tabName);
+    document.body.toggleAttribute('data-web-shared-list',tabName==='movimenti'&&sharedWebActiveF742());
     var ce = document.getElementById('movCtlEntrate'), cs = document.getElementById('movCtlSpese');
     if (ce) ce.style.display = (movMode === 'entrate') ? '' : 'none';
     if (cs) cs.style.display = (movMode === 'spese') ? '' : 'none';
@@ -17145,7 +17202,7 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
       head.append(title);hide(nav,!!page);
       for(const n of children){hide(n,!!page||sections.some(s=>s.body===n||s.header===n));}
       for(const a of sections){if(a.body.tagName==='DETAILS')a.body.open=a===page;}if(page)hide(page.body,false);if(page===feedback)drawFeedback();if(page===patrimonio)patRenderF6(patBody,patType,id=>{patType=id;go(patrimonio);});if(page===shared&&!wifiMenu)sharedRenderF71(sharedBody);if(page===report)window.LannaWidget93?.reportMenuF68(reportBody);
-      if(budget){if(wifiLab)hide(wifiLab,page!==shared);hide(budgetNav,!!detail&&page===budget);if(bank){const v=labels[bank.title];labelCard(budgetNav,bank.title,v[0],v[1],v[2],v[3],()=>go(bank));}const pv=labels[patrimonio.title];labelCard(budgetNav,patrimonio.title,pv[0],pv[1],pv[2],pv[3],()=>go(patrimonio));if(wifiMenu){const sv=labels[shared.title];labelCard(budgetNav,'Conto condiviso',sv[0],sv[1],'Collega due telefoni via Wi-Fi','Connect two phones over Wi-Fi',()=>go(shared));}const rv=labels[report.title];labelCard(budgetNav,report.title,rv[0],rv[1],rv[2],rv[3],()=>go(report));budgetItems.forEach((d,i)=>{const a=budgetLabels[i];if(!a)return;if(d.querySelector('#wpSaveBalance')&&bankAccountsC().length){hide(d,true);return;}labelCard(budgetNav,...a,()=>go(budget,d));hide(d,page!==budget||detail!==d);if(page===budget&&detail===d)d.open=true;});}
+      if(budget){if(wifiLab){hide(wifiLab,page!==shared);if(page===shared)wifiLab.open=true;}hide(budgetNav,!!detail&&page===budget);if(bank){const v=labels[bank.title];labelCard(budgetNav,bank.title,v[0],v[1],v[2],v[3],()=>go(bank));}const pv=labels[patrimonio.title];labelCard(budgetNav,patrimonio.title,pv[0],pv[1],pv[2],pv[3],()=>go(patrimonio));if(wifiMenu){const sv=labels[shared.title];labelCard(budgetNav,'Conto condiviso',sv[0],sv[1],'Collega due telefoni via Wi-Fi','Connect two phones over Wi-Fi',()=>go(shared));}const rv=labels[report.title];labelCard(budgetNav,report.title,rv[0],rv[1],rv[2],rv[3],()=>go(report));budgetItems.forEach((d,i)=>{const a=budgetLabels[i];if(!a)return;if(d.querySelector('#wpSaveBalance')&&bankAccountsC().length){hide(d,true);return;}labelCard(budgetNav,...a,()=>go(budget,d));hide(d,page!==budget||detail!==d);if(page===budget&&detail===d)d.open=true;});}
       if(intelligence){hide(intelNav,page===intelligence&&!!detail);intelItems.forEach((d,i)=>{const a=intelLabels[i];if(!a)return;labelCard(intelNav,...a,()=>go(intelligence,d));hide(d,page!==intelligence||detail!==d);if(page===intelligence&&detail===d)d.open=true;});}
       if(data){if(detail===dataDetails[0]){const select=document.getElementById('settingsImportBankC');if(select)bankOptionsC(select,false,false,bankAccountsC()[0]?.id);}if(detail===dataDetails[2]){const years=document.getElementById('settingsExportYearC');if(years){const old=years.value,known=new Set([...Object.keys(state.monthly),...bankRowsC().map(x=>String(x.row.date||'').slice(0,4))]);years.replaceChildren(new Option(tr('Tutti gli anni','All years'),'all'));for(const y of [...known].filter(y=>/^\d{4}$/.test(y)).sort().reverse())years.add(new Option(y,y));if([...years.options].some(o=>o.value===old))years.value=old;}}hide(dataNav,!!detail);dataDetails.forEach((d,i)=>{const a=dataLabels[i];if(!a)return;labelCard(dataNav,...a,()=>go(data,d));hide(d,d!==detail);if(detail===d)d.open=true;});}
     }

@@ -36,3 +36,9 @@
 .lwl-import-preview strong{display:block;margin-bottom:6px}
 
 #lannaWifiLab .mini-btn,.lwl-movement-card .mini-btn{min-height:40px}
+
+body[data-web-shared-list] .lwl-movement-card .lwl-flow details{display:none!important}
+body[data-web-shared-list] :is(#view-entrate,#view-spese)>:is(.section-header,#incomeRecurringList,#recurringList,.row-sub){display:none!important}
+body[data-web-shared-list] :is(#incomeList,#speseList) button[hidden]{display:none!important}
+
+body[data-web-shared-list] .bank-category-actions-c{display:none!important}
