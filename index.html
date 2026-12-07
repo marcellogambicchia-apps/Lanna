@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="Lanna">
 <meta name="theme-color" content="#FFF3E8">
 <script src="./assets/lanna-web.js" defer></script>
+<script src="./assets/lanna-wifi-lab.js" defer></script>
+<link rel="stylesheet" href="./assets/lanna-wifi-lab.css">
 <script src="./assets/lanna-web-push.js"></script>
 <script id="lanna-startup-theme">
 document.documentElement.classList.add('lanna-startup');
@@ -4594,7 +4596,7 @@ html:not(.lanna-web-wallet-push) #view-impostazioni :is(#wpNotifyTest,#lannaWebP
       <p class="row-sub" id="lannaSoundNotificationStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="section-header" data-settings-section-c="budget">Budget</div>
-    <div class="list-card wp-budget-group"><details class="wp-budget-item" id="bankBudgetMenuC"><summary>Budget <span class="wp-arrow" aria-hidden="true">⌄</span></summary><div class="wp-budget-content"><label class="form-label">Banca<select class="form-input" id="bankBudgetAccountC"></select></label><div id="bankBudgetFieldsC"></div><details class="wp-budget-item settings-hidden-c" hidden inert aria-hidden="true" id="bankBudgetLegacyControlsC"><summary>Budget</summary>
+    <div class="list-card wp-budget-group"><details class="wp-budget-item" id="lannaWifiLab" hidden><summary><span>Conto condiviso · prova Wi‑Fi</span><span class="wp-arrow" aria-hidden="true">⌄</span></summary><div class="wp-budget-content"><p>Solo movimenti dimostrativi. Nessun movimento reale verrà letto o modificato.</p><div class="lwl-controls"><button type="button" class="btn" data-lwl="create">Crea prova</button><button type="button" class="btn" data-lwl="join">Abbina</button></div><label for="lwl-code">Codice abbinamento</label><input id="lwl-code" class="form-input" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="lwl-status" role="status" aria-live="polite">Non abbinato</p><div class="lwl-controls"><button type="button" class="btn" data-lwl="sample" disabled>Aggiungi movimento di prova</button><button type="button" class="btn" data-lwl="leave" disabled>Scollega</button></div><output id="lwl-total">Saldo di prova: 0,00 €</output><ul id="lwl-entries"></ul></div></details><details class="wp-budget-item" id="bankBudgetMenuC"><summary>Budget <span class="wp-arrow" aria-hidden="true">⌄</span></summary><div class="wp-budget-content"><label class="form-label">Banca<select class="form-input" id="bankBudgetAccountC"></select></label><div id="bankBudgetFieldsC"></div><details class="wp-budget-item settings-hidden-c" hidden inert aria-hidden="true" id="bankBudgetLegacyControlsC"><summary>Budget</summary>
       <div class="list-row">
         <div><div>Budget Spesa Mensile</div><div class="row-sub">0 per nascondere la barra</div></div>
         <input type="text" inputmode="decimal" autocomplete="off" id="inpBudgetLimit" class="form-input" style="width:110px;text-align:right;padding:7px 10px;" placeholder="1500">
@@ -17108,7 +17110,8 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
     }
     const budget=sections.find(s=>s.title==='Budget e Conti');
     const bank=sections.find(s=>s.body.id==='bankSettingsC');
-    const budgetItems=budget?[...budget.body.children].filter(x=>x.tagName==='DETAILS'):[];
+    const wifiLab=budget?.body.querySelector('#lannaWifiLab');
+    const budgetItems=budget?[...budget.body.children].filter(x=>x.tagName==='DETAILS'&&x!==wifiLab):[];
     const budgetLabels=[['Budget','Budget','gauge103C','Limiti mensili e per categoria','Monthly and category limits'],['Gestione categorie','Manage categories','folder','Entrate e uscite','Income and expenses'],['Obiettivi di risparmio','Savings goals','pig103C','Gestisci i tuoi obiettivi','Manage your goals'],['Saldo disponibile','Available balance','bank','Saldo senza conti configurati','Balance without accounts'],['Gestione abbonamenti','Manage subscriptions','bell','Costi e rinnovi','Costs and renewals']];
     const budgetNav=document.createElement('div');budgetNav.className='settings-subnav-c';if(budget)budget.body.prepend(budgetNav);
     const dataDetails=data?[...data.body.children].filter(x=>x.tagName==='DETAILS'):[];
@@ -17125,7 +17128,7 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
       head.append(title);hide(nav,!!page);
       for(const n of children){hide(n,!!page||sections.some(s=>s.body===n||s.header===n));}
       for(const a of sections){if(a.body.tagName==='DETAILS')a.body.open=a===page;}if(page)hide(page.body,false);if(page===feedback)drawFeedback();if(page===patrimonio)patRenderF6(patBody,patType,id=>{patType=id;go(patrimonio);});if(page===shared)sharedRenderF71(sharedBody);if(page===report)window.LannaWidget93?.reportMenuF68(reportBody);
-      if(budget){hide(budgetNav,!!detail&&page===budget);if(bank){const v=labels[bank.title];labelCard(budgetNav,bank.title,v[0],v[1],v[2],v[3],()=>go(bank));}const pv=labels[patrimonio.title];labelCard(budgetNav,patrimonio.title,pv[0],pv[1],pv[2],pv[3],()=>go(patrimonio));const rv=labels[report.title];labelCard(budgetNav,report.title,rv[0],rv[1],rv[2],rv[3],()=>go(report));budgetItems.forEach((d,i)=>{const a=budgetLabels[i];if(!a)return;if(d.querySelector('#wpSaveBalance')&&bankAccountsC().length){hide(d,true);return;}labelCard(budgetNav,...a,()=>go(budget,d));hide(d,page!==budget||detail!==d);if(page===budget&&detail===d)d.open=true;});}
+      if(budget){if(wifiLab)hide(wifiLab,page!==budget||!!detail);hide(budgetNav,!!detail&&page===budget);if(bank){const v=labels[bank.title];labelCard(budgetNav,bank.title,v[0],v[1],v[2],v[3],()=>go(bank));}const pv=labels[patrimonio.title];labelCard(budgetNav,patrimonio.title,pv[0],pv[1],pv[2],pv[3],()=>go(patrimonio));const rv=labels[report.title];labelCard(budgetNav,report.title,rv[0],rv[1],rv[2],rv[3],()=>go(report));budgetItems.forEach((d,i)=>{const a=budgetLabels[i];if(!a)return;if(d.querySelector('#wpSaveBalance')&&bankAccountsC().length){hide(d,true);return;}labelCard(budgetNav,...a,()=>go(budget,d));hide(d,page!==budget||detail!==d);if(page===budget&&detail===d)d.open=true;});}
       if(intelligence){hide(intelNav,page===intelligence&&!!detail);intelItems.forEach((d,i)=>{const a=intelLabels[i];if(!a)return;labelCard(intelNav,...a,()=>go(intelligence,d));hide(d,page!==intelligence||detail!==d);if(page===intelligence&&detail===d)d.open=true;});}
       if(data){if(detail===dataDetails[0]){const select=document.getElementById('settingsImportBankC');if(select)bankOptionsC(select,false,false,bankAccountsC()[0]?.id);}if(detail===dataDetails[2]){const years=document.getElementById('settingsExportYearC');if(years){const old=years.value,known=new Set([...Object.keys(state.monthly),...bankRowsC().map(x=>String(x.row.date||'').slice(0,4))]);years.replaceChildren(new Option(tr('Tutti gli anni','All years'),'all'));for(const y of [...known].filter(y=>/^\d{4}$/.test(y)).sort().reverse())years.add(new Option(y,y));if([...years.options].some(o=>o.value===old))years.value=old;}}hide(dataNav,!!detail);dataDetails.forEach((d,i)=>{const a=dataLabels[i];if(!a)return;labelCard(dataNav,...a,()=>go(data,d));hide(d,d!==detail);if(detail===d)d.open=true;});}
     }

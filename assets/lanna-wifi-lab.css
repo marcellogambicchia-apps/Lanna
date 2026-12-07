@@ -1,0 +1,8 @@
+#lannaWifiLab[hidden]{display:none!important}
+#lannaWifiLab .lwl-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}
+#lannaWifiLab button{padding:.45rem .8rem;border-radius:999px;max-width:100%;white-space:normal}
+#lwl-code{width:min(100%,25ch);font-family:monospace;text-transform:lowercase}
+#lwl-status{min-height:1.6em}
+#lwl-entries{padding-inline-start:1.3rem}
+#lwl-total{font-weight:650}
+#view-impostazioni .wp-budget-group>#lannaWifiLab:not(.settings-hidden-c)>summary{display:flex!important;align-items:center;justify-content:space-between}
