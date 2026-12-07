@@ -13,7 +13,9 @@ let outgoing='',connected=false;
 const nameKey='lanna-web-shared-account-name-v1:'+location.pathname.replace(/index[.]html$/,'');
 const translate=(it,en)=>window.LannaLocale?.language()==='en'?en:it;
 const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,48);
-let accountName='',peerName='';
+const resetKey=nameKey+':reset';
+let accountName='',peerName='',wiping=false;
+const revision=()=>localStorage.getItem(resetKey);
 try{accountName=cleanName(localStorage.getItem(nameKey));}catch(_){}
 const nameForm=document.createElement('form');nameForm.className='lwl-account-form';
 const nameLabel=document.createElement('label');nameLabel.htmlFor='lwl-account-name';
@@ -51,7 +53,7 @@ function updateName(){
  }
 }
 nameForm.addEventListener('submit',e=>{
- e.preventDefault();
+ e.preventDefault();if(wiping)return;
  const value=cleanName(nameField.value);
  try{
   if(value)localStorage.setItem(nameKey,value);else localStorage.removeItem(nameKey);
@@ -157,8 +159,8 @@ function render(){
  updateName();
  create.hidden=connected;
  scan.hidden=connected;
- create.disabled=busy||!!p||typeof RTCPeerConnection!=='function';
- scan.disabled=busy||connected||(!!p&&!waiting)||typeof RTCPeerConnection!=='function';
+ create.disabled=wiping||busy||!!p||typeof RTCPeerConnection!=='function';
+ scan.disabled=wiping||busy||connected||(!!p&&!waiting)||typeof RTCPeerConnection!=='function';
  renderFlow();
 }
 function reset(){
@@ -262,8 +264,9 @@ function db(){
  }).catch(e=>{dbOpening=null;throw e;});
  return dbOpening;
 }
-async function archive(put){
+async function archive(put,stamp){
  const d=await db();
+ if(put&&(wiping||stamp!==revision()))throw Error('Archivio in azzeramento.');
  return new Promise((resolve,reject)=>{
   const tx=d.transaction('archivio',put?'readwrite':'readonly'),store=tx.objectStore('archivio');
   const req=store.get(changeKey);
@@ -271,6 +274,7 @@ async function archive(put){
   req.onsuccess=()=>{
    rows=Array.isArray(req.result)?req.result.map(validated).filter(Boolean):[];
    if(!put)return;
+   try{if(wiping||stamp!==revision()){tx.abort();return;}}catch(_){tx.abort();return;}
    const by=new Map(rows.map(r=>[r.id,r]));
    for(const r of put)if(!by.has(r.id)){by.set(r.id,r);added++;}
    if(by.size>MAX_ROWS*2){tx.abort();return;}
@@ -330,7 +334,7 @@ function makeFlow(parent,kind){
 }
 const flows=[makeFlow(panel,null),...movs.map(x=>makeFlow(x.card,x.kind))];
 function onMoveMessage(owner,event){
- if(p!==owner||typeof event.data!=='string'||event.data.length>MAX_BYTES)return;
+ if(wiping||p!==owner||typeof event.data!=='string'||event.data.length>MAX_BYTES)return;
  let v;try{v=JSON.parse(event.data);}catch(_){return;}
  if(v?.wire!==wire)return;
  if(v.type==='hello'||v.type==='ready'){
@@ -343,7 +347,7 @@ function onMoveMessage(owner,event){
  if(v.type==='begin'){
   if(!/^[a-f0-9]{24}$/.test(v.ref||'')||!Number.isInteger(v.total)||v.total<1||v.total>MAX_ROWS)return;
   if(assembly||pending||posting){direct('result',{ref:v.ref,count:0,accepted:false});return;}
-  assembly={ref:v.ref,total:v.total,rows:[],keys:new Set()};
+  assembly={ref:v.ref,total:v.total,rows:[],keys:new Set(),stamp:revision()};
  }else if(v.type==='rows'&&assembly&&assembly.ref===v.ref){
   if(!Array.isArray(v.rows)||!v.rows.length||v.rows.length>CHUNK||assembly.rows.length+v.rows.length>assembly.total){
    const ref=assembly.ref;assembly=null;direct('result',{ref,count:0,accepted:false});return;
@@ -400,10 +404,11 @@ function getSender(){
  return id;
 }
 async function acceptPending(){
- if(!pending||posting)return;
- const item=pending;posting=true;renderFlow();
+ if(!pending||posting||wiping)return;
+ const item=pending,stamp=item.stamp;if(stamp!==revision())return;posting=true;renderFlow();
  try{
-  const res=await archive(item.rows);
+  const res=await archive(item.rows,stamp);
+  if(wiping||stamp!==revision())return;
   received=res.rows;pending=null;
   if(!accountName&&peerName){try{localStorage.setItem(nameKey,peerName);accountName=peerName;nameField.value=accountName;}catch(_){}}
 
@@ -419,7 +424,34 @@ function rejectPending(){
  renderFlow();
 }
 window.addEventListener('walletpro:data-changed',()=>{if(window.LannaWebSharedBank.enabled()){window.dispatchEvent(new Event('lanna-web-shared-bank-change'));renderFlow();}});
-archive().then(r=>{received=r.rows;updateName();renderFlow();}).catch(()=>{});
+function forgetSharedSession(){
+ received=[];pending=null;accountName='';nameField.value='';nameStatus.textContent='';showLimit=40;reset();
+ say(translate('Telefoni non collegati.','Phones not connected.'));
+}
+async function clearShared(){
+ if(wiping)throw Error('Azzeramento in corso.');
+ wiping=true;reset();
+ try{
+  localStorage.setItem(resetKey,hex());
+  const d=await db();
+  await new Promise((resolve,reject)=>{
+   const tx=d.transaction('archivio','readwrite'), store=tx.objectStore('archivio');
+   store.delete(changeKey);
+   const check=store.get(changeKey);
+   check.onsuccess=()=>{if(check.result!==undefined)tx.abort();};
+   tx.oncomplete=resolve;
+   tx.onabort=tx.onerror=()=>reject(tx.error||Error('Conto condiviso non azzerato.'));
+  });
+  localStorage.removeItem(nameKey);
+  localStorage.removeItem(nameKey+':sender');
+  if(localStorage.getItem(nameKey)!==null||localStorage.getItem(nameKey+':sender')!==null)throw Error('Configurazione non azzerata.');
+  forgetSharedSession();
+ }finally{wiping=false;render();}
+}
+window.LannaWebSharedBank.clearLocal=clearShared;
+window.addEventListener('storage',e=>{if(e.key===resetKey){forgetSharedSession();}});
+const initialRevision=revision();
+archive().then(r=>{if(wiping||initialRevision!==revision())return;received=r.rows;updateName();renderFlow();}).catch(()=>{});
 
 if(typeof RTCPeerConnection!=='function')say('Collegamento diretto non disponibile in questo browser.');
 render();

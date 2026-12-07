@@ -11084,6 +11084,10 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     }
     trigger.addEventListener('click',function(e){
       if(busy)return;
+      if(location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/')){
+        overlay.querySelector('#wpResetDescription').textContent=tr('Elimina definitivamente i dati locali di Lanna, inclusi nome e movimenti importati nel conto condiviso. I dati dell’altro telefono non cambiano.','Permanently deletes local Lanna data, including the shared account name and imported transactions. Data on the other phone is unchanged.');
+        overlay.querySelector('.wp-reset-dialog > p:nth-of-type(2) strong').textContent=tr('Salva prima un backup JSON dei tuoi dati. I movimenti ricevuti nel conto condiviso non sono inclusi.','Save a JSON backup of your data first. Transactions received into the shared account are not included.');
+      }
       e.preventDefault();disarm();armed=true;deadline=Date.now()+15000;overlay.hidden=false;tick();
       timer=setInterval(tick,200);
       // Do not move focus on iOS: keep the original viewport.
@@ -11109,6 +11113,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       }
       // Archive committed. Never allow old in-memory widget/reminder payloads to overwrite it.
       var warnings=[];
+      try{if(location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/')){if(!window.LannaWebSharedBank?.clearLocal)throw Error('Conto condiviso non disponibile');await window.LannaWebSharedBank.clearLocal();}}catch(e){warnings.push(tr('Conto condiviso','Shared account'));}
       try{if(window.Capacitor?.isNativePlatform?.()&&typeof window.LannaResetNotifications!=='function')throw Error('Notifiche non disponibili');await window.LannaResetNotifications?.();}catch(e){warnings.push(tr('notifiche','notifications'));}
       try{
         var C=window.Capacitor;
