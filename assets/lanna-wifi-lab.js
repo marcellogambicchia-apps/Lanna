@@ -3,7 +3,7 @@
 'use strict';
 const ui=document.getElementById('lannaWifiLab');
 const allowed=/^(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/;
-if(!ui||!allowed.test(location.hostname))return;
+if(!ui||!allowed.test(location.hostname)||new URLSearchParams(location.search).get('collaudo')==='manuale')return;
 try {
  const res=await fetch('/__lanna_wifi/status',{cache:'no-store',signal:AbortSignal.timeout(2500)});
  if(!res.ok||(await res.json()).lab!==true)return;
@@ -12,21 +12,6 @@ ui.hidden=false;
 const $=id=>document.getElementById(id);
 const btn=name=>ui.querySelector('[data-lwl="'+name+'"]');
 const codeInput=$('lwl-code');
-const qrBox=document.createElement('figure');
-qrBox.className='lwl-qr';
-qrBox.hidden=true;
-const qrImg=document.createElement('img');qrImg.alt='QR di invito al conto condiviso di prova';
-const qrCaption=document.createElement('figcaption');qrCaption.textContent='Scansiona con la Fotocamera dell’altro iPhone. L’invito vale 5 minuti.';
-qrBox.append(qrImg,qrCaption);
-$('lwl-status').before(qrBox);
-btn('create').textContent='Mostra QR di invito';
-btn('join').textContent='Abbina con codice';
-const manual=document.createElement('details');
-const summary=document.createElement('summary');summary.textContent='Inserisci codice manualmente';
-const codeLabel=ui.querySelector('label[for=lwl-code]');
-codeLabel.before(manual);
-manual.append(summary,codeLabel,codeInput,btn('join'));
-
 const status=(text)=>{$('lwl-status').textContent=text;};
 if(typeof RTCPeerConnection!=='function'){
  status('Questo browser non consente il collegamento su questo indirizzo. Prova Safari o Chrome in un contesto HTTPS.');
@@ -66,7 +51,7 @@ function send(){
 function attachChannel(channel,p){
  if(channel.label!=='lanna-wifi-lab'){channel.close();return;}
  ch=channel;
- channel.onopen=()=>{if(pc!==p)return;qrBox.hidden=true;status('Connessi via Wi‑Fi · conto di prova');render();send();};
+ channel.onopen=()=>{if(pc!==p)return;status('Connessi via Wi‑Fi · conto di prova');render();send();};
  channel.onclose=()=>{if(pc===p){status('Connessione interrotta. Riconnessione…');render();}};
  channel.onmessage=({data})=>{
   if(pc!==p||typeof data!=='string'||data.length>12000)return;
@@ -134,19 +119,15 @@ async function tick(){
   }
  }finally{busy=false;render();if(session)timer=setTimeout(tick,800);}
 }
-async function connect(role,invitation){
+async function connect(role){
  if(busy||session)return;
- const code=role==='a'?hex():(invitation||codeInput.value).trim().toLowerCase();
+ const code=role==='a'?hex():codeInput.value.trim().toLowerCase();
  if(!pattern.test(code)){status('Inserisci il codice di 24 caratteri dell’altro telefono.');return;}
  busy=true;session={role,code,key:hex()};render();
  try{
-  const accepted=await request(role==='a'?'create':'join');ledger.clear();remote='';codeInput.value=code;save();render();
-  if(role==='a'&&typeof accepted.qr==='string'&&/^[a-zA-Z0-9+/=]+$/.test(accepted.qr)&&accepted.qr.length<250000){
-   qrImg.src='data:image/png;base64,'+accepted.qr;qrBox.hidden=false;
-   setTimeout(()=>{if(session?.code===code)qrBox.hidden=true;},300000);
-  }else if(role==='a')manual.open=true;
+  await request(role==='a'?'create':'join');ledger.clear();remote='';codeInput.value=code;save();render();
   status('In attesa dell’altro telefono…');
- }catch(e){session=null;status(e.http===410?'Invito scaduto. Chiedi un nuovo QR.':e.http===404?'Codice non trovato. Controlla il codice e riprova.':'Non riesco ad abbinare i dispositivi.');}
+ }catch(e){session=null;status(e.http===404?'Codice non trovato. Controlla il codice e riprova.':'Non riesco ad abbinare i dispositivi.');}
  finally{busy=false;render();if(session)tick();}
 }
 btn('create').onclick=()=>connect('a');
@@ -160,7 +141,7 @@ btn('leave').onclick=async()=>{
  if(!session||busy)return;
  busy=true;clearTimeout(timer);
  try{await request('leave');}catch(_){}
- session=null;remote='';ledger.clear();qrBox.hidden=true;codeInput.value='';resetPeer();save();busy=false;
+ session=null;remote='';ledger.clear();codeInput.value='';resetPeer();save();busy=false;
  status('Non abbinato');render();
 };
 try{
@@ -172,24 +153,4 @@ try{
  }
 }catch(_){}
 render();
-function consumeInvite(){
- const inviteMatch=location.hash.match(/^#lanna-wifi-qr=([a-f0-9]{24})$/);
- if(!inviteMatch)return;
- history.replaceState(null,'',location.pathname+location.search);
- if(session){
-  if(session.code!==inviteMatch[1])status('Scollega la prova aperta prima di usare un altro invito.');
-  return;
- }
- const enter=()=>{
-  const tab=document.querySelector('[data-tab=impostazioni]');
-  const budget=[...document.querySelectorAll('.settings-home-c button')].find(x=>/^(Budget e Conti|Budget and Accounts)$/.test(x.querySelector('strong')?.textContent||''));
-  if(!tab||!budget||document.documentElement.classList.contains('lanna-startup'))return false;
-  tab.click();budget.click();ui.open=true;return true;
- };
- let attempts=0;const locate=setInterval(()=>{if(enter()||++attempts>100)clearInterval(locate);},120);
- codeInput.value=inviteMatch[1];
- connect('b',inviteMatch[1]);
-}
-window.addEventListener('hashchange',consumeInvite);
-consumeInvite();
 })();
