@@ -3,7 +3,7 @@
 'use strict';
 const ui=document.getElementById('lannaWifiLab');
 const allowed=/^(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/;
-if(!ui||!allowed.test(location.hostname))return;
+if(!ui||!allowed.test(location.hostname)||new URLSearchParams(location.search).get('collaudo')==='manuale')return;
 try {
  const res=await fetch('/__lanna_wifi/status',{cache:'no-store',signal:AbortSignal.timeout(2500)});
  if(!res.ok||(await res.json()).lab!==true)return;
