@@ -50,5 +50,16 @@ body[data-web-shared-list] .bank-category-actions-c{display:none!important}
 #lannaWifiLab .lwl-delete-account p:empty{display:none}
 
 .bank-summary-c .lwl-inline-status{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;gap:2px;min-width:0;padding:5px 3px}
+body:not([data-view="movimenti"][data-web-shared-list]) .bank-summary-c .lwl-inline-status,
 .bank-summary-c .lwl-inline-status[hidden]{display:none!important}
+.bank-summary-c .lwl-inline-status[data-connected]{color:#21763a}
+body.dark .bank-summary-c .lwl-inline-status[data-connected]{color:#75d88d}
 .bank-summary-c .lwl-inline-status time{font:inherit;white-space:nowrap}
+
+#lannaWifiLab .lwl-share-balance{display:flex;align-items:center;gap:7px;margin:6px 0}
+
+#lannaWifiLab .lwl-bank-pick{border:1px solid var(--border,rgba(128,128,128,.35));border-radius:14px;padding:8px 12px 4px;margin:6px 0;min-inline-size:0}
+#lannaWifiLab .lwl-bank-pick[hidden]{display:none}
+#lannaWifiLab .lwl-bank-pick legend{padding:0 6px;font-weight:600}
+#lannaWifiLab .lwl-bank-choices label{display:flex;align-items:center;gap:8px;min-height:44px;overflow-wrap:anywhere}
+#lannaWifiLab .lwl-bank-choices input{flex:none}

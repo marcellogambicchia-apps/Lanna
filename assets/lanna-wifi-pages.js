@@ -1,4 +1,4 @@
-/* Conto condiviso su Pages: associazione WebRTC a due QR. Nessun archivio letto o scritto. */
+/* Conto condiviso su Pages: associazione WebRTC a due QR e scambio su conferma. */
 (()=>{
 'use strict';
 const ui=document.getElementById('lannaWifiLab'), isPages=location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/');
@@ -13,7 +13,7 @@ let outgoing='',connected=false,deleteUI=null;
 const nameKey='lanna-web-shared-account-name-v1:'+location.pathname.replace(/index[.]html$/,'');
 const translate=(it,en)=>window.LannaLocale?.language()==='en'?en:it;
 const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,48);
-const resetKey=nameKey+':reset', lastLinkKey=nameKey+':last-link';
+const resetKey=nameKey+':reset', lastLinkKey=nameKey+':last-link', scopeKey=nameKey+':bank-scope';
 let lastLink=0;
 try{const n=Number(localStorage.getItem(lastLinkKey));if(Number.isSafeInteger(n)&&n>0&&n<=Date.now())lastLink=n;}catch(_){}
 let accountName='',peerName='',wiping=false;
@@ -45,6 +45,7 @@ function updateName(){
  saveName.textContent=translate('Salva nome','Save name');
  for(const {last,caption,when} of movs){
   last.hidden=!connected&&!lastLink;
+  last.toggleAttribute('data-connected',connected);
   const showDate=!connected&&!!lastLink;
   caption.textContent=connected?translate('Telefoni collegati','Phones connected'):showDate?translate('Ultimo collegamento','Last connection'):'';
   when.hidden=!showDate;
@@ -63,7 +64,7 @@ nameForm.addEventListener('submit',e=>{
   nameStatus.textContent=translate('Nome aggiornato in Movimenti.','Name updated in Transactions.');
  }catch(_){nameStatus.textContent=translate('Il browser non ha salvato il nome.','Your browser did not save the name.');}
 });
-window.addEventListener('lanna:language-changed',updateName);
+window.addEventListener('lanna:language-changed',()=>{updateName();renderFlow();});
 updateName();
 const qrBox=document.createElement('figure'), qrGraphic=document.createElement('div'), qrCaption=document.createElement('figcaption');
 qrBox.className='lwl-qr-pages';qrBox.hidden=true;qrGraphic.setAttribute('role','img');
@@ -167,7 +168,8 @@ function render(){
 }
 function reset(){
  clearTimeout(deadline);
- compatible=false;peerName='';assembly=null;sending='';info='';
+ compatible=false;peerName='';assembly=null;sending='';offered=null;info='';
+ for(const z of flows)z.share.checked=false;
  const last=p;p=null;ch=null;last?.close();room='';waiting=false;outgoing='';clearQR();stopCamera();render();
 }
 function watch(owner){
@@ -238,21 +240,50 @@ async function applyCode(raw){
 };
 const MAX_ROWS=20000,CHUNK=24,MAX_BYTES=32000;
 const eur=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
-const wire='lanna-shared/3';
-let compatible=false,received=[],hasSnapshot=false,snapshotRevision=0,pending=null,assembly=null,sending='',posting=false,transferring=false,info='',showLimit=40;
+const wire='lanna-shared/5';
+function readScope(){
+ try{
+  const x=JSON.parse(localStorage.getItem(scopeKey)||'null');
+  if(x&&x.stamp===revision()&&Array.isArray(x.ids)&&x.ids.every(id=>typeof id==='string'))return {ids:x.ids,balance:checkedBalance(x.balance)};
+ }catch(_){}
+ return null;
+}
+let scope=null,offered=null;
+function currentOptions(){return window.lannaSharedBankOptions?.()??null;}
+function scopeIds(z,options){return options.length<=1?options.map(b=>b.id):options.filter(b=>z.draft.has(b.id)).map(b=>b.id);}
+function renderChoices(z,options){
+ const signature=JSON.stringify([options,translate('it','en')]);
+ if(signature!==z.signature){
+  z.signature=signature;z.choices.replaceChildren();
+  if(options?.length>1)for(const {id,name} of options){
+   const label=document.createElement('label'),input=document.createElement('input');
+   input.type='checkbox';input.checked=z.draft.has(id);
+   input.onchange=()=>{if(input.checked)z.draft.add(id);else z.draft.delete(id);renderFlow();};
+   label.append(input,document.createTextNode(name));z.choices.append(label);
+  }
+ }
+ z.pick.hidden=!connected||!options||options.length<2;
+ z.pick.disabled=!compatible||!!sending||transferring;
+ z.legend.textContent=translate('Banche da condividere','Banks to share');
+ z.help.textContent=translate('I movimenti delle altre banche restano privati. La scelta si applica quando l’altro telefono conferma.','Transactions from other banks stay private. Your choice takes effect when the other phone confirms.');
+}
+let compatible=false,received=[],receivedBalance=null,hasSnapshot=false,snapshotRevision=0,pending=null,assembly=null,sending='',posting=false,transferring=false,info='',showLimit=40;
 window.LannaWebSharedBank={
  received:()=>received.length,
  hasSnapshot:()=>hasSnapshot,
+ balance:()=>receivedBalance,
+ localBalance:()=>scope?.balance??null,
  name:()=>accountName||peerName||translate('Conto condiviso','Shared account'),
  enabled:()=>!!(accountName||peerName||connected||hasSnapshot),
- rows:()=>[...(window.lannaSharedMovementRows?.()||[]).map(r=>({...r,local:true})),...received]
+ rows:()=>[...(scope?window.lannaSharedMovementRows?.(scope.ids)||[]:[]).map(r=>({...r,local:true})),...received]
 };
-const changeKey='schema1';
+const changeKey='schema2', balanceKey='balance-v2',oldKeys=['schema1','balance-v1'];
 const ed=new TextEncoder();
 const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',ed.encode(text))),n=>n.toString(16).padStart(2,'0')).join('');
 const keyOk=x=>typeof x==='string'&&/^[a-f0-9]{64}(?::[1-9][0-9]{0,4})?$/.test(x);
 const textField=(v,n)=>[...String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ')].slice(0,n).join('');
 const validDate=v=>{if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v;};
+function checkedBalance(v){return v&&Object.hasOwn(v,'cents')&&Number.isSafeInteger(v.cents)&&Math.abs(v.cents)<=1e13&&validDate(v.date)?{cents:v.cents,date:v.date}:null;}
 function validated(v){
  if(!v||!keyOk(v.id)||!validDate(v.date)||!['in','out'].includes(v.kind)||!Number.isSafeInteger(v.cents)||Math.abs(v.cents)>1e13||v.cents===0||typeof v.description!=='string'||v.description.length>280||typeof v.category!=='string'||v.category.length>160)return null;
  return {id:v.id,date:v.date,kind:v.kind,cents:v.cents,description:textField(v.description,140),category:textField(v.category,80)};
@@ -267,16 +298,17 @@ function db(){
  }).catch(e=>{dbOpening=null;throw e;});
  return dbOpening;
 }
-async function archive(put,stamp){
+async function archive(put,stamp,nextBalance=null){
  const d=await db();
  if(put&&(wiping||stamp!==revision()))throw Error('Archivio in azzeramento.');
  return new Promise((resolve,reject)=>{
   const tx=d.transaction('archivio',put?'readwrite':'readonly'),store=tx.objectStore('archivio');
-  const req=store.get(changeKey);
-  let rows=[],present=false,changed=false;
-  req.onsuccess=()=>{
+  const req=store.get(changeKey), br=store.get(balanceKey);
+  let rows=[],present=false,changed=false,balance=null;
+  br.onsuccess=()=>{
    present=Array.isArray(req.result);
    rows=present?req.result.map(validated).filter(Boolean):[];
+   balance=present?checkedBalance(br.result):null;
    if(!put)return;
    try{if(wiping||stamp!==revision()){tx.abort();return;}}catch(_){tx.abort();return;}
    // Only the confirmed snapshot of the other participant is replaced. No local ledger writes.
@@ -284,9 +316,11 @@ async function archive(put,stamp){
     r.date!==put[i].date||r.kind!==put[i].kind||r.cents!==put[i].cents||
     r.description!==put[i].description||r.category!==put[i].category);
    if(changed)store.put(put,changeKey);
-   rows=put;present=true;
+   for(const k of oldKeys)store.delete(k);
+   if(JSON.stringify(balance)!==JSON.stringify(nextBalance)){if(nextBalance)store.put(nextBalance,balanceKey);else store.delete(balanceKey);changed=true;}
+   balance=nextBalance;rows=put;present=true;
   };
-  tx.oncomplete=()=>resolve({rows,present,changed});
+  tx.oncomplete=()=>resolve({rows,balance,present,changed});
   tx.onabort=tx.onerror=()=>reject(tx.error||Error('Archivio non disponibile.'));
  });
 }
@@ -295,17 +329,25 @@ const direct=(type,props={})=>{
  ch.send(JSON.stringify({wire,type,...props}));
 };
 function renderFlow(){
- const sendingButtonText=sending?'Invio in attesa':'Invia tutti i movimenti';
+ const options=currentOptions();
  for(const z of flows){
   z.box.hidden=!connected&&!pending&&!hasSnapshot;
   z.note.textContent=info||(connected&&!compatible?'Collegamento aperto. Per aggiornare Family serve la stessa versione di Lanna su entrambi i telefoni.':'');
   z.send.hidden=!connected;
-  z.send.textContent=sendingButtonText;
-  z.send.disabled=!compatible||!!sending;
+  renderChoices(z,options);
+  const hasScope=!!options&&(options.length<2||scopeIds(z,options).length>0);
+  z.shareLabel.hidden=!connected;z.share.disabled=!compatible||!!sending||!hasScope;
+  z.send.textContent=sending?'Invio in attesa':options?.length>1?'Invia movimenti selezionati':'Invia tutti i movimenti';
+  z.send.disabled=!compatible||!!sending||!hasScope||transferring;
+  z.single.hidden=!connected||!options||options.length!==1;
+  z.single.textContent=options?.length===1?translate('Banca da condividere: ','Bank to share: ')+options[0].name:'';
+
   z.preview.hidden=!pending;
   z.accept.disabled=posting;z.reject.disabled=posting;
   z.previewText.textContent=pending?(pending.rows.length===1?'1 movimento ricevuto.':pending.rows.length+' movimenti ricevuti.'):'';
   z.previewInfo.textContent=pending?(pending.rows.length?'Confermando sostituisci solo lo storico già ricevuto dall’altro telefono, incluse correzioni e rimozioni.':'Lo storico ricevuto è vuoto. Confermando rimuovi i movimenti precedentemente ricevuti.'):'';z.previewList.replaceChildren();
+  z.balanceInfo.hidden=!pending||(!pending.balance&&!receivedBalance);
+  z.balanceInfo.textContent=pending?.balance?translate('L’invio include il saldo disponibile.','The transfer includes the available balance.'):translate('L’invio non include il saldo: confermando rimuovi quello ricevuto in precedenza.','The transfer excludes the balance: confirming removes the previously received balance.');
   if(pending&&!z.previewList.hidden)z.previewList.append(...pending.rows.slice(0,12).map(rowLine));
   const combined=window.LannaWebSharedBank.enabled()?window.LannaWebSharedBank.rows():[];
   z.saved.hidden=!combined.length;
@@ -326,20 +368,31 @@ function rowLine(r){
 function makeFlow(parent,kind){
  const box=document.createElement('div');box.className='lwl-flow';box.hidden=true;
  const add=(target,tag,text,klass)=>{const e=document.createElement(tag);if(tag==='button'){e.type='button';e.className='mini-btn';}if(klass)e.className=klass;e.textContent=text;target.append(e);return e;};
+ const single=add(box,'p','','row-sub');single.hidden=true;
+ const pick=add(box,'fieldset','','lwl-bank-pick');pick.hidden=true;
+ const legend=add(pick,'legend','');
+ const choices=add(pick,'div','','lwl-bank-choices');
+ const help=add(pick,'p','','row-sub');
+ const draft=new Set(scope?.ids||[]);
+ const shareLabel=add(box,'label','','lwl-share-balance');
+ const share=add(shareLabel,'input','');share.type='checkbox';share.checked=false;
+ shareLabel.append(document.createTextNode(translate(' Includi il saldo delle banche da condividere',' Include the balance of the accounts you share')));
  const send=add(box,'button','Invia tutti i movimenti','mini-btn');
  const note=add(box,'p','','row-sub');note.setAttribute('role','status');
  const preview=add(box,'div','','lwl-import-preview');const previewText=add(preview,'strong','');
  const previewInfo=add(preview,'p','','row-sub');
+ const balanceInfo=add(preview,'p','','row-sub');balanceInfo.hidden=true;
  const previewList=add(preview,'ul','');previewList.hidden=true;
  add(preview,'button','Mostra anteprima').onclick=()=>{previewList.hidden=!previewList.hidden;renderFlow();};
  const accept=add(preview,'button','Aggiorna Family');accept.onclick=acceptPending;
  const reject=add(preview,'button','Non aggiornare');reject.onclick=rejectPending;
  const saved=add(box,'details','');const savedTitle=add(saved,'summary','');const savedBody=add(saved,'ul','');const more=add(saved,'button','Mostra altri');
  saved.ontoggle=renderFlow;more.onclick=()=>{showLimit+=40;renderFlow();};
- send.onclick=sendAll;
+ send.onclick=()=>{const options=currentOptions();if(!options)return;const ids=scopeIds({draft},options);if(options.length&&!ids.length)return;const include=share.checked;share.checked=false;void sendAll(ids,include);};
  parent.append(box);
- return {box,send,note,preview,previewText,previewInfo,previewList,accept,reject,saved,savedTitle,savedBody,more,kind};
+ return {box,send,share,shareLabel,single,pick,legend,choices,help,draft,note,preview,previewText,previewInfo,balanceInfo,previewList,accept,reject,saved,savedTitle,savedBody,more,kind};
 }
+scope=readScope();
 const flows=[makeFlow(panel,null)];
 const makeDeleteButton=()=>{
  const b=document.createElement('button');b.type='button';b.className='mini-btn';return b;
@@ -392,7 +445,9 @@ function onMoveMessage(owner,event){
  if(v.type==='begin'){
   if(!/^[a-f0-9]{24}$/.test(v.ref||'')||!Number.isInteger(v.total)||v.total<0||v.total>MAX_ROWS)return;
   if(assembly||pending||posting){direct('result',{ref:v.ref,count:0,accepted:false});return;}
-  assembly={ref:v.ref,total:v.total,rows:[],keys:new Set(),stamp:revision()};
+  const balance=checkedBalance(v.balance);
+  if(v.balance!=null&&!balance){direct('result',{ref:v.ref,count:0,accepted:false});return;}
+  assembly={ref:v.ref,total:v.total,rows:[],keys:new Set(),stamp:revision(),balance};
  }else if(v.type==='rows'&&assembly&&assembly.ref===v.ref){
   if(!Array.isArray(v.rows)||!v.rows.length||v.rows.length>CHUNK||assembly.rows.length+v.rows.length>assembly.total){
    const ref=assembly.ref;assembly=null;direct('result',{ref,count:0,accepted:false});return;
@@ -409,17 +464,28 @@ function onMoveMessage(owner,event){
  }else if(v.type==='cancel'&&assembly&&assembly.ref===v.ref){
   assembly=null;
  }else if(v.type==='result'&&sending===v.ref){
-  sending='';info=v.accepted?'Importazione confermata sull’altro telefono.':'L’altro telefono non ha importato questo invio.';renderFlow();
+  const sent=offered;offered=null;sending='';
+  if(v.accepted===true&&sent?.stamp===revision()){
+   scope={ids:sent.ids,balance:sent.balance};
+   try{
+    localStorage.setItem(scopeKey,JSON.stringify({...scope,stamp:sent.stamp}));
+    info='Importazione confermata sull’altro telefono.';
+   }catch(_){info='Movimenti ricevuti, ma questo browser non ha salvato le banche condivise.';}
+   snapshotRevision++;updateName();
+  }else info='L’altro telefono non ha importato questo invio.';
+  renderFlow();
  }
 }
-async function sendAll(){
+async function sendAll(ids,includeBalance=false){
  if(!compatible||sending||transferring||!connected||typeof window.lannaSharedMovementRows!=='function')return;
  transferring=true;const channel=ch,ref=hex();
  const active=()=>ch===channel&&channel.readyState==='open';
  sending=ref;
  info='Preparo lo storico locale…';renderFlow();
  try{
-  const raw=window.lannaSharedMovementRows();
+  const balance=includeBalance?checkedBalance(window.lannaSharedAvailableBalance?.(ids)):null;
+  if(includeBalance&&!balance){sending='';info=translate('Imposta i saldi delle banche da condividere, oppure invia solo i movimenti.','Set the balances of the accounts you selected, or send only transactions.');return;}
+  const raw=window.lannaSharedMovementRows(ids);
   if(!Array.isArray(raw))throw Error('Archivio non disponibile.');
   if(raw.length>MAX_ROWS){sending='';info='Lo storico supera 20.000 movimenti: nessun dato è stato inviato.';return;}
   const identity=await hash(getSender()), rows=[],occurrences=new Map();
@@ -429,7 +495,7 @@ async function sendAll(){
    rows.push({...r,id:base+':'+count});
   }
   if(!active())return;
-  direct('begin',{ref,total:rows.length});
+  direct('begin',{ref,total:rows.length,...(balance?{balance}:{})});
   for(let i=0;i<rows.length;i+=CHUNK){
    const wait=performance.now()+15000;
    while(active()&&channel.bufferedAmount>512000&&performance.now()<wait)await new Promise(r=>setTimeout(r,25));
@@ -437,10 +503,10 @@ async function sendAll(){
    if(sending!==ref)return;
    direct('rows',{ref,rows:rows.slice(i,i+CHUNK)});
   }
-  direct('end',{ref});info=rows.length+' movimenti inviati. Attendo la scelta dell’altro telefono.';
+  offered={ids,balance,stamp:revision()};direct('end',{ref});info=rows.length+' movimenti inviati. Attendo la scelta dell’altro telefono.';
  }catch(_){
   if(active())try{direct('cancel',{ref});}catch(_){}
-  if(sending===ref)sending='';info='Invio non riuscito. Riprova.';
+  if(sending===ref){sending='';offered=null;}info='Invio non riuscito. Riprova.';
  }finally{transferring=false;renderFlow();}
 }
 function getSender(){
@@ -452,9 +518,9 @@ async function acceptPending(){
  if(!pending||posting||wiping)return;
  const item=pending,stamp=item.stamp;if(stamp!==revision())return;posting=true;renderFlow();
  try{
-  const res=await archive(item.rows,stamp);
+  const res=await archive(item.rows,stamp,item.balance);
   if(wiping||stamp!==revision())return;
-  received=res.rows;hasSnapshot=res.present;if(res.changed)snapshotRevision++;pending=null;
+  received=res.rows;receivedBalance=res.balance;hasSnapshot=res.present;if(res.changed)snapshotRevision++;pending=null;
   if(!accountName&&peerName){try{localStorage.setItem(nameKey,peerName);accountName=peerName;nameField.value=accountName;}catch(_){}}
 
   info=res.changed?'Storico dell’altro telefono aggiornato nel Conto condiviso.':'Lo storico ricevuto è già aggiornato.';
@@ -468,9 +534,9 @@ function rejectPending(){
  try{direct('result',{ref:item.ref,count:0,accepted:false});}catch(_){}
  renderFlow();
 }
-window.addEventListener('walletpro:data-changed',()=>{if(window.LannaWebSharedBank.enabled()){window.dispatchEvent(new Event('lanna-web-shared-bank-change'));renderFlow();}});
+window.addEventListener('walletpro:data-changed',()=>{if(window.LannaWebSharedBank.enabled())window.dispatchEvent(new Event('lanna-web-shared-bank-change'));renderFlow();});
 function forgetSharedSession(){
- received=[];hasSnapshot=false;pending=null;lastLink=0;accountName='';nameField.value='';nameStatus.textContent='';showLimit=40;reset();
+ received=[];receivedBalance=null;hasSnapshot=false;pending=null;scope=null;for(const z of flows){z.draft.clear();z.signature=null;}lastLink=0;accountName='';nameField.value='';nameStatus.textContent='';showLimit=40;reset();
  say(translate('Telefoni non collegati.','Phones not connected.'));
 }
 async function clearShared(){
@@ -481,23 +547,22 @@ async function clearShared(){
   const d=await db();
   await new Promise((resolve,reject)=>{
    const tx=d.transaction('archivio','readwrite'), store=tx.objectStore('archivio');
-   store.delete(changeKey);
-   const check=store.get(changeKey);
-   check.onsuccess=()=>{if(check.result!==undefined)tx.abort();};
+   for(const k of [changeKey,balanceKey,...oldKeys]){store.delete(k);const check=store.get(k);check.onsuccess=()=>{if(check.result!==undefined)tx.abort();};}
    tx.oncomplete=resolve;
    tx.onabort=tx.onerror=()=>reject(tx.error||Error('Conto condiviso non azzerato.'));
   });
   localStorage.removeItem(nameKey);
   localStorage.removeItem(nameKey+':sender');
   localStorage.removeItem(lastLinkKey);
-  if(localStorage.getItem(nameKey)!==null||localStorage.getItem(nameKey+':sender')!==null||localStorage.getItem(lastLinkKey)!==null)throw Error('Configurazione non azzerata.');
+  localStorage.removeItem(scopeKey);
+  if(localStorage.getItem(scopeKey)!==null||localStorage.getItem(nameKey)!==null||localStorage.getItem(nameKey+':sender')!==null||localStorage.getItem(lastLinkKey)!==null)throw Error('Configurazione non azzerata.');
   forgetSharedSession();
  }finally{wiping=false;render();}
 }
 window.LannaWebSharedBank.clearLocal=clearShared;
-window.addEventListener('storage',e=>{if(e.key===resetKey){forgetSharedSession();}});
+window.addEventListener('storage',e=>{if(e.key===resetKey){forgetSharedSession();}else if(e.key===scopeKey){scope=readScope();snapshotRevision++;updateName();renderFlow();}});
 const initialRevision=revision();
-archive().then(r=>{if(wiping||initialRevision!==revision())return;received=r.rows;hasSnapshot=r.present;updateName();renderFlow();}).catch(()=>{});
+archive().then(r=>{if(wiping||initialRevision!==revision())return;received=r.rows;receivedBalance=r.balance;hasSnapshot=r.present;updateName();renderFlow();}).catch(()=>{});
 
 if(typeof RTCPeerConnection!=='function')say('Collegamento diretto non disponibile in questo browser.');
 render();
