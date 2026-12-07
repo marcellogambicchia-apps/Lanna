@@ -3,7 +3,7 @@ const HASH=Object.freeze({
   "./apple-touch-icon.png": "997091af8d81f51c14414f7a4f8ed5b3ca6e493f34c16c07ea1bc01d2aa3e882",
   "./assets/jsqr-1.4.0.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
   "./assets/jsqr-LICENSE.txt": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
-  "./assets/lanna-web-push.js": "b4860d4f6b5226a5c2ec8a69a0e0b2b9e11a3cbbfc2e28f8aa004ffc6553eeb2",
+  "./assets/lanna-web-push.js": "cc0d7e9ef47e5638fc20c2a50947824414fef558f6db0686912a37a07bbed848",
   "./assets/lanna-web.js": "a541b611be444118241c5e57efc531c70c8fb297cda7ba6ba57aef5e66b943f8",
   "./assets/lanna-wifi-lab.css": "1a73579be9a6b07b953332a26869f8e79038bcabc2f2205fe541328d17fec9bb",
   "./assets/lanna-wifi-lab.js": "d4aa8b3f859bdbcfa562b7714805ba8a4b15e6ee0eb7012d87846b0d65db2d9a",
@@ -14,9 +14,10 @@ const HASH=Object.freeze({
   "./assets/qrcode-generator-LICENSE.txt": "40e01104d7c960299753c0599d29547833dc5c8399d4ba976a511ef218878939",
   "./icon-192.png": "268f9be64d348b78bf444765097675b5290a15c163fcf5cdec8f82fcc9a40b81",
   "./icon-512.png": "9adf494fb4c9dee10bbd231b7403d47a8b69cbea7c4a554e3db594e71f6774b4",
-  "./index.html": "4e39e39c1827f02e345b25d34ef8db7f4ac1b4e40394f6541c9b9ecb59d0a67b",
+  "./index.html": "6d24219660a8ae325b90991c1b87ecb7b4c74c90edc43fde564011817d296fbf",
   "./lanna-intro.mp4": "5814e0164ed7cf21575e1673ebbef3438186ca4f5aa0e33aa281ef09cd8a897f",
   "./manifest.webmanifest": "bfd8ebe8a30f328dcd00a2db72c1f9e4e64f2d6d67c13fdd9f7ff6f625353e1d",
+  "./push/onesignal/OneSignalSDKWorker.js": "1dce382f0eb1d49cb8d2036e516bce26d7477e0c053bbd5477f1f6ec8b163847",
   "./sounds28/lanna-bell-chat.wav": "055d8eae804188c7ce571e0b84636cb38d0a56f0f676f3ae0eb3a1a4e38b7d3a",
   "./sounds28/lanna-bell-send.wav": "b5feec57a2fe84314aeb5ccb1d173f51f24110b06efb21aa7340ed52c9a55677",
   "./sounds28/lanna-bell.wav": "cca9fb0ca724acb2c00e41b269ba0333a258bdb057d0087368364ec08f005310",
@@ -48,7 +49,7 @@ const HASH=Object.freeze({
   "./vendor/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
   "./vendor/xlsx.full.min.js": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
 });
-const VERSION="ff4ae8ac413";
+const VERSION="d6f889ba0d6";
 const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
 const absolute=p=>new URL(p,ROOT);
 const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
