@@ -7,6 +7,7 @@
 #lwl-total{font-weight:650}
 #view-impostazioni .wp-budget-group>#lannaWifiLab:not(.settings-hidden-c)>summary{display:flex!important;align-items:center;justify-content:space-between}
 #lannaWifiLab [hidden]{display:none!important}
-#lannaWifiLab .lwl-pages-fields{display:grid;gap:.45rem;margin-top:.7rem}
-#lannaWifiLab .lwl-pages-fields textarea{width:100%;font-family:monospace;overflow-wrap:anywhere;resize:vertical;min-height:3em}
-#lannaWifiLab .lwl-pages-fields button{justify-self:start}
+#lannaWifiLab .lwl-qr{margin:12px auto;text-align:center}
+#lannaWifiLab .lwl-qr img{display:block;width:min(100%,240px);height:auto;margin:0 auto 8px;image-rendering:pixelated;background:#fff}
+#lannaWifiLab .lwl-qr figcaption{font-size:.875rem}
+#lannaWifiLab .lwl-qr+details{margin:.5rem 0}

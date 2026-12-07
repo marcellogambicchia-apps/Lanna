@@ -1,11 +1,11 @@
-# Lanna Web · Conto condiviso, prova Wi-Fi
+# Lanna Web · abbinamento con un solo QR
 
-Questa è una copia completa di Lanna Web con un laboratorio in **Opzioni → Budget e Conti → Conto condiviso · prova Wi-Fi**. Non pubblicarla su GitHub: la scheda è intenzionalmente visibile solo con il server di prova in rete locale. L'archivio privato e i report non vengono letti o modificati dalla prova. I movimenti dimostrativi sono predefiniti e non si possono sostituire con dati propri.
+Prova integrata in **Opzioni → Budget e Conti → Conto condiviso · prova Wi-Fi**. Usa soltanto tre movimenti fittizi predefiniti. Non legge, trasmette o modifica l’archivio vero. Non caricare questo ZIP su GitHub Pages: è la prova locale con un solo QR.
 
 1. Sul Mac apri il Terminale nella cartella estratta. Ricava l'indirizzo Wi-Fi con **ipconfig getifaddr en0**.
-2. Avvia **python3 manutenzione/avvia-prova-wifi.py --ip INDIRIZZO_DEL_MAC**. Usa una rete fidata, senza inoltro porte. La prova termina dopo 45 minuti o quando premi Ctrl+C nel Terminale.
-3. Su due telefoni collegati allo stesso Wi-Fi, apri in Safari l'indirizzo mostrato dal Terminale.
-4. Su uno tocca **Crea prova**. Sull'altro incolla lo stesso codice e tocca **Abbina**. Da entrambi premi **Aggiungi movimento di prova**. In entrambi devono comparire gli stessi movimenti e il medesimo saldo.
-5. Ricarica la pagina su un telefono lasciando il Mac acceso; aspetta che si riconnetta e aggiungi un altro movimento. Infine prova **Scollega**.
+2. Avvia **python3 manutenzione/avvia-prova-wifi.py --ip INDIRIZZO_DEL_MAC**. Il Mac usa Swift, già presente se Xcode è installato, per generare il QR senza servizi esterni. Prova solo su una rete fidata, senza inoltro porte. Il servizio si spegne dopo 45 minuti o quando premi Ctrl+C nel Terminale.
+3. Sul primo iPhone apri in Safari l’indirizzo mostrato dal Terminale. Vai in **Opzioni → Budget e Conti → Conto condiviso · prova Wi-Fi → Mostra QR di invito**.
+4. Sul secondo iPhone, collegato allo stesso Wi-Fi, apri **Fotocamera**, inquadra il QR e tocca il collegamento. Lanna apre la scheda e usa l’invito senza copiare alcun codice. L’invito dura 5 minuti e può essere accettato da un solo dispositivo.
+5. Con entrambe le pagine aperte, tocca **Aggiungi movimento di prova** da ciascun telefono. Movimenti e saldo devono corrispondere. Se ricarichi nel medesimo browser, la prova tenta di riconnettersi. Per terminare, usa **Scollega**.
 
-La prova usa un server temporaneo sul Mac soltanto per mettere in contatto i browser. I movimenti fittizi passano attraverso il canale diretto WebRTC, senza servizi STUN/TURN o database online. Il codice non è un invito valido su Internet e in questa prova va copiato, non ancora scansionato via QR. Niente background garantito; spegnendo il Mac bisogna avviare e abbinare una nuova prova. La connessione HTTP locale non è destinata a dati reali. Per una versione utilizzabile con dati reali servono un abbinamento autenticato, un trasporto di segnalazione sicuro e verifiche su iPhone fisici.
+Il Mac abbina i due browser; i movimenti fittizi passano nel canale diretto WebRTC, senza servizi STUN/TURN o database online. Il codice manuale rimane nascosto come alternativa. La rete HTTP locale non è destinata a dati reali. Su GitHub Pages da solo l’abbinamento a un solo QR non funziona: servirebbe un servizio di abbinamento raggiungibile in HTTPS. Non sono stati aggiunti servizi esterni.

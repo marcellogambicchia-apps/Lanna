@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Server temporaneo del laboratorio. Scambia solo offerte/risposte WebRTC."""
-import argparse, json, os, re, socket, threading, time
+import argparse, base64, json, os, re, subprocess, tempfile, threading, time
 from functools import partial
-from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 rooms = {}
@@ -24,7 +24,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
         if self.path == "/__lanna_wifi/status":
-            return self.reply(200, {"lab": True})
+            return self.reply(200, {"lab": True, "qr": True})
         if self.path.startswith("/manutenzione/"):
             return self.send_error(404)
         return super().do_GET()
@@ -50,6 +50,13 @@ class Handler(SimpleHTTPRequestHandler):
             return self.reply(400, {"error":"format"})
         with lock:
             status, body = update(op,code,role,key,instance,d)
+        if op == "create" and status == 200:
+            try:
+                link = f"http://{self.server.allowed_host}/#lanna-wifi-qr={code}"
+                png = subprocess.check_output([self.server.qr_executable, link], timeout=3)
+                body["qr"] = base64.b64encode(png).decode("ascii")
+            except (subprocess.SubprocessError,OSError):
+                pass
         return self.reply(status, body)
 
 def update(op, code, role, key, instance, d):
@@ -61,10 +68,12 @@ def update(op, code, role, key, instance, d):
     if op == "create":
         if r or role != "a" or len(rooms) >= 20:
             return 409, {"error":"room"}
-        r = rooms[code] = {"a":key,"b":"","ia":"","ib":"","touch":now,"ta":0,"tb":0,"offer":None,"answer":None,"rev":0}
+        r = rooms[code] = {"a":key,"b":"","ia":"","ib":"","touch":now,"expires":now+300,"ta":0,"tb":0,"offer":None,"answer":None,"rev":0}
     if not r:
         return 404, {"error":"room"}
     if op == "join" and not r["b"] and role == "b":
+        if r["expires"] < now:
+            return 410, {"error":"expired"}
         r["b"] = key
     if r[role] != key or not key:
         return 403, {"error":"peer"}
@@ -73,7 +82,7 @@ def update(op, code, role, key, instance, d):
         if role == "a":
             del rooms[code]
         else:
-            r.update(b="", ib="", tb=0, offer=None, answer=None)
+            r.update(b="", ib="", tb=0, offer=None, answer=None, expires=0)
         return 200, {}
     inst_field, seen_field = "i"+role, "t"+role
     if r[inst_field] != instance:
@@ -105,7 +114,10 @@ if __name__ == "__main__":
     if not (ip.is_loopback or any(ip in ipaddress.ip_network(n) for n in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16"))):
         p.error("Usa soltanto l'indirizzo locale IPv4 del Mac.")
     os.chdir(Path(__file__).resolve().parents[1])
-    with ThreadingHTTPServer((str(ip),o.port),Handler) as server:
+    with tempfile.TemporaryDirectory(prefix="lanna-qr-") as tmp, ThreadingHTTPServer((str(ip),o.port),Handler) as server:
+        qr_source = Path(__file__).with_name("qr-lanna.swift")
+        server.qr_executable = os.path.join(tmp,"qr-lanna")
+        subprocess.run(["/usr/bin/swiftc",str(qr_source),"-o",server.qr_executable],check=True)
         server.allowed_host=f"{ip}:{o.port}"
         print(f"Lanna: http://{server.allowed_host}/ — solo dati fittizi",flush=True)
         stop=threading.Timer(o.minutes*60,server.shutdown)
