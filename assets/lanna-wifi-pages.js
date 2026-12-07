@@ -237,9 +237,10 @@ const eur=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
 const wire='lanna-shared/2';
 let compatible=false,received=[],pending=null,assembly=null,sending='',posting=false,transferring=false,info='',showLimit=40;
 window.LannaWebSharedBank={
+ received:()=>received.length,
  name:()=>accountName||peerName||translate('Conto condiviso','Shared account'),
  enabled:()=>!!(accountName||peerName||connected||received.length),
- rows:()=>received
+ rows:()=>[...(window.lannaSharedMovementRows?.()||[]).map(r=>({...r,local:true})),...received]
 };
 const changeKey='schema1';
 const ed=new TextEncoder();
@@ -295,11 +296,12 @@ function renderFlow(){
   z.accept.disabled=posting;z.reject.disabled=posting;
   z.previewText.textContent=pending?(pending.rows.length===1?'1 movimento ricevuto, da importare.':pending.rows.length+' movimenti ricevuti, da importare.'):'';z.previewList.replaceChildren();
   if(pending&&!z.previewList.hidden)z.previewList.append(...pending.rows.slice(0,12).map(rowLine));
-  z.saved.hidden=!received.length;
-  z.savedTitle.textContent=(received.length===1?'1 movimento nel Conto condiviso':received.length+' movimenti nel Conto condiviso');
+  const combined=window.LannaWebSharedBank.enabled()?window.LannaWebSharedBank.rows():[];
+  z.saved.hidden=!combined.length;
+  z.savedTitle.textContent=(combined.length===1?'1 movimento nel Conto condiviso':combined.length+' movimenti nel Conto condiviso');
   z.savedBody.replaceChildren();
   if(z.saved.open){
-   const all=received.filter(r=>!z.kind||r.kind===z.kind).slice().sort((a,b)=>b.date.localeCompare(a.date));
+   const all=combined.filter(r=>!z.kind||r.kind===z.kind).slice().sort((a,b)=>b.date.localeCompare(a.date));
    z.savedBody.append(...all.slice(0,showLimit).map(rowLine));
    z.more.hidden=all.length<=showLimit;
   }
@@ -416,6 +418,7 @@ function rejectPending(){
  try{direct('result',{ref:item.ref,count:0,accepted:false});}catch(_){}
  renderFlow();
 }
+window.addEventListener('walletpro:data-changed',()=>{if(window.LannaWebSharedBank.enabled()){window.dispatchEvent(new Event('lanna-web-shared-bank-change'));renderFlow();}});
 archive().then(r=>{received=r.rows;updateName();renderFlow();}).catch(()=>{});
 
 if(typeof RTCPeerConnection!=='function')say('Collegamento diretto non disponibile in questo browser.');
