@@ -11593,7 +11593,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
   }
   function bankRowsC(){return [...state.expenses.map(r=>({row:r,kind:'Uscita'})),...(state.bankIncomeEntries||[]).map(r=>({row:r,kind:'Entrata'}))];}
   window.lannaSharedMovementRows=()=>{
-    if(location.origin!=='https://marcellogambicchia-apps.github.io'||!location.pathname.startsWith('/Lanna/'))return [];
+    if(location.origin!=='https://marcellogambicchia-apps.github.io'||!location.pathname.startsWith('/Lanna/')||stabilityMainCorrupt||!window.LannaDBPrimary?.canWrite)return null;
     const text=(x,n)=>[...String(x??'').replace(/[\u0000-\u001f\u007f]/g,' ')].slice(0,n).join('');
     return bankRowsC().filter(({row:r})=>bankDateValidC(r?.date)&&Number.isSafeInteger(Math.round(Number(r.amount)*100))&&Math.abs(Number(r.amount))<=1e11&&Math.round(Number(r.amount)*100)!==0).map(({row:r,kind})=>({
       date:r.date,kind:kind==='Entrata'?'in':'out',cents:Math.round(Number(r.amount)*100),description:text(r.desc,140),category:text(r.category,80)
@@ -17393,7 +17393,7 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
       const financial=/^(income|expense):(.+)$/.exec(src);let rows=[],unit='€',stock=false;
       if((src==='balance'&&bank===webFamily)||(src==='shared-balance'&&sharedWebBankF742())){
         const api=sharedWebBankF742();
-        if(!api?.received())throw Error(t('Importa i movimenti dell’altro telefono per vedere il netto condiviso.','Import the other phone’s transactions to see the shared net.'));
+        if(!api?.hasSnapshot())throw Error(t('Importa i movimenti dell’altro telefono per vedere il netto condiviso.','Import the other phone’s transactions to see the shared net.'));
         const combined=api.rows().filter(r=>inPeriod(r.date,period));
         if(!combined.length)return {rows:[],unit:'€',stock:true};
         const cents=combined.reduce((n,r)=>n+BigInt(r.kind==='in'?r.cents:-r.cents),0n);

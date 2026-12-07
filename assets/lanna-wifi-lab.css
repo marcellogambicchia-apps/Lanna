@@ -42,3 +42,13 @@ body[data-web-shared-list] :is(#view-entrate,#view-spese)>:is(.section-header,#i
 body[data-web-shared-list] :is(#incomeList,#speseList) button[hidden]{display:none!important}
 
 body[data-web-shared-list] .bank-category-actions-c{display:none!important}
+
+.lwl-movement-card[hidden]{display:none!important}
+#lannaWifiLab .lwl-delete-account{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+#lannaWifiLab .lwl-delete-account .lwl-destructive{min-height:40px;background:#b9232b;color:#fff;border-color:#b9232b}
+#lannaWifiLab .lwl-delete-account button+button{margin-inline-start:.5rem}
+#lannaWifiLab .lwl-delete-account p:empty{display:none}
+
+.bank-summary-c .lwl-inline-status{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;gap:2px;min-width:0;padding:5px 3px}
+.bank-summary-c .lwl-inline-status[hidden]{display:none!important}
+.bank-summary-c .lwl-inline-status time{font:inherit;white-space:nowrap}

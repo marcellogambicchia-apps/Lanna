@@ -9,11 +9,13 @@ const $=id=>document.getElementById(id);
 const btn=name=>ui.querySelector('[data-lwl="'+name+'"]');
 const status=$('lwl-status'), panel=ui.querySelector('.wp-budget-content');
 const create=btn('create');
-let outgoing='',connected=false;
+let outgoing='',connected=false,deleteUI=null;
 const nameKey='lanna-web-shared-account-name-v1:'+location.pathname.replace(/index[.]html$/,'');
 const translate=(it,en)=>window.LannaLocale?.language()==='en'?en:it;
 const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,48);
-const resetKey=nameKey+':reset';
+const resetKey=nameKey+':reset', lastLinkKey=nameKey+':last-link';
+let lastLink=0;
+try{const n=Number(localStorage.getItem(lastLinkKey));if(Number.isSafeInteger(n)&&n>0&&n<=Date.now())lastLink=n;}catch(_){}
 let accountName='',peerName='',wiping=false;
 const revision=()=>localStorage.getItem(resetKey);
 try{accountName=cleanName(localStorage.getItem(nameKey));}catch(_){}
@@ -25,19 +27,15 @@ const nameStatus=document.createElement('p');nameStatus.className='row-sub';name
 nameForm.append(nameLabel,nameField,saveName,nameStatus);
 panel.prepend(nameForm);
 const movs=['incomeList','speseList'].map(id=>{
- const anchor=$(id);if(!anchor)return null;
- const card=document.createElement('div');card.className='list-card lwl-movement-card';
- const row=document.createElement('div');row.className='lwl-movement-row';
- const copy=document.createElement('div'), label=document.createElement('strong'), sub=document.createElement('div');
- sub.className='row-sub';sub.setAttribute('role','status');
- const button=document.createElement('button');button.type='button';button.className='mini-btn';button.dataset.lannaUserText='';
- button.onclick=()=>window.lannaOpenSharedSettingsWeb?.();
- copy.append(label,sub);row.append(copy,button);card.append(row);anchor.before(card);
- return {label,sub,button,card,kind:id==='incomeList'?'in':'out'};
+ const count=$(id==='incomeList'?'incomeSearchCount':'expenseSearchCount');if(!count)return null;
+ const last=document.createElement('span');last.className='row-sub lwl-inline-status';last.hidden=true;last.setAttribute('role','status');
+ const caption=document.createElement('span'),when=document.createElement('time');
+ last.append(caption,when);count.after(last);
+ return {last,caption,when};
 }).filter(Boolean);
 function updateName(){
  if(window.LannaWebSharedBank){
-  const key=JSON.stringify([accountName,peerName,connected,received.length]);
+  const key=JSON.stringify([accountName,peerName,connected,received.length,hasSnapshot,snapshotRevision]);
   if(key!==window.LannaWebSharedBank.last){
    window.LannaWebSharedBank.last=key;window.dispatchEvent(new Event('lanna-web-shared-bank-change'));
   }
@@ -45,12 +43,16 @@ function updateName(){
  nameLabel.textContent=translate('Nome del conto condiviso','Shared account name');
  nameField.placeholder=translate('Es. Conto famiglia','E.g. Family account');
  saveName.textContent=translate('Salva nome','Save name');
- for(const {label,sub,button} of movs){
-  label.textContent=accountName||peerName||translate('Conto condiviso','Shared account');
-  sub.textContent=connected?translate('Telefoni collegati','Phones connected'):translate('Telefoni non collegati','Phones not connected');
-  button.textContent=connected?translate('Apri','Open'):translate('Collega','Connect');
-  button.setAttribute('aria-label',connected?translate('Apri Conto condiviso','Open Shared account'):translate('Collega i telefoni','Connect phones'));
+ for(const {last,caption,when} of movs){
+  last.hidden=!connected&&!lastLink;
+  const showDate=!connected&&!!lastLink;
+  caption.textContent=connected?translate('Telefoni collegati','Phones connected'):showDate?translate('Ultimo collegamento','Last connection'):'';
+  when.hidden=!showDate;
+  when.textContent=showDate?new Intl.DateTimeFormat(translate('it-IT','en-GB'),{dateStyle:'short',timeStyle:'short'}).format(lastLink):'';
+  if(showDate)when.dateTime=new Date(lastLink).toISOString();else when.removeAttribute('datetime');
  }
+ if(deleteUI)paintDelete();
+
 }
 nameForm.addEventListener('submit',e=>{
  e.preventDefault();if(wiping)return;
@@ -175,7 +177,7 @@ function watch(owner){
 function link(channel,owner){
  if(channel.label!=='lanna-pages-demo'){channel.close();return;}
  ch=channel;
- channel.onopen=()=>{if(p!==owner)return;clearTimeout(deadline);waiting=false;clearQR();stopCamera();say('Telefoni collegati via Wi-Fi.');render();direct('hello',{name:accountName});};
+ channel.onopen=()=>{if(wiping||p!==owner)return;lastLink=Date.now();try{localStorage.setItem(lastLinkKey,String(lastLink));}catch(_){}clearTimeout(deadline);waiting=false;clearQR();stopCamera();say('Telefoni collegati via Wi-Fi.');render();direct('hello',{name:accountName});};
  channel.onmessage=e=>onMoveMessage(owner,e);
  channel.onclose=()=>{if(p===owner){reset();say('Telefoni scollegati. Puoi creare un nuovo QR.');}};
 }
@@ -236,12 +238,13 @@ async function applyCode(raw){
 };
 const MAX_ROWS=20000,CHUNK=24,MAX_BYTES=32000;
 const eur=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
-const wire='lanna-shared/2';
-let compatible=false,received=[],pending=null,assembly=null,sending='',posting=false,transferring=false,info='',showLimit=40;
+const wire='lanna-shared/3';
+let compatible=false,received=[],hasSnapshot=false,snapshotRevision=0,pending=null,assembly=null,sending='',posting=false,transferring=false,info='',showLimit=40;
 window.LannaWebSharedBank={
  received:()=>received.length,
+ hasSnapshot:()=>hasSnapshot,
  name:()=>accountName||peerName||translate('Conto condiviso','Shared account'),
- enabled:()=>!!(accountName||peerName||connected||received.length),
+ enabled:()=>!!(accountName||peerName||connected||hasSnapshot),
  rows:()=>[...(window.lannaSharedMovementRows?.()||[]).map(r=>({...r,local:true})),...received]
 };
 const changeKey='schema1';
@@ -270,17 +273,20 @@ async function archive(put,stamp){
  return new Promise((resolve,reject)=>{
   const tx=d.transaction('archivio',put?'readwrite':'readonly'),store=tx.objectStore('archivio');
   const req=store.get(changeKey);
-  let rows=[],added=0;
+  let rows=[],present=false,changed=false;
   req.onsuccess=()=>{
-   rows=Array.isArray(req.result)?req.result.map(validated).filter(Boolean):[];
+   present=Array.isArray(req.result);
+   rows=present?req.result.map(validated).filter(Boolean):[];
    if(!put)return;
    try{if(wiping||stamp!==revision()){tx.abort();return;}}catch(_){tx.abort();return;}
-   const by=new Map(rows.map(r=>[r.id,r]));
-   for(const r of put)if(!by.has(r.id)){by.set(r.id,r);added++;}
-   if(by.size>MAX_ROWS*2){tx.abort();return;}
-   rows=[...by.values()];store.put(rows,changeKey);
+   // Only the confirmed snapshot of the other participant is replaced. No local ledger writes.
+   changed=!present||rows.length!==put.length||rows.some((r,i)=>r.id!==put[i].id||
+    r.date!==put[i].date||r.kind!==put[i].kind||r.cents!==put[i].cents||
+    r.description!==put[i].description||r.category!==put[i].category);
+   if(changed)store.put(put,changeKey);
+   rows=put;present=true;
   };
-  tx.oncomplete=()=>resolve({rows,added});
+  tx.oncomplete=()=>resolve({rows,present,changed});
   tx.onabort=tx.onerror=()=>reject(tx.error||Error('Archivio non disponibile.'));
  });
 }
@@ -291,14 +297,15 @@ const direct=(type,props={})=>{
 function renderFlow(){
  const sendingButtonText=sending?'Invio in attesa':'Invia tutti i movimenti';
  for(const z of flows){
-  z.box.hidden=!connected&&!pending&&!received.length;
-  z.note.textContent=info||(connected&&!compatible?'Verifica del collegamento con l’altro telefono…':'');
+  z.box.hidden=!connected&&!pending&&!hasSnapshot;
+  z.note.textContent=info||(connected&&!compatible?'Collegamento aperto. Per aggiornare Family serve la stessa versione di Lanna su entrambi i telefoni.':'');
   z.send.hidden=!connected;
   z.send.textContent=sendingButtonText;
   z.send.disabled=!compatible||!!sending;
   z.preview.hidden=!pending;
   z.accept.disabled=posting;z.reject.disabled=posting;
-  z.previewText.textContent=pending?(pending.rows.length===1?'1 movimento ricevuto, da importare.':pending.rows.length+' movimenti ricevuti, da importare.'):'';z.previewList.replaceChildren();
+  z.previewText.textContent=pending?(pending.rows.length===1?'1 movimento ricevuto.':pending.rows.length+' movimenti ricevuti.'):'';
+  z.previewInfo.textContent=pending?(pending.rows.length?'Confermando sostituisci solo lo storico già ricevuto dall’altro telefono, incluse correzioni e rimozioni.':'Lo storico ricevuto è vuoto. Confermando rimuovi i movimenti precedentemente ricevuti.'):'';z.previewList.replaceChildren();
   if(pending&&!z.previewList.hidden)z.previewList.append(...pending.rows.slice(0,12).map(rowLine));
   const combined=window.LannaWebSharedBank.enabled()?window.LannaWebSharedBank.rows():[];
   z.saved.hidden=!combined.length;
@@ -322,17 +329,55 @@ function makeFlow(parent,kind){
  const send=add(box,'button','Invia tutti i movimenti','mini-btn');
  const note=add(box,'p','','row-sub');note.setAttribute('role','status');
  const preview=add(box,'div','','lwl-import-preview');const previewText=add(preview,'strong','');
+ const previewInfo=add(preview,'p','','row-sub');
  const previewList=add(preview,'ul','');previewList.hidden=true;
  add(preview,'button','Mostra anteprima').onclick=()=>{previewList.hidden=!previewList.hidden;renderFlow();};
- const accept=add(preview,'button','Importa tutto');accept.onclick=acceptPending;
- const reject=add(preview,'button','Non importare');reject.onclick=rejectPending;
+ const accept=add(preview,'button','Aggiorna Family');accept.onclick=acceptPending;
+ const reject=add(preview,'button','Non aggiornare');reject.onclick=rejectPending;
  const saved=add(box,'details','');const savedTitle=add(saved,'summary','');const savedBody=add(saved,'ul','');const more=add(saved,'button','Mostra altri');
  saved.ontoggle=renderFlow;more.onclick=()=>{showLimit+=40;renderFlow();};
  send.onclick=sendAll;
  parent.append(box);
- return {box,send,note,preview,previewText,previewList,accept,reject,saved,savedTitle,savedBody,more,kind};
+ return {box,send,note,preview,previewText,previewInfo,previewList,accept,reject,saved,savedTitle,savedBody,more,kind};
 }
-const flows=[makeFlow(panel,null),...movs.map(x=>makeFlow(x.card,x.kind))];
+const flows=[makeFlow(panel,null)];
+const makeDeleteButton=()=>{
+ const b=document.createElement('button');b.type='button';b.className='mini-btn';return b;
+};
+const deleteBox=document.createElement('div');deleteBox.className='lwl-delete-account';
+const deleteStart=makeDeleteButton(),deleteConfirm=makeDeleteButton(),deleteCancel=makeDeleteButton();
+deleteStart.id='lwl-delete-account';deleteStart.classList.add('lwl-destructive');
+deleteConfirm.classList.add('lwl-destructive');deleteConfirm.id='lwl-delete-confirm';deleteCancel.id='lwl-delete-cancel';
+const deletePrompt=document.createElement('div');deletePrompt.id='lwl-delete-prompt';deletePrompt.hidden=true;
+deleteStart.setAttribute('aria-controls',deletePrompt.id);
+const deleteHelp=document.createElement('p');deleteHelp.className='row-sub';deleteHelp.id='lwl-delete-help';
+deleteConfirm.setAttribute('aria-describedby',deleteHelp.id);
+const deleteResult=document.createElement('p');deleteResult.className='row-sub';deleteResult.setAttribute('role','status');
+deletePrompt.append(deleteHelp,deleteCancel,deleteConfirm);deleteBox.append(deleteStart,deletePrompt,deleteResult);panel.append(deleteBox);
+deleteUI={};
+function paintDelete(){
+ deleteStart.textContent=translate('Cancella conto condiviso','Delete shared account');
+ deleteStart.setAttribute('aria-expanded',String(!deletePrompt.hidden));
+ deleteStart.disabled=busy||wiping;
+ deleteCancel.disabled=wiping;deleteConfirm.disabled=busy||wiping;
+ deleteCancel.textContent=translate('Annulla','Cancel');
+ deleteConfirm.textContent=translate('Conferma cancellazione','Confirm deletion');
+ deleteHelp.textContent=translate('Elimina su questo telefono il nome del conto, i movimenti ricevuti e i dati del collegamento. I movimenti personali e i dati dell’altro telefono restano invariati.','This removes the shared account name, received transactions, and connection from this phone. Your personal transactions and the other phone’s data stay unchanged.');
+}
+const closeDelete=()=>{deletePrompt.hidden=true;paintDelete();};
+deleteStart.onclick=()=>{if(busy||wiping)return;deleteResult.textContent='';deletePrompt.hidden=!deletePrompt.hidden;paintDelete();};
+deleteCancel.onclick=()=>{if(!wiping)closeDelete();};
+deleteConfirm.onclick=async()=>{
+ if(deletePrompt.hidden||busy||wiping)return;
+ try{await clearShared();closeDelete();deleteResult.textContent=translate('Conto condiviso cancellato. Puoi creare una nuova associazione.','Shared account deleted. You can pair again.');}
+ catch(_){deleteResult.textContent=translate('Cancellazione non verificata. Riprova.','Deletion could not be verified. Try again.');}
+};
+ui.addEventListener('keydown',e=>{if(e.key==='Escape'&&!deletePrompt.hidden&&!wiping)closeDelete();});
+const hideDeleteIfClosed=()=>{if(ui.classList.contains('settings-hidden-c')||!options?.classList.contains('active'))closeDelete();};
+new MutationObserver(hideDeleteIfClosed).observe(ui,{attributes:true,attributeFilter:['class']});
+if(options)new MutationObserver(hideDeleteIfClosed).observe(options,{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!wiping)closeDelete();});
+paintDelete();
 function onMoveMessage(owner,event){
  if(wiping||p!==owner||typeof event.data!=='string'||event.data.length>MAX_BYTES)return;
  let v;try{v=JSON.parse(event.data);}catch(_){return;}
@@ -345,7 +390,7 @@ function onMoveMessage(owner,event){
  }
  if(!compatible)return;
  if(v.type==='begin'){
-  if(!/^[a-f0-9]{24}$/.test(v.ref||'')||!Number.isInteger(v.total)||v.total<1||v.total>MAX_ROWS)return;
+  if(!/^[a-f0-9]{24}$/.test(v.ref||'')||!Number.isInteger(v.total)||v.total<0||v.total>MAX_ROWS)return;
   if(assembly||pending||posting){direct('result',{ref:v.ref,count:0,accepted:false});return;}
   assembly={ref:v.ref,total:v.total,rows:[],keys:new Set(),stamp:revision()};
  }else if(v.type==='rows'&&assembly&&assembly.ref===v.ref){
@@ -360,7 +405,7 @@ function onMoveMessage(owner,event){
  }else if(v.type==='end'&&assembly&&assembly.ref===v.ref){
   const done=assembly;assembly=null;
   if(done.rows.length!==done.total){direct('result',{ref:done.ref,count:0,accepted:false});return;}
-  pending=done;info='Scegli se importare lo storico ricevuto.';renderFlow();
+  pending=done;info='Scegli se aggiornare lo storico ricevuto nel conto condiviso.';renderFlow();
  }else if(v.type==='cancel'&&assembly&&assembly.ref===v.ref){
   assembly=null;
  }else if(v.type==='result'&&sending===v.ref){
@@ -375,7 +420,7 @@ async function sendAll(){
  info='Preparo lo storico locale…';renderFlow();
  try{
   const raw=window.lannaSharedMovementRows();
-  if(!raw.length){sending='';info='Non ci sono movimenti locali da inviare.';return;}
+  if(!Array.isArray(raw))throw Error('Archivio non disponibile.');
   if(raw.length>MAX_ROWS){sending='';info='Lo storico supera 20.000 movimenti: nessun dato è stato inviato.';return;}
   const identity=await hash(getSender()), rows=[],occurrences=new Map();
   for(const r of raw){
@@ -409,11 +454,11 @@ async function acceptPending(){
  try{
   const res=await archive(item.rows,stamp);
   if(wiping||stamp!==revision())return;
-  received=res.rows;pending=null;
+  received=res.rows;hasSnapshot=res.present;if(res.changed)snapshotRevision++;pending=null;
   if(!accountName&&peerName){try{localStorage.setItem(nameKey,peerName);accountName=peerName;nameField.value=accountName;}catch(_){}}
 
-  info=res.added?res.added+' movimenti importati nel Conto condiviso.':'Questi movimenti sono già nel Conto condiviso.';
-  try{direct('result',{ref:item.ref,count:res.added,accepted:true});}catch(_){}
+  info=res.changed?'Storico dell’altro telefono aggiornato nel Conto condiviso.':'Lo storico ricevuto è già aggiornato.';
+  try{direct('result',{ref:item.ref,count:res.rows.length,accepted:true});}catch(_){}
  }catch(_){info='Importazione non riuscita. Il tuo archivio personale non è stato modificato.';}
  finally{posting=false;updateName();renderFlow();}
 }
@@ -425,7 +470,7 @@ function rejectPending(){
 }
 window.addEventListener('walletpro:data-changed',()=>{if(window.LannaWebSharedBank.enabled()){window.dispatchEvent(new Event('lanna-web-shared-bank-change'));renderFlow();}});
 function forgetSharedSession(){
- received=[];pending=null;accountName='';nameField.value='';nameStatus.textContent='';showLimit=40;reset();
+ received=[];hasSnapshot=false;pending=null;lastLink=0;accountName='';nameField.value='';nameStatus.textContent='';showLimit=40;reset();
  say(translate('Telefoni non collegati.','Phones not connected.'));
 }
 async function clearShared(){
@@ -444,14 +489,15 @@ async function clearShared(){
   });
   localStorage.removeItem(nameKey);
   localStorage.removeItem(nameKey+':sender');
-  if(localStorage.getItem(nameKey)!==null||localStorage.getItem(nameKey+':sender')!==null)throw Error('Configurazione non azzerata.');
+  localStorage.removeItem(lastLinkKey);
+  if(localStorage.getItem(nameKey)!==null||localStorage.getItem(nameKey+':sender')!==null||localStorage.getItem(lastLinkKey)!==null)throw Error('Configurazione non azzerata.');
   forgetSharedSession();
  }finally{wiping=false;render();}
 }
 window.LannaWebSharedBank.clearLocal=clearShared;
 window.addEventListener('storage',e=>{if(e.key===resetKey){forgetSharedSession();}});
 const initialRevision=revision();
-archive().then(r=>{if(wiping||initialRevision!==revision())return;received=r.rows;updateName();renderFlow();}).catch(()=>{});
+archive().then(r=>{if(wiping||initialRevision!==revision())return;received=r.rows;hasSnapshot=r.present;updateName();renderFlow();}).catch(()=>{});
 
 if(typeof RTCPeerConnection!=='function')say('Collegamento diretto non disponibile in questo browser.');
 render();
