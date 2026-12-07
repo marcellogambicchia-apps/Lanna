@@ -3,26 +3,14 @@ name: Invia messaggio Lanna
 "on":
   workflow_dispatch:
     inputs:
-      destinatari:
-        description: "Prova = solo il dispositivo configurato"
-        type: choice
-        options:
-          - prova
-          - tutti
-        default: prova
-        required: true
       titolo:
-        description: "Titolo della notifica"
+        description: "Titolo (invio a tutti gli iscritti di Lanna)"
         type: string
         required: true
       messaggio:
         description: "Testo della notifica, senza dati personali"
         type: string
         required: true
-      conferma:
-        description: "Digita INVIA A TUTTI solo per l’invio generale"
-        type: string
-        required: false
 
 permissions: {}
 
@@ -35,11 +23,8 @@ jobs:
       - name: Consegna a OneSignal
         env:
           LANNA_API_KEY: ${{ secrets.LANNA_ONESIGNAL_APP_API_KEY }}
-          LANNA_TEST_ID: ${{ secrets.LANNA_ONESIGNAL_TEST_SUBSCRIPTION_ID }}
-          DESTINATARI: ${{ inputs.destinatari }}
           TITOLO: ${{ inputs.titolo }}
           MESSAGGIO: ${{ inputs.messaggio }}
-          CONFERMA: ${{ inputs.conferma }}
         run: |
           python3 - <<'PY'
           import json
@@ -66,27 +51,12 @@ jobs:
           body = os.environ.get("MESSAGGIO", "").strip()
           require(1 <= len(title) <= 80 and 1 <= len(body) <= 240,
                   "Titolo: 1–80 caratteri. Messaggio: 1–240 caratteri.")
-          target = os.environ.get("DESTINATARI")
-          if target == "prova":
-              raw = os.environ.get("LANNA_TEST_ID", "").strip()
-              try:
-                  subscription = str(uuid.UUID(raw))
-              except ValueError:
-                  raise SystemExit("Imposta il secret LANNA_ONESIGNAL_TEST_SUBSCRIPTION_ID con il Subscription ID del tuo iPhone.")
-              audience = {"include_subscription_ids": [subscription]}
-          elif target == "tutti":
-              require(os.environ.get("CONFERMA", "").strip() == "INVIA A TUTTI",
-                      "Invio generale non confermato. Nessun messaggio inviato.")
-              audience = {"included_segments": ["Total Subscriptions"]}
-          else:
-              raise SystemExit("Destinatari non validi: nessun messaggio inviato.")
-
           run = os.environ.get("GITHUB_RUN_ID", "")
           require(run.isdecimal(), "ID esecuzione GitHub non disponibile.")
           payload = {
               "app_id": APP_ID,
               "target_channel": "push",
-              **audience,
+              "included_segments": ["Total Subscriptions"],
               "headings": {"it": title, "en": title},
               "contents": {"it": body, "en": body},
               "url": "https://marcellogambicchia-apps.github.io/Lanna/",
