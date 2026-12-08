@@ -3049,7 +3049,8 @@ body > .tab-bar > #tabAddBtn > span:not(.tab-icon) { white-space:nowrap!importan
 #view-pa .lanna-pa-form{top:var(--pa32-form-top,calc(100% - 180px))!important;bottom:auto!important;min-height:56px!important}
 #view-pa .lanna-pa-examples{top:var(--pa32-examples-top,calc(100% - 240px))!important;bottom:auto!important;padding:4px 0!important;background:var(--bg)!important}
 #view-pa .lanna-pa-mic-status{top:var(--pa32-status-top,calc(100% - 112px))!important;bottom:auto!important;max-height:16px!important;overflow:hidden!important;font-size:10px!important;pointer-events:none!important}
-/* Barra principale: nessuna regola qui. Si conserva integralmente il layout globale. */
+/* PWA: keep the menu at its normal geometry, without exposing it over an open keyboard. */
+body.lanna-pa-web-keyboard > .tab-bar{visibility:hidden!important;pointer-events:none!important}
 body.pa32-keyboard-open #view-pa .lanna-pa-conversation{max-height:150px!important}
 </style>
 
@@ -19859,12 +19860,13 @@ window.lannaPABasicSubmit=raw=>send(raw);
 <script id="lanna-pa-keyboard-script-32">
 (function(){'use strict';
  var nativeHeight=0, nativeShown=false, pending=0, sawOverlap=false, closing=false;
+ var web=!window.Capacitor?.isNativePlatform?.(), restingHeight=0, restingWidth=0, webKeyboard=false;
  function position(){
   pending=0;
   var view=document.getElementById('view-pa'),input=document.getElementById('lannaPaInput');
   var form=document.getElementById('lannaPaForm'),examples=view&&view.querySelector('.lanna-pa-examples');
   var status=document.getElementById('lannaPaMicStatus'),tab=document.querySelector('body > .tab-bar');
-  if(!view||!input||!form||!examples||!tab||!view.classList.contains('active')){document.body.classList.remove('pa32-keyboard-open');return;}
+  if(!view||!input||!form||!examples||!tab||!view.classList.contains('active')){document.body.classList.remove('pa32-keyboard-open','lanna-pa-web-keyboard');webKeyboard=false;restingHeight=0;return;}
   var vv=window.visualViewport;
   var screenBottom=window.innerHeight;
   var visualBottom=vv?vv.offsetTop+vv.height:screenBottom;
@@ -19877,11 +19879,23 @@ window.lannaPABasicSubmit=raw=>send(raw);
   }
   var keyboardHeight=nativeShown?Math.max(nativeHeight,visualOverlap):!closing&&focused&&visualOverlap>125?visualOverlap:0;
   var open=keyboardHeight>125;
+  if(web){
+   var width=window.innerWidth, visibleHeight=vv?vv.height:screenBottom;
+   if(width!==restingWidth){restingWidth=width;restingHeight=0;webKeyboard=false;}
+   if(!restingHeight)restingHeight=Math.max(screenBottom,document.documentElement.clientHeight);
+   var lost=Math.max(restingHeight-visibleHeight,restingHeight-screenBottom,visualOverlap);
+   if(!focused&&!webKeyboard)restingHeight=Math.max(screenBottom,document.documentElement.clientHeight);
+   // WebKit can shrink both viewports or scroll the visual viewport as it focuses an input.
+   webKeyboard=(focused||webKeyboard)&&lost>125&&(!vv||Math.abs((vv.scale||1)-1)<.01);
+   open=webKeyboard;
+   if(!open&&!focused)restingHeight=Math.max(screenBottom,document.documentElement.clientHeight);
+  }
+  document.body.classList.toggle('lanna-pa-web-keyboard',web&&open);
   document.body.classList.toggle('pa32-keyboard-open',open);
   document.body.classList.remove('pa30-keyboard-open','pa31-keyboard-open');
   // Posizioni in coordinate della viewport CSS; non usare offsetTop se il layout non è ridimensionato.
   var tabTop=tab.getBoundingClientRect().top;
-  var lowerEdge=open?screenBottom-keyboardHeight-8:Math.min(screenBottom,tabTop)-8;
+  var lowerEdge=open?(web?Math.min(screenBottom,visualBottom):screenBottom-keyboardHeight)-8:Math.min(screenBottom,tabTop)-8;
   var formTop=lowerEdge-(form.offsetHeight||58);
   var statusHeight=status&&status.textContent.trim()?24:0;
   var examplesTop=Math.max(8,formTop-statusHeight-(examples.offsetHeight||44)-8);
