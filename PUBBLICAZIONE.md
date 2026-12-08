@@ -24,3 +24,6 @@ Il sito non richiede un passaggio di build. Se si cambiano file pubblici, ricalc
 - Completare il riscontro di attribuzioni e componenti effettivamente inclusi nel WASM OCR (OpenLibm è già segnalato nell'inventario licenze). Le risorse OCR e i testi di licenza originali sono inclusi per il collaudo; la revisione delle licenze resta distinta dai test tecnici.
 - Rivedere l'informativa per l'edizione web e i servizi di hosting; aggiornare i riferimenti a OneSignal prima del lancio sul percorso originale.
 - Verificare su Safari/iPhone reale l'installazione da schermata Home, i backup e il nuovo percorso. Nessun dato finanziario reale va inserito nei file di progetto o nella documentazione.
+
+## Avviso «Aggiorna ora» su Lanna Web
+Per ogni release eseguire `node manutenzione/aggiorna-cache.mjs` e pubblicare nello stesso commit `index.html`, `sw.js` e tutte le risorse modificate. Il comando sincronizza l'identificativo dell'app e del worker offline. L'avviso compare in Lanna quando rileva una nuova versione online e si può chiudere. Non avvia OneSignal: l'invio delle notifiche remote resta manuale da GitHub Actions.
