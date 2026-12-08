@@ -41,3 +41,22 @@ self.addEventListener('fetch',event=>{
   const r=req.headers.get('Range');return r&&p.endsWith('.mp4')?range(hit,r):hit;
  })());
 });
+
+// Handle only Lanna’s local welcome; OneSignal handles its own remote pushes separately.
+self.addEventListener('notificationclick',event=>{
+ if(event.notification.tag!=='lanna-welcome')return;
+ event.notification.close();
+ event.waitUntil((async()=>{
+  for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+   const current=new URL(client.url);
+   if(current.origin===ROOT.origin&&current.pathname.startsWith(ROOT.pathname)){
+    await client.focus();return;
+   }
+  }
+  await self.clients.openWindow(ROOT.href);
+ })());
+});
+
+self.addEventListener('message',event=>{
+ if(event.data==='lanna-web-version'&&event.ports.length===1)event.ports[0].postMessage(VERSION);
+});
