@@ -19860,7 +19860,7 @@ window.lannaPABasicSubmit=raw=>send(raw);
 <script id="lanna-pa-keyboard-script-32">
 (function(){'use strict';
  var nativeHeight=0, nativeShown=false, pending=0, sawOverlap=false, closing=false;
- var web=!window.Capacitor?.isNativePlatform?.(), restingHeight=0, restingWidth=0, webKeyboard=false;
+ var web=!window.Capacitor?.isNativePlatform?.(), restingHeight=0, restingWidth=0, webKeyboard=false, fixedOrigin=null;
  function position(){
   pending=0;
   var view=document.getElementById('view-pa'),input=document.getElementById('lannaPaInput');
@@ -19889,6 +19889,20 @@ window.lannaPABasicSubmit=raw=>send(raw);
    webKeyboard=(focused||webKeyboard)&&lost>125&&(!vv||Math.abs((vv.scale||1)-1)<.01);
    open=webKeyboard;
    if(!open&&!focused)restingHeight=Math.max(screenBottom,document.documentElement.clientHeight);
+  }
+  if(web&&open){
+   // Measure the fixed-position origin rather than assuming it follows the layout viewport.
+   // iOS may already move that origin when it pans the visual viewport for text input.
+   if(!fixedOrigin){
+    fixedOrigin=document.createElement('span');fixedOrigin.className='lanna-pa-fixed-origin';
+    fixedOrigin.setAttribute('aria-hidden','true');
+    (view.parentElement||document.body).appendChild(fixedOrigin);
+   }
+   var origin=fixedOrigin.getBoundingClientRect().top||0;
+   var top=(vv?Math.max(0,vv.offsetTop):0)-origin;
+   var height=vv?Math.min(screenBottom,vv.height):screenBottom;
+   document.documentElement.style.setProperty('--pa-web-panel-top',Math.round(top)+'px');
+   document.documentElement.style.setProperty('--pa-web-panel-height',Math.max(0,Math.floor(height))+'px');
   }
   document.body.classList.toggle('lanna-pa-web-keyboard',web&&open);
   document.body.classList.toggle('pa32-keyboard-open',open);
@@ -24988,6 +25002,34 @@ html body .r22-swipe.r23-dragging {
   schedule();
 })();
 </script>
+<style id="lanna-pa-web-composer-flow">
+.lanna-pa-fixed-origin{position:fixed!important;top:0!important;left:0!important;width:0!important;height:0!important;pointer-events:none!important;visibility:hidden!important}
+body.lanna-pa-web-keyboard #view-pa.active {
+ position:fixed!important;top:var(--pa-web-panel-top,0px)!important;
+ left:max(12px,env(safe-area-inset-left,0px),calc((100% - 868px)/2))!important;
+ right:max(12px,env(safe-area-inset-right,0px),calc((100% - 868px)/2))!important;
+ bottom:auto!important;width:auto!important;height:var(--pa-web-panel-height,100dvh)!important;
+ display:flex!important;flex-direction:column!important;gap:8px;
+ box-sizing:border-box!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0 0 14px!important;
+ overflow:hidden!important;background:var(--bg)!important;
+}
+body.lanna-pa-web-keyboard #view-pa.active .lanna-pa-header{flex:0 0 auto;margin:0!important}
+body.lanna-pa-web-keyboard #view-pa.active .lanna-pa-conversation {
+ flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;margin:0!important;overflow-y:auto!important;
+}
+body.lanna-pa-web-keyboard #view-pa.active :is(.lanna-pa-examples,.lanna-pa-form,.lanna-pa-mic-status) {
+ position:static!important;flex:0 0 auto;inset:auto!important;margin:0!important;width:100%!important;
+}
+body.lanna-pa-web-keyboard #view-pa.active .lanna-pa-mic-status:not(:empty){order:0}
+body.lanna-pa-web-keyboard #view-pa.active .lanna-pa-examples{order:1}
+body.lanna-pa-web-keyboard #view-pa.active .lanna-pa-form{order:2}
+@media (orientation:landscape){
+ body.lanna-pa-web-keyboard #view-pa.active{gap:4px;padding-bottom:8px!important}
+ body.lanna-pa-web-keyboard #view-pa.active .lanna-pa-header{padding:0!important}
+ body.lanna-pa-web-keyboard #view-pa.active .lanna-pa-header p{display:none}
+}
+</style>
 </body>
 </html>
 
