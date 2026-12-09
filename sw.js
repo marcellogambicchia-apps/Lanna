@@ -14,7 +14,7 @@ const HASH=Object.freeze({
   "./assets/qrcode-generator-LICENSE.txt": "40e01104d7c960299753c0599d29547833dc5c8399d4ba976a511ef218878939",
   "./icon-192.png": "268f9be64d348b78bf444765097675b5290a15c163fcf5cdec8f82fcc9a40b81",
   "./icon-512.png": "9adf494fb4c9dee10bbd231b7403d47a8b69cbea7c4a554e3db594e71f6774b4",
-  "./index.html": "3f21b44d5f8b06feb2f039d44ecd964ca84b7e4e857792eaf58a820644f1def8",
+  "./index.html": "4bf9498e47f12a6fcce696672d43e55ee0f0de1e8f45b6cd647f034d8342874d",
   "./lanna-intro.mp4": "5814e0164ed7cf21575e1673ebbef3438186ca4f5aa0e33aa281ef09cd8a897f",
   "./manifest.webmanifest": "bfd8ebe8a30f328dcd00a2db72c1f9e4e64f2d6d67c13fdd9f7ff6f625353e1d",
   "./push/onesignal/OneSignalSDKWorker.js": "1dce382f0eb1d49cb8d2036e516bce26d7477e0c053bbd5477f1f6ec8b163847",
@@ -49,7 +49,7 @@ const HASH=Object.freeze({
   "./vendor/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
   "./vendor/xlsx.full.min.js": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
 });
-const VERSION="a6928b60b65c";
+const VERSION="4b05a4737769";
 const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
 const absolute=p=>new URL(p,ROOT);
 const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
