@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 const walk=(dir)=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.name.startsWith('.')&&!e.isFile()?[]:e.isDirectory()?walk(dir+'/'+e.name):[dir+'/'+e.name]);
-const files=walk('.').filter(p=>!p.includes('/licenze/')&&p!=='./OneSignalSDKWorker.js'&&p!=='./assets/lanna-onesignal-id.js'&&p!=='./manifest.json'&&!/^\.\/README[^/]*\.txt$/.test(p)&&!p.endsWith('.nojekyll')&&!p.endsWith('sw.js')&&!p.endsWith('.md')&&!p.startsWith('./manutenzione/')&&!p.startsWith('./docs/')).sort();
+const files=walk('.').filter(p=>!p.includes('/licenze/')&&p!=='./OneSignalSDKWorker.js'&&p!=='./assets/lanna-onesignal-id.js'&&p!=='./assets/notifiche-locali-5.0.0.js'&&p!=='./assets/onesignal-config-5.0.0.js'&&p!=='./manifest.json'&&!/^\.\/README[^/]*\.txt$/.test(p)&&!p.endsWith('.nojekyll')&&!p.endsWith('sw.js')&&!p.endsWith('.md')&&!p.startsWith('./manutenzione/')&&!p.startsWith('./docs/')).sort();
 const digest=data=>createHash('sha256').update(data).digest('hex');
 const original=fs.readFileSync('index.html','utf8');
 const marker=/<meta name="lanna-web-release" content="(?:pending|[0-9a-f]{12})">/;
