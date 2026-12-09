@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.onesignal.com https://api.onesignal.com 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://*.onesignal.com https://onesignal.com https://*.os.tc blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src https://*.onesignal.com https://*.os.tc; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Lanna">
-<meta name="lanna-web-release" content="e74573ee8fb1">
+<meta name="lanna-web-release" content="26a5fe429ac1">
 <meta name="theme-color" content="#FFF3E8">
 <script id="lanna-ios-home-navigation">
 if (navigator.standalone === true && /\biPhone\b/.test(navigator.userAgent) &&
@@ -16602,10 +16602,10 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     if(/\b(?:certificazione unica|modello 730|estratto conto|lista movimenti|bolletta|fattura|periodo di fatturazione|attestazione isee)\b/.test(norm))return '';
     const markers=[
       ['period',/\b(?:mese|periodo|competenza)\b/],
-      ['work',/\b(?:retribuzione|retributivi|competenze|dipendente|matricola)\b/],
+      ['work',/\b(?:retribuzione|retributivi|com\s*petenze|dipendente|matricola)\b/],
       ['inps',/\binps\b/],['irpef',/\birpef\b/],
       ['tax',/\bimponibil[ei]\b/],['leave',/\b(?:ferie|rol|permessi)\b/],
-      ['deduction',/\btrattenute\b/],['net',/\b(?:netto\s+(?:(?:a|da)\s+(?:pagare|corrispondere|accreditare|erogare|bonificare)|del\s+mese|in\s+busta)|importo pagato al dipendente|liquido netto)\b/]
+      ['deduction',/\btrattenute\b/],['net',/\b(?:netto\s+(?:(?:a|da)\s+(?:pagare|corrispondere|accreditare|erogare|bonificare)|del\s+mese|in\s+busta)|importo pagato al dipendente|liquido netto|i?mporto\s+erogato)\b/]
     ];
     const found=markers.flatMap(([k,r])=>{const i=norm.search(r);return i<0?[]:[[k,i]]});
     const keys=new Set(found.map(x=>x[0]));
