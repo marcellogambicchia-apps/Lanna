@@ -31,9 +31,7 @@
  const current=document.querySelector('meta[name="lanna-web-release"]')?.content;
  if(!/^[a-f0-9]{12}$/.test(current??'')||window.Capacitor?.isNativePlatform?.())return;
  const root=new URL('./',location.href), worker=new URL('sw.js',root);
- const seenKey='lanna-web:accepted-release:'+root.pathname;
- let seen, remote='', dismissed='', checking=false, updating=false, failure=false;
- try{seen=localStorage.getItem(seenKey);if(!seen){seen=current;localStorage.setItem(seenKey,current);}}catch{seen=current;}
+ let remote='', dismissed='', checking=false, updating=false, failure=false;
  const banner=document.createElement('aside');
  banner.dataset.testid='lanna-web-update';
  banner.hidden=true;
@@ -55,7 +53,8 @@
    apply.disabled=updating;
    close.disabled=updating;
    close.setAttribute('aria-label',en?'Dismiss update notice':'Chiudi avviso aggiornamento');
-   banner.hidden=!remote||remote===dismissed||(remote===seen&&remote===current);
+   // Only the build loaded in this page determines if there is an update.
+   banner.hidden=!remote||remote===dismissed||remote===current;
    banner.style.display=banner.hidden?'none':'flex';
  }
  async function check(){
@@ -101,7 +100,6 @@
        }
        if(navigator.serviceWorker.controller&&await activeVersion(navigator.serviceWorker.controller)!==target)throw Error('controller not ready');
      }else if(navigator.serviceWorker?.controller){throw Error('different controller');}
-     try{localStorage.setItem(seenKey,target);}catch{}
      // Same URL, origin and app scope; no clearing of transactions or settings.
      location.reload();
    }catch{updating=false;failure=true;render();}
