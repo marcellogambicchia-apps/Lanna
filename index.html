@@ -1111,7 +1111,37 @@ window.LannaLocale=Object.freeze((function(){
 
 /* Lanna 1.9.1 — stato importazioni condiviso; nessuna percentuale inventata. */
 (function(){
-  let serial=0, active=null, timer=null, card=null, title=null, label=null, percent=null, fill=null, foot=null;
+  let serial=0, active=null, timer=null, card=null, title=null, label=null, percent=null, fill=null, foot=null, cancelButton=null;
+  const tr=(it,en)=>window.LannaLocale.language()==='en'?en:it;
+  function choose(token){
+    if(active!==token||token.terminal||!token.signal||token.signal.aborted||token.choice)return;
+    const dialog=document.createElement('dialog');dialog.className='lanna-import-cancel';
+    const heading=document.createElement('h2');heading.id='lannaImportCancelTitle';heading.textContent=tr('Annullare l’importazione?','Cancel the import?');
+    const note=document.createElement('p');note.textContent=tr('Nessun movimento verrà aggiunto.','No transactions will be added.');
+    dialog.setAttribute('aria-labelledby',heading.id);
+    const buttons=document.createElement('div');buttons.className='lanna-import-cancel-actions';
+    const no=document.createElement('button'),yes=document.createElement('button');
+    no.type=yes.type='button';no.textContent='No';yes.textContent=tr('Sì','Yes');yes.className='lanna-import-cancel-yes';
+    let resume,closed=false;
+    const wait=new Promise(resolve=>{resume=resolve;});
+    function finish(stop){
+      if(closed)return;closed=true;token.choice=null;
+      if(stop)token.controller.abort();
+      if(dialog.open)dialog.close();
+      dialog.remove();resume();
+      if(stop)paint(token,tr('Importazione annullata','Import cancelled'),tr('Importazione annullata. Nessun movimento aggiunto.','Import cancelled. No transactions added.'),null,'warning',true);
+      else if(active===token&&!token.terminal)cancelButton.focus({preventScroll:true});
+    }
+    token.choice={wait,finish};
+    no.addEventListener('click',()=>finish(false));yes.addEventListener('click',()=>finish(true));
+    dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
+    dialog.addEventListener('close',()=>finish(false),{once:true});
+    buttons.append(no,yes);dialog.append(heading,note,buttons);document.body.append(dialog);dialog.showModal();no.focus();
+  }
+  async function checkpoint(token){
+    while(token?.choice)await token.choice.wait;
+    if(token?.signal?.aborted)throw token.signal.reason||new DOMException('Importazione annullata','AbortError');
+  }
   function ensure(){
     if(card&&card.isConnected)return;
     card=document.createElement('section');card.id='lannaImportStatus';card.className='wp-import-progress lanna-import-status';card.hidden=true;
@@ -1120,14 +1150,19 @@ window.LannaLocale=Object.freeze((function(){
     const texts=document.createElement('div');title=document.createElement('strong');label=document.createElement('span');label.className='lanna-import-sub';texts.append(title,label);
     percent=document.createElement('span');percent.className='wp-progress-percent';head.append(texts,percent);
     const track=document.createElement('div');track.className='wp-import-progress-track';fill=document.createElement('div');fill.className='wp-import-progress-fill';track.append(fill);
-    foot=document.createElement('div');foot.className='lanna-import-foot';card.append(head,track,foot);
+    cancelButton=document.createElement('button');cancelButton.type='button';cancelButton.className='lanna-import-cancel-trigger';cancelButton.hidden=true;
+    cancelButton.addEventListener('click',()=>choose(active));
+    foot=document.createElement('div');foot.className='lanna-import-foot';card.append(head,track,foot,cancelButton);
     card.addEventListener('click',()=>{if(active&&active.terminal)hide(active);});
     document.body.append(card);
   }
-  function hide(token){if(!token||active!==token)return;clearTimeout(timer);timer=null;active=null;if(card){card.hidden=true;card.setAttribute('aria-hidden','true');}}
+  function hide(token){if(!token||active!==token)return;clearTimeout(timer);timer=null;active=null;token.choice?.finish(false);if(card){card.hidden=true;card.setAttribute('aria-hidden','true');}}
   function paint(token,heading,detail,fraction,state,terminal=false){
-    if(!token||active!==token)return false;
+    if(!token||active!==token||(!terminal&&token.signal?.aborted))return false;
     ensure();clearTimeout(timer);timer=null;token.terminal=terminal;
+    const canCancel=!!token.signal&&!token.signal.aborted&&!terminal;
+    cancelButton.hidden=!canCancel;card.classList.toggle('lanna-import-cancellable',canCancel);
+    cancelButton.setAttribute('aria-label',tr('Annulla importazione','Cancel import'));
     card.hidden=false;card.setAttribute('aria-hidden','false');card.dataset.state=state;
     title.textContent=(state==='success'||state==='ready'?'✓ ':'')+window.LannaLocale.text(heading);label.textContent=window.LannaLocale.progress(detail||'');
     const measured=typeof fraction==='number'&&Number.isFinite(fraction);
@@ -1135,11 +1170,11 @@ window.LannaLocale=Object.freeze((function(){
     const value=measured&&(terminal||fraction<1)?Math.max(0,Math.min(100,Math.floor(fraction*100))):null;
     percent.textContent=value===null?'':value+'%';fill.style.width=value===null?(terminal?'0%':'38%'):value+'%';
     card.classList.toggle('indeterminate',!terminal&&value===null);
-    foot.textContent=window.LannaLocale.text(terminal?'Tocca per chiudere':'Elaborazione dei dati in locale…');
+    foot.textContent=canCancel?tr('Tocca per annullare','Tap to cancel'):window.LannaLocale.text(terminal?'Tocca per chiudere':'Elaborazione dei dati in locale…');
     if(terminal)timer=setTimeout(()=>hide(token),state==='warning'?8500:5500);
     return true;
   }
-  function begin(heading,detail){const token={id:++serial,terminal:false};active=token;paint(token,heading,detail,null,'working');return token;}
+  function begin(heading,detail,cancellable=false){const controller=cancellable?new AbortController():null;const token={id:++serial,terminal:false,controller,signal:controller?.signal};active?.choice?.finish(false);active=token;paint(token,heading,detail,null,'working');return token;}
   function step(token,heading,detail,fraction=null){if(token?.terminal)return false;return paint(token,heading,detail,fraction,'working');}
   function ready(token,detail,warning=false){return paint(token,warning?'Analisi da verificare':'Analisi completata',detail,warning?null:1,warning?'warning':'ready',true);}
   function complete(token,heading,detail){return paint(token,heading,detail,1,'success',true);}
@@ -1151,7 +1186,7 @@ window.LannaLocale=Object.freeze((function(){
     catch(error){fail(token,'Dati locali modificati, ma verifica IndexedDB non riuscita. Controlla prima di ripetere.');return false;}
     if(warning)paint(token,heading,detail,null,'warning',true);else complete(token,heading,detail);return true;
   }
-  window.LannaImportProgress={begin,step,ready,complete,fail,cancel:hide,yieldUI,saved,current:()=>active};
+  window.LannaImportProgress={begin,step,ready,complete,fail,cancel:hide,checkpoint,yieldUI,saved,current:()=>active};
 })();
 
 /* 1.9.2 D — English intents with original text and canonical local data keys. */
@@ -1971,6 +2006,16 @@ window.walletProBackup22={validMain,validateKeys,validateImportKeys,backupKey,sn
 #lannaImportStatus[data-state=success] .wp-progress-percent,#lannaImportStatus[data-state=ready] .wp-progress-percent{color:#34c759}
 #lannaImportStatus[data-state=success],#lannaImportStatus[data-state=ready],#lannaImportStatus[data-state=warning]{pointer-events:auto;cursor:pointer}
 #lannaImportStatus[data-state=warning] .wp-import-progress-track{display:none}
+#lannaImportStatus .lanna-import-cancel-trigger{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;background:transparent;pointer-events:auto;cursor:pointer}
+#lannaImportStatus .lanna-import-cancel-trigger[hidden]{display:none}
+#lannaImportStatus .lanna-import-cancel-trigger:focus-visible{outline:2px solid var(--blue,#075dbd);outline-offset:3px}
+.lanna-import-cancel{width:min(360px,calc(100% - 32px));box-sizing:border-box;padding:20px;border:1px solid var(--border,#8885);border-radius:22px;background:var(--card,Canvas);color:var(--text,CanvasText);box-shadow:0 12px 38px #0004}
+.lanna-import-cancel::backdrop{background:#121c30aa}
+.lanna-import-cancel h2{margin:0 0 7px;font-size:1.2rem}
+.lanna-import-cancel p{margin:0;color:var(--subtext,#595e68);font-size:.92rem}
+.lanna-import-cancel-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.lanna-import-cancel-actions button{min-width:76px;min-height:44px;border-radius:999px;border:1px solid var(--border,#8885);background:var(--input-bg,Canvas);color:var(--text,CanvasText);font:inherit;font-weight:650;cursor:pointer}
+.lanna-import-cancel-actions .lanna-import-cancel-yes{background:#c52828;color:#fff;border-color:transparent}
 body:not(.dark) #lannaImportStatus .wp-progress-percent{color:#a95300}
 body:not(.dark) #lannaImportStatus[data-state=success] .wp-progress-percent,body:not(.dark) #lannaImportStatus[data-state=ready] .wp-progress-percent{color:#147d38}
 .lanna-import-success.lanna-import-warning{background:var(--card);border-color:#ff9500;color:var(--text)}
@@ -4190,6 +4235,13 @@ body.lanna-kb-f61:not(:has(.bank-overlay-c)):not(:has(#view-pa.active)) > .conta
 .w93-pat-chat-f62 .chart-touch-area{min-width:0;max-width:100%;overflow:hidden}
 #universalResult .lanna-import-list details>summary{white-space:normal;overflow-wrap:anywhere;padding:10px 0}
 #universalResult .lanna-import-list label{display:block;margin:6px 0}
+#universalResult .lanna-import-review-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:12px 0 16px}
+#universalResult .lanna-import-review-actions > .lanna-import-review-action{display:block;width:100%;margin:0;min-height:44px;padding:10px 16px;border:0!important;border-radius:999px!important;background:var(--lanna-import-button-color)!important;color:var(--lanna-import-button-text,#fff)!important;text-align:center!important;justify-content:center!important;font-weight:650;text-decoration:none}
+#universalResult .lanna-import-review-action:focus-visible{outline:2px solid var(--lanna-import-button-color);outline-offset:3px}
+#universalResult .lanna-import-review-action:disabled{opacity:.5;cursor:default}
+#universalResult .lanna-import-review-cancel{--lanna-import-button-color:#c52828}
+#universalResult .lanna-import-review-data{--lanna-import-button-color:var(--movement-pill-bg,#0061cc);--lanna-import-button-text:var(--movement-pill-text,#fff)}
+#universalResult .lanna-import-review-save{--lanna-import-button-color:#187b3c}
 
 /* F6.5: value widget width is independent of heading geometry. */
 #view-dashboard #dashboardWidgetGrid > .card .bank-value-head-c:has(.bank-widget-scope-c),#view-dashboard #dashboardWidgetGrid .bank-budget-card-c .bank-value-head-c:has(.bank-widget-scope-c){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:26px auto!important;gap:6px!important}
@@ -15835,13 +15887,15 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     });
   }
 
-  async function readScannedPdfLines(pdf,onPage) {
+  async function readScannedPdfLines(pdf,onPage,job) {
     // Limite esplicito: niente importazioni parziali silenziose di scansioni lunghe.
     if(pdf.numPages>8)throw Error('PDF scansionato con più di 8 pagine: suddividilo in documenti più piccoli.');
     var lines=[],positions=[];
     for(var n=1;n<=pdf.numPages;n++){
       if(onPage){onPage(n-1,pdf.numPages,'OCR');await window.LannaImportProgress.yieldUI(0);}
+      if(job)await window.LannaImportProgress.checkpoint(job);
       const scan=await ocrPdfPage(pdf,n,true);positions.push(scan);
+      if(job)await window.LannaImportProgress.checkpoint(job);
       var pageLines=String(scan.text||'').split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
       if(!pageLines.length)throw Error('Pagina '+n+' non leggibile con OCR locale.');
       lines.push(...pageLines);
@@ -15856,14 +15910,18 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     return Promise.resolve(true);
   }
 
-  function readFileBuffer(file,onBytes) {
+  function readFileBuffer(file,onBytes,signal) {
     return new Promise(function(resolve, reject) {
       var r = new FileReader();
-      r.onload = function(ev) { resolve(ev.target.result); };
-      r.onerror = function() { reject(new Error('read')); };
-      r.onabort = function() { reject(new Error('Lettura annullata')); };
+      const clean=()=>signal?.removeEventListener('abort',stop);
+      const stop=()=>{clean();if(r.readyState===FileReader.LOADING)r.abort();reject(signal.reason||new DOMException('Lettura annullata','AbortError'));};
+      if(signal?.aborted){stop();return;}
+      signal?.addEventListener('abort',stop,{once:true});
+      r.onload = function(ev) { clean();resolve(ev.target.result); };
+      r.onerror = function() { clean();reject(new Error('read')); };
+      r.onabort = function() { clean();reject(new Error('Lettura annullata')); };
       if(onBytes)r.onprogress=function(ev){if(ev.lengthComputable&&ev.total>0)onBytes(ev.loaded,ev.total);};
-      r.readAsArrayBuffer(file);
+      try{r.readAsArrayBuffer(file);}catch(error){clean();reject(error);}
     });
   }
 
@@ -16571,7 +16629,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       }catch(e){issue.textContent=e.message;}
     });
   }
-  async function universalReadExcel(file,onProgress){
+  async function universalReadExcel(file,onProgress,job){
     // Overall indicator is weighted by phases, not estimated time. Unknown work is indeterminate.
     var high=0,lastPaint=0;
     function report(phase,detail,fraction){
@@ -16579,14 +16637,16 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       if(onProgress)onProgress(phase,detail,fraction);
     }
     async function paint(phase,detail,fraction,throttle=false){
+      if(job?.signal?.aborted||job?.choice)await window.LannaImportProgress.checkpoint(job);
       if(!onProgress)return;
       if(throttle&&Date.now()-lastPaint<60)return;
       report(phase,detail,fraction);lastPaint=Date.now();
       await window.LannaImportProgress.yieldUI(35);
+      if(job)await window.LannaImportProgress.checkpoint(job);
     }
     var ext=file.name.split('.').pop().toLowerCase(),sheets;
     await paint('Lettura file Excel','',null);
-    var buffer=await readFileBuffer(file,function(done,total){report('Lettura file Excel','',.20*done/total);});
+    var buffer=await readFileBuffer(file,function(done,total){report('Lettura file Excel','',.20*done/total);},job?.signal);
     await paint('Lettura file Excel','',.20);
     if(ext==='xlsx')try{
       await paint('Lettura fogli Excel','',null);
@@ -16594,10 +16654,11 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
         var fraction=(index+(total?done/total:1))/count;
         await paint('Lettura fogli Excel',(index+1)+' di '+count+' fogli · '+done+' di '+total+' righe',.20+.35*fraction,done!==total);
       });
-    }catch(error){}
+    }catch(error){if(job?.signal?.aborted)throw error;}
     if(!sheets){
       await paint('Lettura fogli Excel','',null);
       var xlsx=await loadXlsxLibrary();
+      if(job)await window.LannaImportProgress.checkpoint(job);
       var book=xlsx.read(buffer,{type:'array',cellDates:true});
       sheets=[];
       for(var name of book.SheetNames){
@@ -16876,11 +16937,13 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       host.replaceChildren();universalPreview(host,[doc],[],analysisJob,bank);
     });
   }
-  async function universalRead(file,onPage,onExcel){
+  async function universalRead(file,onPage,onExcel,job){
     var name=file.name, ext=name.split('.').pop().toLowerCase();
-    if(['xlsx','xls','xlsm'].includes(ext))return universalReadExcel(file,onExcel);
+    if(['xlsx','xls','xlsm'].includes(ext))return universalReadExcel(file,onExcel,job);
     if(ext==='csv'){
-      var content=await file.text(),detected=statementCsvTable(content);
+      var content=job?new TextDecoder().decode(await readFileBuffer(file,null,job.signal)):await file.text();
+      if(job)await window.LannaImportProgress.checkpoint(job);
+      var detected=statementCsvTable(content);
       if(!detected)return {manualColumns106:profileCsvFallback106(content,name)};
       var {data,table}=detected;
       if(!table)throw Error('Intestazioni CSV non riconosciute.');
@@ -16914,11 +16977,17 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       return {kind:'CSV',rows:universalClassifyRows(rows),excludedStatuses};
     }
     if(ext!=='pdf')throw Error('Formato non supportato.');
-    var pdfjs=await loadPdfJs(),task=pdfjs.getDocument({data:await readFileBuffer(file),isEvalSupported:false});
+    var pdfjs=await loadPdfJs(),buffer=await readFileBuffer(file,null,job?.signal);
+    if(job)await window.LannaImportProgress.checkpoint(job);
+    var task=pdfjs.getDocument({data:buffer,isEvalSupported:false});
+    let destroyed;
+    const destroy=()=>destroyed||=(Promise.resolve().then(()=>task.destroy()).catch(()=>{}));
+    job?.signal?.addEventListener('abort',destroy,{once:true});
     try{
       var pdf=await task.promise;
       var lines=[],billText=[],bankPages=[],positioned={leave:{},fields:{}};
       for(var n=1;n<=pdf.numPages;n++){
+        if(job)await window.LannaImportProgress.checkpoint(job);
         var page=await pdf.getPage(n);
         try{
           var items=(await page.getTextContent()).items;
@@ -16932,7 +17001,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       lines.lannaPositioned=positioned;
       var text=billText.join('\n'),ocr=false;
       if(!text.trim()){
-        lines=await readScannedPdfLines(pdf,onPage);text=lines.join('\n');billText=[text];ocr=true;
+        lines=await readScannedPdfLines(pdf,onPage,job);text=lines.join('\n');billText=[text];ocr=true;
       }
       var header=text.slice(0,6500);
       var isBank=/\b(?:estratto conto|estratto scalare|lista movimenti|rendiconto del conto)\b/i.test(header);
@@ -16985,7 +17054,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
         return {kind:other.type,ocr:ocr,rows:[{type:'expense',date:date,amount:amount,category:other.type==='Altro'?'Altro':'Casa & Utenze',desc:'Fattura '+other.provider+(f.installation!=null?' – Installazione':'')}],bill:other,logoCandidate:ocr?null:await window.LannaTelecom.extractLogo(pdf,pdfjs,other.provider,header),documentOnly:!other.paid||!eligible,newDocument:true,dateReason:f.debitDate?'Pagamento indicato':f.dueDate?'Scadenza proposta':f.invoiceDate?'Emissione proposta':'Data da scegliere'};
       }
       throw Error('Tipo di PDF non riconosciuto.');
-    }finally{await task.destroy();}
+    }finally{job?.signal?.removeEventListener('abort',destroy);await destroy();}
   }
   function universalPlan(documents){
     var keys=new Map();
@@ -17774,10 +17843,14 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
     universalElement('option','Salta i doppioni',select).value='skip';
     universalElement('option','Salva anche i doppioni',select).value='keep';
     const account=bankEntrySelectC(host,selectedBank??document.getElementById('settingsImportBankC')?.value);
-    universalButton('Annulla',host,function(){window.LannaImportProgress.cancel(analysisJob);host.replaceChildren();});
-    var detailsOnly=universalButton('Salva solo dati',host,function(){commit(true);});
+    const actions=universalElement('div',null,host);actions.className='lanna-import-review-actions';
+    const cancel=universalButton('Annulla',actions,function(){window.LannaImportProgress.cancel(analysisJob);host.replaceChildren();});
+    cancel.classList.add('lanna-import-review-action','lanna-import-review-cancel');
+    var detailsOnly=universalButton('Salva solo dati',actions,function(){commit(true);});
+    detailsOnly.classList.add('lanna-import-review-action','lanna-import-review-data');
     detailsOnly.disabled=!documents.some(function(doc){return doc.bill||doc.pay;});
-    var save=universalButton('Salva',host,function(){commit(false);});
+    var save=universalButton('Salva',actions,function(){commit(false);});
+    save.classList.add('lanna-import-review-action','lanna-import-review-save');
     // Riepilogo e azioni prima di tutte le schede e delle date, anche nelle importazioni massive.
     if(rejected)host.appendChild(rejected);
     host.appendChild(dates);
@@ -17990,17 +18063,20 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
       if(!selected.length||busy)return;
       closeUndo?.();busy=true;host.replaceChildren();
       const selectedBank=document.getElementById('settingsImportBankC')?.value;
-      var documents=[],issues=[],job=window.LannaImportProgress.begin('Analisi documenti',selected.length+' file selezionati');
+      const progress=window.LannaImportProgress;
+      var documents=[],issues=[],job=progress.begin('Analisi documenti',selected.length+' file selezionati',true);
       try{
         for(var i=0;i<selected.length;i++){
           var file=selected[i];
           window.LannaImportProgress.step(job,'Analisi documenti','Documento '+(i+1)+' di '+selected.length+' · '+file.name,i/selected.length);
           await window.LannaImportProgress.yieldUI();
+          await progress.checkpoint(job);
           try{
             var doc=await universalRead(file,function(n,pages,phase){window.LannaImportProgress.step(job,phase==='OCR'?'OCR PDF locale':'Lettura PDF','Documento '+(i+1)+' di '+selected.length+' · pagina '+n+' di '+pages, selected.length===1?n/pages:i/selected.length);},function(phase,detail,fraction){
               var prefix='Documento '+(i+1)+' di '+selected.length;
               window.LannaImportProgress.step(job,phase,prefix+(detail?' · '+detail:''),typeof fraction==='number'?(i+fraction)/selected.length:null);
-            });
+            },job);
+            await progress.checkpoint(job);
             if(doc.payReview107){
               if(selected.length!==1)throw Error('Cedolino da verificare: apri questo PDF da solo.');
               reviewPay107(host,doc.payReview107,file.name,job,selectedBank);
@@ -18017,9 +18093,10 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
             }
             if(!doc.rows.length&&!doc.excludedStatuses?.pending&&!doc.excludedStatuses?.otherStatus)throw Error('Nessun movimento riconosciuto.');
             doc.name=file.webkitRelativePath||file.name;documents.push(doc);
-          }catch(error){issues.push((file.webkitRelativePath||file.name)+' · '+error.message);}
+          }catch(error){if(job.signal.aborted)throw error;issues.push((file.webkitRelativePath||file.name)+' · '+error.message);}
           window.LannaImportProgress.step(job,'Analisi documenti',(i+1)+' di '+selected.length+' file elaborati',/\.(xlsx|xls|xlsm)$/i.test(file.name)?Math.min(.99,(i+1)/selected.length):(i+1)/selected.length);
         }
+        await progress.checkpoint(job);
         const statementDocs=documents.filter(d=>d.kind==='Estratto conto'||d.kind==='CSV');
         if(statementDocs.length&&statementDocs.length!==documents.length){
           const technicalDocs=documents.filter(d=>!statementDocs.includes(d));
@@ -18034,7 +18111,10 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
         }else if(statementDocs.length)statementPreviewF62(host,statementDocs,issues,job,selectedBank);
         else universalPreview(host,documents,issues,job,selectedBank);
         window.LannaImportProgress.ready(job,documents.length+' file riconosciuti'+(issues.length?' · '+issues.length+' da verificare':'')+(documents.length?' · dati pronti per la conferma':' · nessun dato da salvare'),!!issues.length);
-      }catch(error){window.LannaImportProgress.fail(job,'Analisi interrotta. Nessun nuovo salvataggio.');throw error;}
+      }catch(error){
+        if(job.signal.aborted){host.replaceChildren();universalElement('p',bankTextC('Importazione annullata. Nessun movimento aggiunto.','Import cancelled. No transactions added.'),host);return;}
+        window.LannaImportProgress.fail(job,'Analisi interrotta. Nessun nuovo salvataggio.');throw error;
+      }
       finally{busy=false;}
     });});
     document.getElementById('lannaAcquiredMenu').addEventListener('toggle',function(){if(this.open)refreshAcquiredDocuments();});
