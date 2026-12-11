@@ -3,7 +3,7 @@ const HASH=Object.freeze({
   "./apple-touch-icon.png": "997091af8d81f51c14414f7a4f8ed5b3ca6e493f34c16c07ea1bc01d2aa3e882",
   "./assets/jsqr-1.4.0.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
   "./assets/jsqr-LICENSE.txt": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
-  "./assets/lanna-device-sync.mjs": "e334acdab9462f5ad6d81d810de46e7e01295d478d3bb90596ccb8e006ecf305",
+  "./assets/lanna-device-sync.mjs": "95481ac87a36a477ac5b189dbcda823dcfc957fc0d8a2e28f403f0458b053684",
   "./assets/lanna-sync-review.mjs": "1127b626e866910d685163219fc4f784f6428f117cd52a97dc25dfe30aa6d7a7",
   "./assets/lanna-web-pin-core.mjs": "d9c469345730cb40be364708c23254488b4c45b5262069b9cb0f5134a65e18c7",
   "./assets/lanna-web-pin.css": "68b0ee6551eb383eb5cf00b9046dadd40a8306fae3e158b95eedeaa4d742eeea",
@@ -54,7 +54,7 @@ const HASH=Object.freeze({
 });
 const VERSION="7337dc04024e";
 // LANNA_RELEASE_NOTES {"version":"1.1.3","it":["La nuvoletta scorre al tocco e mantiene le proporzioni del verticale anche ruotando l’iPhone.","Sicurezza: PIN facoltativo e recupero con risposta di almeno quattro lettere.","Sincronizza: Conto condiviso e prova con movimenti fittizi, senza modificare l’archivio."],"en":["The capsule slides on tap and keeps the same proportions when rotating the phone.","Security: optional PIN and recovery answer with at least four letters.","Sync: shared account and a connection test with fictional transactions only."]}
-const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION+":polish-45c1f3736171";
+const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION+":polish-95481ac87a36";
 const absolute=p=>new URL(p,ROOT);
 const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
 const HOME=absolute('./index.html');

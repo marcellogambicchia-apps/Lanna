@@ -147,8 +147,8 @@ function mount(host){
      ctx.drawImage(video,0,0,canvas.width,canvas.height);
      const found=window.jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,{inversionAttempts:'dontInvert'});
      if(found?.data){
-      stopCamera();
-      void expandSignal(found.data).then(code=>{input.value=code;return enter.onclick();}).catch(()=>{status.textContent=t('QR non valido.','Invalid QR code.');});
+      stopCamera();const decodedFor=cameraVersion;
+      void expandSignal(found.data).then(code=>{if(decodedFor!==cameraVersion||!screenActive())return;input.value=code;return enter.onclick();}).catch(()=>{if(decodedFor===cameraVersion&&screenActive())status.textContent=t('QR non valido.','Invalid QR code.');});
       return;
      }
     }
@@ -255,7 +255,15 @@ function mount(host){
  window.addEventListener('pagehide',()=>clear());
  window.addEventListener('lanna:language-changed',()=>{lang();state();});
  const settings=host.closest('#view-impostazioni');
- const observer=new MutationObserver(()=>{if(host.classList.contains('settings-hidden-c')||!settings?.classList.contains('active')||document.documentElement.classList.contains('lanna-web-pin-locked')){if(owner)clear();else stopCamera();}});
+ const isLocked=()=>document.documentElement.classList.contains('lanna-web-pin-locked');
+ const screenActive=()=>host.isConnected&&!host.classList.contains('settings-hidden-c')&&!!settings?.classList.contains('active')&&!isLocked();
+ const observer=new MutationObserver(()=>{
+  if(screenActive())return;
+  // Leaving the menu stops scanning and cancels pending invites, not an already-open link.
+  // Locking the app still closes the link and drops its in-memory test data.
+  if(owner&&(isLocked()||channel?.readyState!=='open'))clear();
+  else if(scanning||media)stopCamera();
+ });
  const options={attributes:true,attributeFilter:['class']};
  for(const n of [host,settings,document.documentElement])if(n)observer.observe(n,options);
  state();
