@@ -27073,12 +27073,12 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
    const swell=(.06+stretch)*gestureGain;
    const halfStretch=width*swell*.5;
    const x=clamp(base.left-zone.left+(base.width-width)/2+dx,4+halfStretch,Math.max(4+halfStretch,zone.width-width-4-halfStretch));
-   [x+'px',(base.top-zone.top+(base.height-height)/2)+'px',width+'px',height+'px',1+swell,(1+(.085-stretch*.12)*gestureGain)*1.10].forEach((value,i)=>bar.style.setProperty(props[i],String(value)));
+   [x+'px',(base.top-zone.top+(base.height-height)/2)+'px',width+'px',height+'px',1+swell,(1+(.085-stretch*.12)*gestureGain)*1.10*1.15].forEach((value,i)=>bar.style.setProperty(props[i],String(value)));
    const center=zone.left+x+width/2,radius=width*(.59+stretch*.40);
    for(const {button,center:tabCenter} of geometry.tabs){
      const offset=(tabCenter-center)/radius, strength=Math.max(0,1-offset*offset);
      if(!strength){clearLens(button);continue;}
-     [1+.26*strength*gestureGain,1+.16*strength*gestureGain,(offset*strength*6*gestureGain).toFixed(2)+'px'].forEach((value,i)=>button.style.setProperty(lensProps[i],String(value)));
+     [1+.26*strength*gestureGain*1.15,1+.16*strength*gestureGain*1.15,(offset*strength*6*gestureGain).toFixed(2)+'px'].forEach((value,i)=>button.style.setProperty(lensProps[i],String(value)));
    }
    bar.toggleAttribute('data-nav-dragging',true);
  }
