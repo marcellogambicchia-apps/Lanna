@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.onesignal.com https://api.onesignal.com 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://*.onesignal.com https://onesignal.com https://*.os.tc blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src https://*.onesignal.com https://*.os.tc; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Lanna">
-<meta name="lanna-web-release" content="dba6ee1494bb">
+<meta name="lanna-web-release" content="7337dc04024e">
 <meta name="theme-color" content="#FFF3E8">
 <script id="lanna-ios-home-navigation">
 if (navigator.standalone === true && /\biPhone\b/.test(navigator.userAgent) &&
@@ -27045,18 +27045,14 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
  function clearLens(button){lensProps.forEach(p=>button.style.removeProperty(p));}
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
  const gestureGain=1.21;
- let portraitWidth=0;
- function movingWidth(base,count) {
-   const side=Math.min(window.screen?.width||Infinity,window.screen?.height||Infinity);
-   if(!Number.isFinite(side)||side>540||!window.matchMedia)return base.width;
-   if(!window.matchMedia('(orientation: landscape) and (pointer: coarse)').matches){
-     if(window.matchMedia('(orientation: portrait) and (pointer: coarse)').matches)portraitWidth=base.width;
-     return base.width;
-   }
-   const gutters=side<=360?22:44;
-   const estimated=(side-gutters)/Math.max(1,count);
-   const measured=parseFloat(bar.style.getPropertyValue?.('--nav-portrait-measured'));
-   return Math.min(base.width,measured||portraitWidth||Math.max(44,estimated));
+ const compactLandscape=()=>window.matchMedia?.('(orientation: landscape) and (max-height: 540px)').matches;
+ function movingSize(base,count) {
+   if(!compactLandscape())return {width:base.width,height:base.height};
+   const side=Math.min(window.innerHeight||Infinity,window.screen?.width||Infinity,window.screen?.height||Infinity);
+   const estimate=Number.isFinite(side)?(side-(side<=360?22:44))/Math.max(1,count):base.width;
+   const width=parseFloat(bar.style.getPropertyValue?.('--nav-portrait-measured'));
+   const height=parseFloat(bar.style.getPropertyValue?.('--nav-portrait-height'));
+   return {width:Math.min(base.width,width||Math.max(44,estimate)),height:height||base.height};
  }
  function wipe(){
    bar.toggleAttribute('data-nav-dragging',false);
@@ -27073,11 +27069,11 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
    if(old?.moved){old.tabs.forEach(({button})=>clearLens(button));wipe();}
  }
  function drawDrop(geometry,dx,stretch){
-   const {base,zone,width}=geometry;
+   const {base,zone,width,height}=geometry;
    const swell=(.06+stretch)*gestureGain;
    const halfStretch=width*swell*.5;
    const x=clamp(base.left-zone.left+(base.width-width)/2+dx,4+halfStretch,Math.max(4+halfStretch,zone.width-width-4-halfStretch));
-   [x+'px',(base.top-zone.top)+'px',width+'px',base.height+'px',1+swell,(1+(.085-stretch*.12)*gestureGain)*1.10].forEach((value,i)=>bar.style.setProperty(props[i],String(value)));
+   [x+'px',(base.top-zone.top+(base.height-height)/2)+'px',width+'px',height+'px',1+swell,(1+(.085-stretch*.12)*gestureGain)*1.10].forEach((value,i)=>bar.style.setProperty(props[i],String(value)));
    const center=zone.left+x+width/2,radius=width*(.59+stretch*.40);
    for(const {button,center:tabCenter} of geometry.tabs){
      const offset=(tabCenter-center)/radius, strength=Math.max(0,1-offset*offset);
@@ -27102,7 +27098,8 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
    const tabs=prior?.tabs||buttons().map(button=>{const r=button.getBoundingClientRect();return {button,center:r.left+r.width/2};});
    const from=prior?.offset||0, initialStretch=prior?.stretch??.13;
    cancelGlide(Boolean(prior));clearLanding();
-   const state={base,zone,tabs,width:prior?.width||movingWidth(base,tabs.length),offset:from,stretch:initialStretch,frame:0};
+   const size=prior||movingSize(base,tabs.length);
+   const state={base,zone,tabs,width:size.width,height:size.height,offset:from,stretch:initialStretch,frame:0};
    let start=null;
    glide=state;
    if(!prior)drawDrop(state,from,initialStretch);
@@ -27135,7 +27132,7 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
    const base=source.getBoundingClientRect(), zone=bar.getBoundingClientRect();
    if(!base.width||!base.height)return;
    const tabs=buttons().map(button=>{const r=button.getBoundingClientRect();return {button,center:r.left+r.width/2};});
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,base,zone,tabs,width:movingWidth(base,tabs.length),moved:false};
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,base,zone,tabs,...movingSize(base,tabs.length),moved:false};
  });
  bar.addEventListener('pointermove',e=>{
    if(!drag||e.pointerId!==drag.id)return;
@@ -27214,13 +27211,13 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
   }
   body > nav.tab-bar:not([data-nav-dragging]) > .tab-item.active::before {
     content:"";position:absolute;inset:0;margin-inline:auto;pointer-events:none;z-index:-1;
-    width:min(100%,var(--nav-portrait-pill));border-radius:999px;
+    width:min(100%,var(--nav-portrait-pill));height:var(--nav-portrait-height,100%);margin:auto;border-radius:999px;
     background:var(--nav-portrait-fill);box-shadow:var(--nav-portrait-shadow);
   }
   @media (prefers-reduced-motion:no-preference) {
     html[data-lanna-nav-glass-test] body > nav.tab-bar > .tab-item.active[data-lanna-drop-landing]::before {content:none}
     html[data-lanna-nav-glass-test] body > nav.tab-bar > .tab-item.active[data-lanna-drop-landing]::after {
-      width:min(100%,var(--nav-portrait-pill));margin-inline:auto;
+      width:min(100%,var(--nav-portrait-pill));height:var(--nav-portrait-height,100%);margin:auto;
       background:var(--nav-portrait-fill);box-shadow:var(--nav-portrait-shadow);
     }
   }
@@ -27230,17 +27227,19 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
 (()=>{
  const bar=document.querySelector('body > nav.tab-bar');
  if(!bar)return;
- const side=Math.min(window.screen?.width||Infinity,window.screen?.height||Infinity);
+ const portrait=window.matchMedia('(orientation: portrait)');
+ const side=portrait.matches?window.innerWidth:window.innerHeight;
  const count=bar.querySelectorAll(':scope > button.tab-item[data-tab]').length;
  if(side<280||side>540||!count)return;
  const guessed=(side-(side<=360?22:44))/count;
- const portrait=window.matchMedia('(orientation: portrait)');
  function measure(){
    const selected=bar.querySelector(':scope > .tab-item.active[data-tab]');
-   const actual=portrait.matches&&selected?.getBoundingClientRect().width;
-   if(actual)bar.style.setProperty('--nav-portrait-measured',actual+'px');
+   const actual=portrait.matches&&selected?.getBoundingClientRect();
+   if(actual?.width)bar.style.setProperty('--nav-portrait-measured',actual.width+'px');
+   if(actual?.height)bar.style.setProperty('--nav-portrait-height',actual.height+'px');
  }
  bar.style.setProperty('--nav-portrait-measured',guessed+'px');
+ bar.style.setProperty('--nav-portrait-height','53px');
  measure();
  window.addEventListener('resize',measure);
 })();
