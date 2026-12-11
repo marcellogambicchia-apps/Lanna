@@ -1,0 +1,52 @@
+#lannaWebPinGate{display:none}
+html.lanna-web-pin-locked,
+html.lanna-web-pin-locked body{background:#eef1f7!important}
+html.lanna-web-pin-locked body.dark{background:#101622!important}
+html.lanna-web-pin-locked body > :not(#lannaWebPinGate){visibility:hidden!important;pointer-events:none!important}
+html.lanna-web-pin-locked #lannaWebPinGate{
+ display:grid!important;position:fixed;inset:0;z-index:2147483647;
+ place-items:center;overflow:auto;visibility:visible!important;
+ padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+}
+#lannaWebPinGate,.lwp-settings-dialog,#lannaWebPinSettings{
+ --lwp-card:#fff;--lwp-text:#132033;--lwp-muted:#49596d;--lwp-edge:#d8e1eb;--lwp-note:#e9f2ff;--lwp-blue:#0863cd;--lwp-red:#b92637;
+ color:var(--lwp-text);
+}
+body.dark :is(#lannaWebPinGate,.lwp-settings-dialog,#lannaWebPinSettings){
+ --lwp-card:#1c2636;--lwp-text:#f2f6fd;--lwp-muted:#c0ccdf;--lwp-edge:#3b4c65;--lwp-note:#182e51;--lwp-blue:#1268d2;--lwp-red:#d54556;
+}
+.lwp-panel{width:min(100%,380px);text-align:center;outline:none}
+.lwp-logo{display:block;border-radius:15px;margin:0 auto 16px}
+.lwp-heading{font-size:clamp(23px,6vw,29px);line-height:1.15;margin:0 0 8px;font-weight:750;color:inherit}
+.lwp-copy{font-size:14px;line-height:1.4;margin:0;color:var(--lwp-muted)}
+.lwp-form,#lannaWebPinSettings{display:grid;gap:12px}
+.lwp-form{margin:18px 0 8px}
+.lwp-label{display:grid;gap:6px;min-width:0;text-align:left;font-size:14px;color:inherit;font-weight:650}
+.lwp-field{box-sizing:border-box;min-height:48px;width:100%;border:1px solid var(--lwp-edge);border-radius:14px;background:var(--lwp-card);color:var(--lwp-text);padding:10px 13px;font:inherit;font-size:16px}
+#lannaWebPinGate input[inputmode=numeric]{text-align:center;letter-spacing:clamp(8px,2.7vw,15px);font-size:20px}
+.lwp-button{width:100%;min-height:48px;border-radius:999px;border:1px solid transparent;padding:8px 14px;font:inherit;font-size:16px;font-weight:700;line-height:1.25;color:#fff;background:var(--lwp-blue);cursor:pointer}
+.lwp-button.outline{color:var(--lwp-text);background:var(--lwp-card);border-color:var(--lwp-edge)}
+.lwp-button.subtle{color:#0863cd;background:transparent}
+body.dark .lwp-button.subtle{color:#8bc2ff}
+.lwp-button.danger{background:var(--lwp-red)}
+.lwp-button.danger-text,.lwp-error{color:#b92637}
+body.dark :is(.lwp-button.danger-text,.lwp-error){color:#ff9da7}
+.lwp-button:disabled{opacity:.55}
+.lwp-button:focus-visible,.lwp-field:focus-visible{outline:2px solid #3884dd;outline-offset:2px}
+.lwp-note,.lwp-status-card{border:1px solid var(--lwp-edge);border-radius:16px;background:var(--lwp-card);margin:0;padding:13px 15px;line-height:1.4}
+.lwp-note{font-size:14px;background:var(--lwp-note);text-align:left}
+.lwp-error{margin:0;font-size:13px;text-align:left}
+.lwp-error:empty{display:none}
+.lwp-settings-dialog{box-sizing:border-box;width:min(92vw,410px);max-height:88dvh;overflow:auto;padding:20px;border-radius:22px;border:1px solid var(--lwp-edge);background:var(--lwp-card)}
+.lwp-settings-dialog::backdrop{background:rgba(13,25,42,.49)}
+@media(max-height:520px){html.lanna-web-pin-locked #lannaWebPinGate{place-items:start center;padding-block:12px}.lwp-logo{height:36px;width:36px;margin-bottom:8px}}
+
+/* Safari does not subtract the on-screen keyboard from dvh. Use its visible bounds. */
+.lwp-settings-dialog.lwp-keyboard-visible{
+ position:fixed;inset:calc(var(--lwp-visible-top) + 8px) 0 auto;margin:0 auto;
+ max-height:calc(var(--lwp-visible-height) - 16px);overscroll-behavior:contain;
+}
+html.lanna-web-pin-locked #lannaWebPinGate.lwp-keyboard-visible{
+ inset:var(--lwp-visible-top) 0 auto;height:var(--lwp-visible-height);box-sizing:border-box;
+ place-items:start center;padding-block:10px;overscroll-behavior:contain;
+}

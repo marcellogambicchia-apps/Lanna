@@ -31,34 +31,57 @@
  const current=document.querySelector('meta[name="lanna-web-release"]')?.content;
  if(!/^[a-f0-9]{12}$/.test(current??'')||window.Capacitor?.isNativePlatform?.())return;
  const root=new URL('./',location.href), worker=new URL('sw.js',root);
- let remote='', dismissed='', checking=false, updating=false, failure=false;
+ const demo=false;
+ let remote=demo?'preview':'', dismissed='', checking=false, updating=false, failure=false;
+ let notes=null;
+ function releaseNotes(source){
+   const line=source.match(/^\/\/ LANNA_RELEASE_NOTES ([^\r\n]{1,2048})$/m)?.[1];
+   if(!line)return null;
+   try{
+     const p=JSON.parse(line);
+     if(typeof p?.version!=='string'||!/^\d+\.\d+\.\d+T?$/.test(p.version))return null;
+     const list=key=>Array.isArray(p[key])?p[key].filter(x=>typeof x==='string'&&x.trim()&&x.length<=160).slice(0,3):[];
+     return {version:p.version,it:list('it'),en:list('en')};
+   }catch{return null;}
+ }
  const banner=document.createElement('aside');
  banner.dataset.testid='lanna-web-update';
+ banner.setAttribute('aria-label','Aggiornamento Lanna');
  banner.hidden=true;
- banner.style.cssText='position:fixed;z-index:1100;top:calc(env(safe-area-inset-top,0px) + 10px);inset-inline:12px;max-width:730px;margin-inline:auto;box-sizing:border-box;padding:12px;align-items:center;gap:10px;border:1px solid var(--border,#777);border-radius:16px;background:var(--card,var(--bg,#fff));color:var(--text,#20202a);box-shadow:0 6px 24px #0003';
- const message=document.createElement('strong');
+ banner.style.cssText='display:none;position:fixed;z-index:1100;top:50%;left:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;box-sizing:border-box;padding:20px;align-items:stretch;gap:12px;flex-direction:column;border:1px solid var(--border,#b8c5d6);border-radius:26px;background:var(--card,var(--bg,#fff));color:var(--text,#20202a);box-shadow:0 12px 40px #12203d4d';
+ const heading=document.createElement('div'), label=document.createElement('span'), message=document.createElement('strong'), improvements=document.createElement('ul'), actions=document.createElement('div');
+ heading.style.cssText='display:flex;flex-direction:column;gap:5px';
+ label.style.cssText='width:fit-content;padding:4px 10px;border-radius:20px;background:#0756ac;color:#fff;font-size:12px;font-weight:700';
  message.setAttribute('role','status');
- message.style.cssText='flex:1;font-size:14px';
+ message.style.cssText='font-size:20px;line-height:1.2';
+ improvements.style.cssText='margin:0;padding-inline-start:20px;font-size:14px;line-height:1.4';
+ actions.style.cssText='display:flex;justify-content:center;flex-wrap:wrap;gap:8px';
  const apply=document.createElement('button'), close=document.createElement('button');
- for(const b of [apply,close]){b.type='button';b.style.cssText='min-height:44px;min-width:44px;border-radius:12px;cursor:pointer';}
- apply.style.cssText+=';padding:6px 12px;border:0;background:#0756ac;color:#fff;font-weight:700';
- close.textContent='×';
- close.style.cssText+=';color:inherit;background:transparent;border:0;font-size:25px';
- banner.append(message,apply,close);
+ for(const b of [apply,close]){b.type='button';b.style.cssText='min-height:44px;min-width:44px;border-radius:22px;cursor:pointer;font:inherit;font-weight:700;padding:6px 16px';}
+ apply.style.cssText+=';border:0;background:#0756ac;color:#fff';
+ close.style.cssText+=';color:inherit;background:transparent;border:1px solid var(--border,#808b9d)';
+ heading.append(label,message);
+ actions.append(close,apply);
+ banner.append(heading,improvements,actions);
  document.body.append(banner);
  function render(){
    const en=document.documentElement.lang==='en';
+   label.textContent=demo?(en?'Preview · '+notes.version:'Anteprima · '+notes.version):(notes?(en?'Version ':'Versione ')+notes.version:'Lanna');
    message.textContent=failure?(en?'Update not ready. Try again shortly.':'Aggiornamento non pronto. Riprova tra poco.'):(en?'New version available':'Nuova versione disponibile');
+   const entries=notes?.[en?'en':'it']??[];
+   improvements.replaceChildren(...entries.map(entry=>{const li=document.createElement('li');li.textContent=entry;return li;}));
+   improvements.hidden=!entries.length;
    apply.textContent=updating?(en?'Updating…':'Aggiornamento…'):(en?'Update now':'Aggiorna ora');
+   close.textContent=en?'Later':'Più tardi';
    apply.disabled=updating;
    close.disabled=updating;
-   close.setAttribute('aria-label',en?'Dismiss update notice':'Chiudi avviso aggiornamento');
-   // Only the build loaded in this page determines if there is an update.
+   banner.setAttribute('aria-label',en?'Lanna update':'Aggiornamento Lanna');
+   // The loaded build, not a local preference, determines update availability.
    banner.hidden=!remote||remote===dismissed||remote===current;
    banner.style.display=banner.hidden?'none':'flex';
  }
  async function check(){
-   if(checking||updating||!navigator.onLine||document.hidden)return;
+   if(demo||checking||updating||!navigator.onLine||document.hidden)return;
    checking=true;
    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),8000);
    try{
@@ -66,8 +89,9 @@
      url.searchParams.set('lanna_release',String(Date.now()));
      const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});
      if(!response.ok)return;
-     const version=(await response.text()).match(/^const VERSION="([a-f0-9]{12})";$/m)?.[1];
-     if(version){if(remote!==version)failure=false;remote=version;render();}
+     const source=await response.text();
+     const version=source.match(/^const VERSION="([a-f0-9]{12})";$/m)?.[1];
+     if(version){if(remote!==version)failure=false;remote=version;notes=releaseNotes(source);render();}
    }catch{}finally{clearTimeout(timeout);checking=false;}
  }
  function activeVersion(active){
@@ -83,6 +107,7 @@
  close.onclick=()=>{dismissed=remote;render();};
  apply.onclick=async()=>{
    if(updating||!remote)return;
+   if(demo){dismissed=remote;render();return;}
    const target=remote;
    updating=true;failure=false;render();
    try{
@@ -108,5 +133,5 @@
  window.addEventListener('online',check);
  window.addEventListener('lanna:language-changed',render);
  document.addEventListener('visibilitychange',check);
- check();
+ if(demo)render();else check();
 })();

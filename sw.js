@@ -3,16 +3,21 @@ const HASH=Object.freeze({
   "./apple-touch-icon.png": "997091af8d81f51c14414f7a4f8ed5b3ca6e493f34c16c07ea1bc01d2aa3e882",
   "./assets/jsqr-1.4.0.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
   "./assets/jsqr-LICENSE.txt": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+  "./assets/lanna-device-sync.mjs": "e334acdab9462f5ad6d81d810de46e7e01295d478d3bb90596ccb8e006ecf305",
+  "./assets/lanna-sync-review.mjs": "1127b626e866910d685163219fc4f784f6428f117cd52a97dc25dfe30aa6d7a7",
+  "./assets/lanna-web-pin-core.mjs": "d9c469345730cb40be364708c23254488b4c45b5262069b9cb0f5134a65e18c7",
+  "./assets/lanna-web-pin.css": "68b0ee6551eb383eb5cf00b9046dadd40a8306fae3e158b95eedeaa4d742eeea",
+  "./assets/lanna-web-pin.mjs": "e4a0ce8c3d4daeb94f084aef16be6c88ac7cf0a3c941a0074c3eae3efa701967",
   "./assets/lanna-web-push.js": "cefe55e919150647cd875359fc697a455aaf25d27092224847389e74d08d5816",
-  "./assets/lanna-web.js": "92ce087e431c0d8f29646adea6423508b8ad35e8ad8cdcc8437f8f3284c5943e",
-  "./assets/lanna-wifi-lab.css": "1a73579be9a6b07b953332a26869f8e79038bcabc2f2205fe541328d17fec9bb",
+  "./assets/lanna-web.js": "a412eec12219a2a105d5c73be6a0565061bbf1128d4472b8e7b89ad1076e5212",
+  "./assets/lanna-wifi-lab.css": "47ac79841296e4d2eb0579abfa45ba521c59ce803f55b4e3072b56cbe3c419f4",
   "./assets/lanna-wifi-lab.js": "d4aa8b3f859bdbcfa562b7714805ba8a4b15e6ee0eb7012d87846b0d65db2d9a",
   "./assets/lanna-wifi-pages.js": "50228e086a002b571dacd5e72c341ed8fe746031d9d49533d108921c2356f0a5",
   "./assets/qrcode-generator-1.4.4.js": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
   "./assets/qrcode-generator-LICENSE.txt": "40e01104d7c960299753c0599d29547833dc5c8399d4ba976a511ef218878939",
   "./icon-192.png": "268f9be64d348b78bf444765097675b5290a15c163fcf5cdec8f82fcc9a40b81",
   "./icon-512.png": "9adf494fb4c9dee10bbd231b7403d47a8b69cbea7c4a554e3db594e71f6774b4",
-  "./index.html": "c946156b7b7162129b774853cc20458d7911ade28a44c538fba8da414db4d1f5",
+  "./index.html": "e7d9f17d2d82e3e96e27eee928e9b9f34a5f8887799a815d5fb1ca0a3efc5a72",
   "./lanna-intro.mp4": "5814e0164ed7cf21575e1673ebbef3438186ca4f5aa0e33aa281ef09cd8a897f",
   "./manifest.webmanifest": "bfd8ebe8a30f328dcd00a2db72c1f9e4e64f2d6d67c13fdd9f7ff6f625353e1d",
   "./push/onesignal/OneSignalSDKWorker.js": "1dce382f0eb1d49cb8d2036e516bce26d7477e0c053bbd5477f1f6ec8b163847",
@@ -47,7 +52,8 @@ const HASH=Object.freeze({
   "./vendor/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
   "./vendor/xlsx.full.min.js": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
 });
-const VERSION="232d762323fc";
+const VERSION="88b79500113f";
+// LANNA_RELEASE_NOTES {"version":"1.1.2","it":["Blocco con PIN e recupero dalle Opzioni.","Nuovo avviso con le novità di ogni aggiornamento.","Sincronizza: Conto condiviso e prova di collegamento con dati fittizi."],"en":["PIN lock and recovery in Settings.","New update notice with a summary of changes.","Sync: shared account and a connection test with sample data."]}
 const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
 const absolute=p=>new URL(p,ROOT);
 const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
