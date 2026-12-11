@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.onesignal.com https://api.onesignal.com 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://*.onesignal.com https://onesignal.com https://*.os.tc blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src https://*.onesignal.com https://*.os.tc; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Lanna">
-<meta name="lanna-web-release" content="cb3235a9fe32">
+<meta name="lanna-web-release" content="dba6ee1494bb">
 <meta name="theme-color" content="#FFF3E8">
 <script id="lanna-ios-home-navigation">
 if (navigator.standalone === true && /\biPhone\b/.test(navigator.userAgent) &&
@@ -27086,39 +27086,50 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
    }
    bar.toggleAttribute('data-nav-dragging',true);
  }
- function cancelGlide(){
+ function cancelGlide(keepPaint=false){
    if(!glide)return;
    const old=glide;glide=null;
    window.cancelAnimationFrame(old.frame);
-   old.tabs.forEach(({button})=>clearLens(button));wipe();
+   if(!keepPaint){old.tabs.forEach(({button})=>clearLens(button));wipe();}
  }
  function tapGlide(source,target){
-   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-   if(source===target){cancelGlide();spring(target);return;}
-   if(!window.requestAnimationFrame)return;
-   cancelGlide();clearLanding();
-   const base=source.getBoundingClientRect(), zone=bar.getBoundingClientRect(), next=target.getBoundingClientRect();
-   const distance=next.left+next.width/2-base.left-base.width/2;
-   if(!base.width||!base.height||!distance)return;
-   const tabs=buttons().map(button=>{const r=button.getBoundingClientRect();return {button,center:r.left+r.width/2};});
-   const state={base,zone,tabs,width:movingWidth(base,tabs.length),frame:0};
+   if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!window.requestAnimationFrame){cancelGlide();return false;}
+   const prior=glide;
+   if(source===target&&!prior){spring(target);return false;}
+   const base=prior?.base||source.getBoundingClientRect(), zone=prior?.zone||bar.getBoundingClientRect(), next=target.getBoundingClientRect();
+   const finish=next.left+next.width/2-base.left-base.width/2;
+   if(!base.width||!base.height||!next.width)return false;
+   const tabs=prior?.tabs||buttons().map(button=>{const r=button.getBoundingClientRect();return {button,center:r.left+r.width/2};});
+   const from=prior?.offset||0, initialStretch=prior?.stretch??.13;
+   cancelGlide(Boolean(prior));clearLanding();
+   const state={base,zone,tabs,width:prior?.width||movingWidth(base,tabs.length),offset:from,stretch:initialStretch,frame:0};
    let start=null;
-   glide=state;drawDrop(state,0,.13);
+   glide=state;
+   if(!prior)drawDrop(state,from,initialStretch);
    function tick(now){
      if(glide!==state)return;
      if(shield()){cancelGlide();return;}
      start??=now;
-     const progress=Math.min(1,(now-start)/180);
-     if(progress>=1){cancelGlide();spring(target);return;}
-     const eased=1-Math.pow(1-progress,3);
-     drawDrop(state,distance*eased,.13+.16*Math.sin(progress*Math.PI));
-     state.frame=window.requestAnimationFrame(tick);
+     const progress=Math.min(1,(now-start)/245);
+     const eased=progress*progress*(3-2*progress);
+     state.offset=from+(finish-from)*eased;
+     state.stretch=initialStretch+(.13-initialStretch)*progress+.16*Math.sin(progress*Math.PI);
+     drawDrop(state,state.offset,state.stretch);
+     if(progress<1){state.frame=window.requestAnimationFrame(tick);return;}
+     // Let the capsule arrive before rendering the new page, exactly as with a drag.
+     state.frame=window.requestAnimationFrame(()=>{
+       if(glide!==state)return;
+       const allowed=!shield()&&!target.disabled&&bar.contains(target);
+       cancelGlide();
+       if(allowed){target.click();spring(target);}
+     });
    }
    state.frame=window.requestAnimationFrame(tick);
+   return true;
  }
  bar.addEventListener('pointerdown',e=>{
    if(!e.isPrimary||e.button!==0||shield()||drag)return;
-   suppressUntil=0;clearLanding();cancelGlide();
+   suppressUntil=0;clearLanding();
    const source=e.target.closest?.('button.tab-item.active[data-tab]');
    if(!source||source.disabled||!bar.contains(source))return;
    const base=source.getBoundingClientRect(), zone=bar.getBoundingClientRect();
@@ -27133,7 +27144,8 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
    if(!drag.moved){
      if(Math.abs(dy)>9&&Math.abs(dy)>Math.abs(dx)){stop();return;}
      if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.15)return;
-     drag.moved=true;
+     cancelGlide();
+   drag.moved=true;
      try{bar.setPointerCapture(e.pointerId)}catch{}
    }
    const stretch=Math.min(.29,.13+Math.abs(e.clientX-drag.lastX)/117+Math.abs(dx)/1420);
@@ -27151,10 +27163,13 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
  });
  bar.addEventListener('click',e=>{
    if(suppressUntil&&e.isTrusted&&e.detail>0){e.preventDefault();e.stopImmediatePropagation();return;}
-   if(!e.isTrusted||e.detail<=0||e.defaultPrevented||shield())return;
+   if(!e.isTrusted||e.defaultPrevented||shield())return;
+   if(e.detail<=0){cancelGlide();return;}
    const target=e.target.closest?.('button.tab-item[data-tab]');
    const source=bar.querySelector(':scope > button.tab-item.active[data-tab]');
-   if(source&&target&&!target.disabled&&bar.contains(target))tapGlide(source,target);
+   if(source&&target&&!target.disabled&&bar.contains(target)&&tapGlide(source,target)){
+     e.preventDefault();e.stopImmediatePropagation();
+   }
  },true);
  bar.addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)stop(true);});
  // On touch, the button initially owns implicit capture. Moving it to the bar
