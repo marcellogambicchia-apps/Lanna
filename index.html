@@ -27201,9 +27201,10 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
     --nav-portrait-fill:var(--pill-bg);
     --nav-portrait-shadow:0 2px 6px rgba(0,0,0,.24);
   }
-  @media (prefers-reduced-transparency:no-preference) {
-    html[data-lanna-nav-glass-test] body:not(.lanna-reduce-transparency) > nav.tab-bar > .tab-item.active {
+  @media not (prefers-reduced-transparency: reduce) {
+    html[data-lanna-nav-glass-test] body:not(.dark,.lanna-reduce-transparency) > nav.tab-bar > .tab-item.active {
       --nav-portrait-fill:linear-gradient(155deg,#fff 0%,rgba(228,240,255,.94) 76%);
+      --nav-portrait-shadow:0 2px 6px rgba(33,63,104,.14);
     }
     html[data-lanna-nav-glass-test] body.dark:not(.lanna-reduce-transparency) > nav.tab-bar > .tab-item.active {
       --nav-portrait-fill:linear-gradient(155deg,#3b5376,#263b58);
@@ -27228,7 +27229,9 @@ html[data-lanna-nav-glass-test] body > nav.tab-bar[data-nav-dragging] > .tab-ite
  const bar=document.querySelector('body > nav.tab-bar');
  if(!bar)return;
  const portrait=window.matchMedia('(orientation: portrait)');
- const side=portrait.matches?window.innerWidth:window.innerHeight;
+ const viewportSide=portrait.matches?window.innerWidth:window.innerHeight;
+ const screenSide=Math.min(window.screen?.width||Infinity,window.screen?.height||Infinity);
+ const side=!portrait.matches&&screenSide>=280&&screenSide<=540?screenSide:viewportSide;
  const count=bar.querySelectorAll(':scope > button.tab-item[data-tab]').length;
  if(side<280||side>540||!count)return;
  const guessed=(side-(side<=360?22:44))/count;

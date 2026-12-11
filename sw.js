@@ -17,7 +17,7 @@ const HASH=Object.freeze({
   "./assets/qrcode-generator-LICENSE.txt": "40e01104d7c960299753c0599d29547833dc5c8399d4ba976a511ef218878939",
   "./icon-192.png": "268f9be64d348b78bf444765097675b5290a15c163fcf5cdec8f82fcc9a40b81",
   "./icon-512.png": "9adf494fb4c9dee10bbd231b7403d47a8b69cbea7c4a554e3db594e71f6774b4",
-  "./index.html": "238e60fd75a304c5dfd8bcb0a7eda4e240d27c9d574cc1c3d78b1f2592acb603",
+  "./index.html": "377609eeed9a9b8672506a6bd8a0d6ec1f2106990be17a517ecbb5e0d9d2cbfa",
   "./lanna-intro.mp4": "5814e0164ed7cf21575e1673ebbef3438186ca4f5aa0e33aa281ef09cd8a897f",
   "./manifest.webmanifest": "bfd8ebe8a30f328dcd00a2db72c1f9e4e64f2d6d67c13fdd9f7ff6f625353e1d",
   "./push/onesignal/OneSignalSDKWorker.js": "1dce382f0eb1d49cb8d2036e516bce26d7477e0c053bbd5477f1f6ec8b163847",
@@ -54,7 +54,7 @@ const HASH=Object.freeze({
 });
 const VERSION="7337dc04024e";
 // LANNA_RELEASE_NOTES {"version":"1.1.3","it":["La nuvoletta scorre al tocco e mantiene le proporzioni del verticale anche ruotando l’iPhone.","Sicurezza: PIN facoltativo e recupero con risposta di almeno quattro lettere.","Sincronizza: Conto condiviso e prova con movimenti fittizi, senza modificare l’archivio."],"en":["The capsule slides on tap and keeps the same proportions when rotating the phone.","Security: optional PIN and recovery answer with at least four letters.","Sync: shared account and a connection test with fictional transactions only."]}
-const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION+":polish-238e60fd75a3";
+const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION+":polish-377609eeed9a";
 const absolute=p=>new URL(p,ROOT);
 const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
 const HOME=absolute('./index.html');
