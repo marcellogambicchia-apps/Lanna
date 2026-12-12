@@ -138,8 +138,12 @@
      if(permission&&await permission!=='granted')return;
      if(Notification.permission!=='granted')return;
      welcomePending=!welcomeShown&&!hadSubscriptionBefore;
-     await connect();
-     if(!sub()?.optedIn)await sub().optIn();
+     if(!sdk)await connect();
+     // Safari can grant permission and report optedIn before any push token exists.
+     // Request actual registration through OneSignal; optIn alone may only set a flag.
+     if(!sub()?.token)await sdk.Notifications.requestPermission();
+     if(Notification.permission!=='granted'){welcomePending=false;return;}
+     if(!registered())await sub().optIn();
      if(welcomePending&&!registered()){
       clearTimeout(confirmTimer);
       confirmTimer=setTimeout(()=>{if(welcomePending&&!registered()){phase='error';paint();}},18000);
