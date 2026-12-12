@@ -1,24 +1,49 @@
 /* Lanna Web: precache integrale verificata per scope. Non modifica gli archivi locali. */
 const HASH=Object.freeze({
   "./apple-touch-icon.png": "997091af8d81f51c14414f7a4f8ed5b3ca6e493f34c16c07ea1bc01d2aa3e882",
+  "./assets/delta-rehearsal.mjs": "6c90154787adb03c673e2eacfe89cf189b2da8142e720416d71ee09c1fe84890",
   "./assets/jsqr-1.4.0.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
   "./assets/jsqr-LICENSE.txt": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
-  "./assets/lanna-device-sync.mjs": "95481ac87a36a477ac5b189dbcda823dcfc957fc0d8a2e28f403f0458b053684",
+  "./assets/lanna-device-sync.mjs": "d81c903242da2898f79b0cbbd6fe2f16c81b0769fa8216f93f109fccf59f4aaa",
+  "./assets/lanna-map-report.js": "6f5b44b0f4fdaf5fc9d7eb650e5fcfb6fcc90387c7e8da3f0a22a0a1f1f8a9b0",
+  "./assets/lanna-movement-deletions.mjs": "640db828cf9b8b55a92fc2655dc3f4bfbe1e9e325d217400cad151f731979eb3",
+  "./assets/lanna-real-transfer-test.mjs": "6f4532ebd1dea5b8d4ad3e25557f111dce7e37775cec8806995fc6e8c754d259",
+  "./assets/lanna-spending-map.css": "7d7a82255a29db3552a23023a714608ed2becba5c781000a04f51247bb664392",
+  "./assets/lanna-spending-map.js": "6397b268f04cfdf549119251c0e9b11874e9d194018efa41aa72bb13f952dfd3",
+  "./assets/lanna-sync-archive-boundary.mjs": "b46b0e2759aaad94018f7b5309791b1a5a090b05bc81dd9cadefb7fd294e3c30",
+  "./assets/lanna-sync-browser-rounds.mjs": "a13ec83a7f3f74a8461b404c61e4e2aede8b6fa36a0fb25fe572fa3392d6af50",
+  "./assets/lanna-sync-delta-engine.mjs": "5e67ea6b16d7d479368026034b6c06f75bcb21f4b7266f8c3de716de1911807c",
+  "./assets/lanna-sync-pair-channel.mjs": "31d5a0664e6822c343c8c752c3a8ffe8d48706bc81c3f83f877a78df370ea529",
+  "./assets/lanna-sync-qr-auth.mjs": "0cdf6cda45b98d8eea481b9775f0b1d39620cd88816f1f6fa9afb98f59cf25a6",
+  "./assets/lanna-sync-real-receipt.mjs": "1aefb977de6de9fc3b5a83496dbd94c1cdd5751f46537c39a647b97d2d65fc5c",
   "./assets/lanna-sync-review.mjs": "1127b626e866910d685163219fc4f784f6428f117cd52a97dc25dfe30aa6d7a7",
+  "./assets/lanna-sync-rounds.mjs": "2f1021d4eddb7dc2145e88071adfa8459714e323dabb5c3ba0af2530fb88444c",
+  "./assets/lanna-sync-structured-archive.mjs": "9e37aeaf18ca07efbc579077fb1660ce52010a8b065e2f1fa2f816fbf843c40d",
+  "./assets/lanna-sync-trust-store.mjs": "c560d923ab9e805e79396625c94c9d996ba2ef9afcc1c6278c4c246a0dab99b9",
+  "./assets/lanna-trial-documents.mjs": "54324affeb564f69bd297c11419534985082d8d085f65964ea011ac4bced96d1",
+  "./assets/lanna-trial-entities.mjs": "c12c65cb20ba45702ba4c17642875c7bebc318d072b9725e7d2d9065c7b19ee4",
+  "./assets/lanna-trial-profile.mjs": "023f9688b4ea8701b6092d7ea432600dcba7ad9d226df4f9714080e522ad03fb",
   "./assets/lanna-web-pin-core.mjs": "d9c469345730cb40be364708c23254488b4c45b5262069b9cb0f5134a65e18c7",
   "./assets/lanna-web-pin.css": "68b0ee6551eb383eb5cf00b9046dadd40a8306fae3e158b95eedeaa4d742eeea",
-  "./assets/lanna-web-pin.mjs": "e4a0ce8c3d4daeb94f084aef16be6c88ac7cf0a3c941a0074c3eae3efa701967",
+  "./assets/lanna-web-pin.mjs": "9261ac6901c44e45bd74ae63243593e7fa1cf236f1d63ead6b44093e20947fa8",
   "./assets/lanna-web-push.js": "cefe55e919150647cd875359fc697a455aaf25d27092224847389e74d08d5816",
   "./assets/lanna-web.js": "a412eec12219a2a105d5c73be6a0565061bbf1128d4472b8e7b89ad1076e5212",
+  "./assets/lanna-welcome-profile.mjs": "f51b9c61876782b4037da6ea6e72b37b2267345211e6a59eb06406fa550324e8",
   "./assets/lanna-wifi-lab.css": "47ac79841296e4d2eb0579abfa45ba521c59ce803f55b4e3072b56cbe3c419f4",
   "./assets/lanna-wifi-lab.js": "d4aa8b3f859bdbcfa562b7714805ba8a4b15e6ee0eb7012d87846b0d65db2d9a",
   "./assets/lanna-wifi-pages.js": "50228e086a002b571dacd5e72c341ed8fe746031d9d49533d108921c2356f0a5",
+  "./assets/lanna-world-place-index.js": "ce4bcce653f8398ecea45cdd44c9de2192f6070031f23fa7866ece0855e917f7",
+  "./assets/leaflet-1.9.4.css": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
+  "./assets/leaflet-1.9.4.js": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",
+  "./assets/leaflet-LICENSE.txt": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb",
   "./assets/qrcode-generator-1.4.4.js": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
   "./assets/qrcode-generator-LICENSE.txt": "40e01104d7c960299753c0599d29547833dc5c8399d4ba976a511ef218878939",
   "./icon-192.png": "268f9be64d348b78bf444765097675b5290a15c163fcf5cdec8f82fcc9a40b81",
   "./icon-512.png": "9adf494fb4c9dee10bbd231b7403d47a8b69cbea7c4a554e3db594e71f6774b4",
-  "./index.html": "45c1f3736171d928be4d8cc1c685ebbfb0441e9e6294457ce284957805213e69",
-  "./lanna-intro.mp4": "5814e0164ed7cf21575e1673ebbef3438186ca4f5aa0e33aa281ef09cd8a897f",
+  "./index.html": "202adfab4d75df371221f1521c90d2b2e51ce48ee38b05caf4eb31135522ce7f",
+  "./lanna-intro.mp4": "69ce881f88c57c8481417629a7c06410a14c724e36a2e032c352e14ec17087ef",
+  "./licenze/GeoNames-citta-App-Test.txt": "99f83666801d287f4979e00a75cc3cc99211716aa2f796e21091d4a5767e4b70",
+  "./licenze/Mappa-Comuni-App-Test.txt": "b03bfadb32f65c5d8895e17582423032eb33fd8165ae3048b9aecc3f02e4fc67",
   "./manifest.webmanifest": "bfd8ebe8a30f328dcd00a2db72c1f9e4e64f2d6d67c13fdd9f7ff6f625353e1d",
   "./push/onesignal/OneSignalSDKWorker.js": "1dce382f0eb1d49cb8d2036e516bce26d7477e0c053bbd5477f1f6ec8b163847",
   "./sounds28/lanna-bell-chat.wav": "055d8eae804188c7ce571e0b84636cb38d0a56f0f676f3ae0eb3a1a4e38b7d3a",
@@ -52,12 +77,12 @@ const HASH=Object.freeze({
   "./vendor/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
   "./vendor/xlsx.full.min.js": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
 });
-const VERSION="7337dc04024e";
-// LANNA_RELEASE_NOTES {"version":"1.1.3","it":["La nuvoletta scorre al tocco e mantiene le proporzioni del verticale anche ruotando l’iPhone.","Sicurezza: PIN facoltativo e recupero con risposta di almeno quattro lettere.","Sincronizza: Conto condiviso e prova con movimenti fittizi, senza modificare l’archivio."],"en":["The capsule slides on tap and keeps the same proportions when rotating the phone.","Security: optional PIN and recovery answer with at least four letters.","Sync: shared account and a connection test with fictional transactions only."]}
-const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION+":polish-95481ac87a36";
+const VERSION="37b574ea40b5";
+// LANNA_RELEASE_NOTES {"version":"1.1.4","it":["Aggiunta Mappa Movimenti: ora puoi chiedere a P.I.A. dove hai fatto acquisti e vederli sulla mappa.","Aggiunta la sincronizzazione con i tuoi dispositivi: aggiorna i movimenti sulla stessa rete Wi-Fi, anche senza Internet.","PIN facoltativo: puoi impostarlo in Opzioni → Aspetto e Sicurezza → Sicurezza."],"en":["Added the Transaction Map: ask P.I.A. where you shopped and see your purchases on the map.","Added device sync: update transactions on the same Wi-Fi network, even without Internet access.","Optional PIN: set it in Settings → Appearance and Security → Security."]}
+const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
 const absolute=p=>new URL(p,ROOT);
 const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
-const HOME=absolute('./index.html');
+const HOME=absolute('./index.html'), PLACE_INDEX='./assets/lanna-world-place-index.js';
 async function load(path) {
  const req=new Request(absolute(path),{cache:'reload',credentials:'same-origin',redirect:'error'}),res=await fetch(req);
  if(!res.ok||res.type==='opaque')throw Error('Risorsa non disponibile: '+path);
@@ -68,7 +93,7 @@ async function load(path) {
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- try{const outcomes=await Promise.allSettled(Object.keys(HASH).map(async p=>cache.put(absolute(p),await load(p))));
+ try{const outcomes=await Promise.allSettled(Object.keys(HASH).filter(p=>p!==PLACE_INDEX).map(async p=>cache.put(absolute(p),await load(p))));
  const bad=outcomes.find(x=>x.status==='rejected');if(bad)throw bad.reason;
  await self.skipWaiting();}catch(e){await caches.delete(CACHE);throw e;}
 })()));

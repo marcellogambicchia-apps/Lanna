@@ -2,10 +2,10 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.onesignal.com https://api.onesignal.com 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://*.onesignal.com https://onesignal.com https://*.os.tc blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src https://*.onesignal.com https://*.os.tc; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.onesignal.com https://api.onesignal.com 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.maps.eox.at; font-src 'self' data: blob:; connect-src 'self' https://*.onesignal.com https://onesignal.com https://*.os.tc blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src https://*.onesignal.com https://*.os.tc; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Lanna">
-<meta name="lanna-web-release" content="7337dc04024e">
+<meta name="lanna-web-release" content="37b574ea40b5">
 <meta name="theme-color" content="#FFF3E8">
 <script id="lanna-ios-home-navigation">
 if (navigator.standalone === true && /\biPhone\b/.test(navigator.userAgent) &&
@@ -25,7 +25,48 @@ if (navigator.standalone === true && /\biPhone\b/.test(navigator.userAgent) &&
 try{if(!window.Capacitor?.isNativePlatform?.()&&localStorage.getItem('lanna_web_screen_lock_v1')!==null)document.documentElement.classList.add('lanna-web-pin-locked');}catch{}
 </script>
 <link rel="stylesheet" href="./assets/lanna-web-pin.css">
+<script type="module" src="./assets/lanna-welcome-profile.mjs"></script>
+<style id="lanna-local-profile-style">
+.lanna-profile-dialog{overflow:auto;overscroll-behavior:contain}
+.lanna-profile-dialog .lwp-field{font-size:16px!important;box-sizing:border-box}
+.lanna-profile-dialog .lwp-copy{line-height:1.45}
+.lanna-profile-birth{padding:9px 0 0;margin:0;border:0;display:grid;grid-template-columns:1fr 1.4fr;gap:12px;min-width:0}
+.lanna-profile-birth legend{font-weight:650}
+.lanna-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lanna-profile-cake{display:block;font-size:44px;margin-bottom:8px}
+.lanna-profile-dialog[data-lanna-profile-dialog="birthday"]{text-align:center}
+</style>
 <script type="module" src="./assets/lanna-web-pin.mjs"></script>
+<style id="lanna-sync-next-test">
+.lds-next-trial:empty{display:none}
+.lds-delta,.lds-next-card{margin:0 auto;width:100%;max-width:560px;box-sizing:border-box;padding:16px;border:1px solid var(--border,#becbe0);border-radius:20px;text-align:left;background:var(--card,var(--bg,Canvas));}
+.lds-delta h3,.lds-next-card h3{margin:0 0 8px}
+.lds-delta li{margin-block:5px;line-height:1.35;overflow-wrap:anywhere}
+.lds-next-card .form-input{display:block;width:100%;box-sizing:border-box;font-size:16px!important;margin:4px 0 8px}
+.lds-trust-row,.lds-trust-review:not(:empty){border-top:1px solid var(--border,#becbe0);padding-top:10px;margin:10px 0}
+.lds-trust-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lds-trust-name{flex:1;min-width:120px;background:#075dbd!important;color:#fff!important;border-radius:999px!important;overflow-wrap:anywhere}
+.lds-trust-icon{min-width:44px;display:inline-grid!important;place-items:center}
+.lds-trust-buttons{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
+.lds-trust-buttons label,.lds-trust-review label{display:block;width:100%}
+.lds-trust-action:not(:disabled){background:#075dbd;color:#fff;border-radius:999px}
+.lds-next-card button,.lds-delta button{min-height:44px}
+
+.lds-real-trial [hidden]{display:none!important}
+.lds-review-box{box-sizing:border-box;width:100%;margin:12px 0;padding:12px;border:1px solid var(--border,#becbe0);border-radius:20px;text-align:center}
+.lds-review-box p,.lds-real-trial>h3{text-align:center}
+.lds-review-actions{display:grid;grid-template-columns:1.55fr 1fr;gap:8px;align-items:stretch}
+.lds-real-trial button:not(.lds-year-receipt button){border-radius:999px;min-height:44px}
+.lds-review-box .lds-review-actions button{margin:0;width:100%;white-space:normal;line-height:1.15;padding:6px;min-width:0}
+.lds-review-box .lds-review-primary{background:#075eb9;color:#fff}
+.lds-review-box .lds-review-add{background:#166c43;color:#fff}
+.lds-review-box .lds-review-delete{background:#a92129;color:#fff}
+.lds-review-box .lds-review-cancel{color:inherit;background:transparent;border:1px solid var(--border,#becbe0)}
+.lds-review-box .lds-review-list{width:100%;background:#e6f0ff;color:#075eb9;margin:6px 0}
+.lds-review-box ul{padding:0 6px;list-style:none;text-align:left;overflow-wrap:anywhere;max-height:42vh;overflow:auto}
+.lds-review-box li{padding:8px 0;border-top:1px solid var(--border,#becbe0)}
+
+</style>
 <script type="module" src="./assets/lanna-device-sync.mjs"></script>
 <script id="lanna-startup-theme">
 document.documentElement.classList.add('lanna-startup');
@@ -206,6 +247,7 @@ function handle(e){
   const directMovement=/^(?:(?:oggi|ieri|stamattina|stamani|stasera|l altro ieri)\s+)?(?:ho\s+(?:speso|pagato|ricevuto|incassato|comprato|acquistato|guadagnato)|mi (?:hanno|ha) (?:pagato|accreditato|dato))\b/.test(q);
   const directManual=/^(?:aggiungi|inserisci|entrata|uscita|spesa|evento)[.!]*$/.test(q);
   if(!raw.includes('?')&&(directMovement||directManual)&&window.lannaChatActions?.(raw)){stop();return;}
+  if(window.LannaSpendingMap?.chatPlaceQuestion(raw)){stop();return;}
   const accrualChart=window.LannaAccrualCharts?.parse(raw);
   if(accrualChart){if(window.LannaAccrualCharts.chat(accrualChart,raw)){stop();return;}if(reply("Grafico per competenza non disponibile / Consumption-period chart unavailable."))return;}
   if(window.LannaSmartTrends?.handle(raw)){stop();return;}
@@ -2571,9 +2613,61 @@ const nativeSet=Storage.prototype.setItem, nativeRemove=Storage.prototype.remove
 function localSnapshot(){const out={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&match(k))out[k]=localStorage.getItem(k)}return out}
 function same(a,b){const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();return ak.length===bk.length&&ak.every((k,i)=>k===bk[i]&&a[k]===b[k])}
 function valid(keys){if(!keys||typeof keys[MAIN]!=='string')return false;try{const v=JSON.parse(keys[MAIN]);return v&&typeof v.monthly==='object'&&Array.isArray(v.expenses)}catch(e){return false}}
-function open(){return new Promise((ok,fail)=>{if(!window.indexedDB){fail(Error('IndexedDB non disponibile'));return}const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:'id'})};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>fail(r.error||Error('Apertura database fallita'))})}
+function open(){
+ if(isIOS())return openNativeCompatibility();
+ return new Promise((ok,fail)=>{
+  if(!window.indexedDB){fail(Error('IndexedDB non disponibile'));return;}
+  const request=indexedDB.open(DB,2);let blocked=false;
+  request.onblocked=()=>{blocked=true;fail(Object.assign(Error('Chiudi le vecchie schede di Lanna e riapri questa pagina'),{code:'lanna-writer-blocked'}));};
+  request.onupgradeneeded=()=>{
+   if(blocked){request.transaction.abort();return;}
+   if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE,{keyPath:'id'});
+  };
+  request.onsuccess=()=>{
+   const connection=request.result;
+   if(blocked){connection.close();return;}
+   db=connection;
+   connection.onversionchange=()=>{
+    connection.close();
+    if(db===connection)db=null;
+    faultScreen('Archivio in aggiornamento: riapri Lanna prima di salvare.');
+   };
+   ok();
+  };
+  request.onerror=()=>fail(request.error||Error('Apertura database fallita'));
+ });
+}
+function openNativeCompatibility(){return new Promise((ok,fail)=>{if(!window.indexedDB){fail(Error('IndexedDB non disponibile'));return}const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:'id'})};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>fail(r.error||Error('Apertura database fallita'))})}
 function get(id=LIVE){return new Promise((ok,fail)=>{const t=db.transaction(STORE,'readonly'),r=t.objectStore(STORE).get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>fail(r.error)})}
-function put(keys,revision,id=LIVE){return new Promise((ok,fail)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put({id,keys,revision,savedAt:new Date().toISOString(),schema:2});t.oncomplete=ok;t.onerror=()=>fail(t.error);t.onabort=()=>fail(t.error)})}
+let webExpected;
+const WEB_SYNC_JOURNAL='lanna-local-sync-journal-v1';
+function put(keys,revision,id=LIVE){
+ if(isIOS()||id!==LIVE)return putNativeCompatibility(keys,revision,id);
+ const expected=webExpected;
+ return new Promise((ok,fail)=>{
+  const t=db.transaction(STORE,'readwrite'), store=t.objectStore(STORE);
+  const old=store.get(LIVE),journal=store.get(WEB_SYNC_JOURNAL);
+  let failed, updated;
+  t.oncomplete=()=>{webExpected=updated;ok();};
+  t.onabort=()=>fail(failed||t.error||Error('Scrittura archivio annullata'));
+  journal.onsuccess=()=>{
+   const live=old.result||null, saved=journal.result;
+   const identical=expected===null?live===null:!!expected&&!!live&&
+     live.schema===expected.schema&&live.revision===expected.revision&&same(live.keys,expected.keys);
+   if(!identical||(live&&revision<live.revision)){
+    failed=Object.assign(Error('Archivio cambiato in un’altra scheda'),{code:'lanna-writer-stale'});
+    t.abort();return;
+   }
+   if(saved&&(!live||!same(live.keys,keys))&&(!saved.value?.rounds||Object.values(saved.value.rounds).some(r=>!['complete','aborted'].includes(r?.stage)))){
+    failed=Error('Completa prima lo scambio già in corso');
+    t.abort();return;
+   }
+   updated={id,keys,revision,savedAt:new Date().toISOString(),schema:2};
+   store.put(updated);
+  };
+ });
+}
+function putNativeCompatibility(keys,revision,id=LIVE){return new Promise((ok,fail)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put({id,keys,revision,savedAt:new Date().toISOString(),schema:2});t.oncomplete=ok;t.onerror=()=>fail(t.error);t.onabort=()=>fail(t.error)})}
 function removeRecord(id){return new Promise((ok,fail)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=ok;t.onerror=()=>fail(t.error||Error('Eliminazione checkpoint fallita'));t.onabort=()=>fail(t.error||Error('Eliminazione checkpoint annullata'));})}
 function restoreCache(keys){const old=localSnapshot();const names=new Set([...Object.keys(old),...Object.keys(keys)]);try{for(const k of names){if(Object.prototype.hasOwnProperty.call(keys,k))nativeSet.call(localStorage,k,keys[k]);else nativeRemove.call(localStorage,k)}}catch(e){for(const k of names){try{if(Object.prototype.hasOwnProperty.call(old,k))nativeSet.call(localStorage,k,old[k]);else nativeRemove.call(localStorage,k)}catch(_){}}throw e}}
 function status(t){const el=document.getElementById('lanna-db-primary-status');if(el)el.textContent=t}
@@ -2736,6 +2830,44 @@ async function restoreAutonomous(target,expected){
  finally{if(!success){restoring=false;switching=false;}drawPrimary();}
 }
 function faultScreen(message,recover){fault=true;status(message);const d=document;if(!d.body||d.getElementById('lannaPrimaryFault'))return;const panel=d.createElement('section');panel.id='lannaPrimaryFault';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;inset:0;z-index:2147483647;background:var(--card,#fff);color:var(--text,#111);padding:calc(env(safe-area-inset-top,0px) + 20px) 20px;overflow:auto';const h=d.createElement('h2');h.textContent='Archivio SQLite: avvio/salvataggio protetto';const text=d.createElement('p');text.textContent=message+' Nessun archivio è stato scelto automaticamente. Non disinstallare Lanna.';panel.append(h,text);const b=d.createElement('button');b.className='action-btn';b.textContent='Riprova';b.onclick=()=>location.reload();panel.append(b);if(recover){const fix=d.createElement('button');fix.className='action-btn';fix.textContent='Recupera archivio verificato';fix.onclick=async()=>{if(fix.disabled||!confirm('Confermi il recupero descritto nel messaggio? Conserva prima un backup esterno.'))return;fix.disabled=true;try{await recover();location.reload();}catch(_){alert('Recupero non verificato. Non disinstallare Lanna.');fix.disabled=false;}};panel.append(fix);}const exportButton=d.createElement('button');exportButton.className='action-btn';exportButton.textContent='Esporta copie di emergenza';exportButton.onclick=async()=>{try{let native=null,stored=null,checkpoint=null;try{const raw=await readSQLite();native=raw?decode(raw):null;}catch(_){}try{if(db)stored=(await get())?.keys||null;}catch(_){}try{if(db)checkpoint=(await get(CHECKPOINT))?.keys||null;}catch(_){}const data={format:'lanna-sqlite-recovery-195b',version:1,local:localSnapshot(),sqlite:native,indexedDB:stored,beforeRestore:autonomousRecovery||checkpoint};const file=new File([JSON.stringify(data)],'Lanna-emergenza-195B.json',{type:'application/json'});if(navigator.canShare?.({files:[file]})&&navigator.share)await navigator.share({files:[file]});else{const url=URL.createObjectURL(file),link=d.createElement('a');link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),20000);}}catch(_){alert('Esportazione non riuscita. Conserva il dispositivo e il backup precedente.');}};panel.append(exportButton);d.body.append(panel);}
+// Private release harness: enable the live archive boundary only on the local test entry.
+function createWebSyncBoundary(){
+ const available=()=>(location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/'))&&!isIOS()&&db?.version===2;
+ if(!available())return undefined;
+ let loaded;
+ const openBoundary=()=>loaded??=import(new URL('./assets/lanna-sync-archive-boundary.mjs',location.href).href);
+ async function withLocalArchive(operate){
+  if(!available()||!window.LannaDBPrimary?.canWrite)throw Error('archive-unavailable');
+  const {createArchiveBoundary}=await openBoundary();
+  await flush();
+  if(!available()||!window.LannaDBPrimary?.canWrite||busy||needsSave)throw Error('archive-busy');
+  switching=true;
+  try{
+   const boundary=createArchiveBoundary(db,{validateArchive:keys=>window.walletProBackup22.validateKeys(keys)});
+   const current=await boundary.read();
+   if(current.live.revision!==revision()||!same(current.live.keys,localSnapshot()))
+    throw Error('archive-cache-diverged');
+   const result=await operate(boundary,current);
+   if(result.live.revision!==current.live.revision){
+    webExpected=result.live;
+    try{
+     restoreCache(result.live.keys);
+     nativeSet.call(localStorage,REV,String(result.live.revision));
+     if(!same(result.live.keys,localSnapshot()))throw Error('archive-cache-diverged');
+    }catch(error){
+     faultScreen('Scambio registrato: riapri Lanna per ripristinare la copia locale.');
+     throw error;
+    }
+    window.dispatchEvent(new Event('lanna:sync-archive-updated'));
+   }
+   return result;
+  }finally{switching=false;}
+ }
+ return Object.freeze({
+  read:()=>withLocalArchive((_,current)=>current),
+  change:(expected,mutate)=>withLocalArchive(boundary=>boundary.change(expected,mutate))
+ });
+}
 function guardWrite(){if(switching||fault||resetting||siriSuspended)throw Error('Archivio bloccato durante verifica SQLite');}
 function stageVerifiedKeys(entries){
  guardWrite();
@@ -2919,7 +3051,7 @@ async function start(){if(started)return;if(isIOS()&&document.visibilityState===
  // with an exact before/after fingerprint may reconcile diverged copies.
  let external=false;
  if(isIOS()&&plugin()?.beginSiriArchive){const state=await plugin().beginSiriArchive();if(state?.deferred===true){started=false;setTimeout(start,500);return;}if(typeof state?.external!=='boolean')throw Error('Stato Siri non verificato');external=state.external;}
- let local=localSnapshot(),record=await get();let localRev=Number(localStorage.getItem(REV)||0),dbRev=Number(record&&record.revision||0);if(Object.keys(local).length&& !valid(local))throw Error('Archivio locale non valido');
+ let local=localSnapshot(),record=await get();if(!isIOS())webExpected=record;let localRev=Number(localStorage.getItem(REV)||0),dbRev=Number(record&&record.revision||0);if(Object.keys(local).length&& !valid(local))throw Error('Archivio locale non valido');
  if(isIOS()||localStorage.getItem(SQLFLAG)==='1'){
   if(!isIOS())throw Error('Bridge SQLite principale non disponibile');
   sqliteRaw=await readSQLite();
@@ -3025,8 +3157,8 @@ async function start(){if(started)return;if(isIOS()&&document.visibilityState===
   message='Archivio SQLite inizializzato e verificato';
  }
  }
- nativeSet.call(localStorage,FLAG,'1');nativeSet.call(localStorage,'lanna_db_bridge_enabled_v1','1');window.LannaDBPrimary={flush,stageVerifiedKeys,backupKeys,restorePrimary,resetFinancialData,activateAutonomous,finalizeLegacy,get legacyRemoved(){return legacyRemoved},get isAutonomous(){return autonomous},get canWrite(){return !switching&&!fault&&!resetting&&!restoring&&!siriSuspended},get isSQLite(){return sqliteRaw!==null||switching},check:async()=>{if(sqliteRaw!==null){await backupKeys();return true;}await flush();const r=await get();return !!r&&r.revision===Number(localStorage.getItem(REV)||0)&&same(r.keys,localSnapshot())},get status(){return message}};installMirror();
- }catch(e){message='Avvio protetto con archivio locale: '+e.message;console.error(autonomous?'Lanna SQLite startup':'Lanna archive startup',e);window.LannaDBPrimary=null;if(isIOS()||localStorage.getItem(SQLFLAG)==='1'){faultScreen('Avvio non verificato: '+e.message);return;}}
+ nativeSet.call(localStorage,FLAG,'1');nativeSet.call(localStorage,'lanna_db_bridge_enabled_v1','1');window.LannaDBPrimary={flush,syncBoundary:createWebSyncBoundary(),stageVerifiedKeys,backupKeys,restorePrimary,resetFinancialData,activateAutonomous,finalizeLegacy,get legacyRemoved(){return legacyRemoved},get isAutonomous(){return autonomous},get canWrite(){return !switching&&!fault&&!resetting&&!restoring&&!siriSuspended},get isSQLite(){return sqliteRaw!==null||switching},check:async()=>{if(sqliteRaw!==null){await backupKeys();return true;}await flush();const r=await get();return !!r&&r.revision===Number(localStorage.getItem(REV)||0)&&same(r.keys,localSnapshot())},get status(){return message}};installMirror();
+ }catch(e){message='Avvio protetto con archivio locale: '+e.message;console.error(autonomous?'Lanna SQLite startup':'Lanna archive startup',e);window.LannaDBPrimary=null;if(isIOS()||localStorage.getItem(SQLFLAG)==='1'||e.code?.startsWith('lanna-writer-')){faultScreen('Avvio non verificato: '+e.message);return;}}
  executeApp();initPrimary();
  setTimeout(()=>requestAnimationFrame(()=>{
   document.documentElement.classList.remove('lanna-startup','lanna-startup-dark','lanna-startup-en');
@@ -3065,6 +3197,20 @@ body[data-view="movimenti"] #movControls{display:block}
 #movControls .row-sub:empty{display:none}
 </style>
 <style id="lanna-movimenti-segmenti-come-aggiungi-19">
+#movControls .lanna-mov-quick-row{display:flex;align-items:center;gap:8px;min-width:0;--mov-quick-size:46px}
+#movControls .lanna-mov-quick-row > #movSeg{flex:1 1 0;min-width:0;margin:0!important}
+#movControls .lanna-mov-quick-row > #movQuickAddC{
+ display:grid;place-items:center;box-sizing:border-box;flex:0 0 var(--mov-quick-size);
+ width:var(--mov-quick-size);height:var(--mov-quick-size);padding:0;
+ border:0;border-radius:50%;background:#005fb8;color:#fff;cursor:pointer;
+}
+#movQuickAddC:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+body:is([data-web-shared-list],[data-import-history-view]) #movControls #movQuickAddC,
+#movControls #movQuickAddC[hidden]{display:none}
+@media (orientation:landscape) and (min-width:650px) and (max-height:560px){
+ #movControls .lanna-mov-quick-row{--mov-quick-size:36px}
+}
+
 /* Solo Movimenti: stessa forma, altezza e finitura dei tre pulsanti di Aggiungi. */
 #movControls #movSeg {
  display:flex!important; flex-wrap:nowrap!important; gap:7px!important;
@@ -4351,6 +4497,8 @@ body.dark .report-content-r3 .report-switch-r4 .slider{background-color:#48484a}
 /* Aspetto e Sicurezza: due riquadri nella stessa schermata. */
 #view-impostazioni .settings-appearance-title-c{font-size:15px;font-weight:650;line-height:1.3;letter-spacing:.01em;color:var(--settings-muted-c);margin:0;padding:13px 15px 4px}
 #view-impostazioni .settings-appearance-separator-c{height:0;border:0;border-top:1px solid var(--border);margin:12px 0}
+#view-impostazioni #lannaWebSecurityGroupC{margin-top:14px!important}
+
 #view-impostazioni #lannaSecurityControlsC > .list-row:has(#toggleLannaFaceID){border-top:1px solid var(--border)}
 #view-impostazioni .settings-appearance-unified-29{margin:0!important;padding:0!important;overflow:hidden!important;background:var(--settings-card-c)!important}
 #view-impostazioni .settings-appearance-unified-29>:is(.lanna-sound-entry-28,.wp-appearance-dashboard,#widgetAppearance){margin:0!important;padding:0!important;width:100%;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
@@ -4526,12 +4674,17 @@ html:not(.lanna-web-wallet-push) #view-impostazioni :is(#wpNotifyTest,#lannaWebP
 </style>
 <style id="lanna-bank-reconcile-style">#bankReconcilePanelC [hidden]{display:none!important}.bank-reconcile-confirm-c{display:flex;align-items:flex-start;gap:8px;line-height:1.45} .bank-reconcile-confirm-c input{flex:none}</style>
 <style id="lanna-backup-check-password">#lannaBackupPassword{box-sizing:border-box;width:min(92vw,400px);max-width:92vw;max-height:90dvh;padding:18px;border:1px solid var(--border);border-radius:18px;background:var(--card);color:var(--text);box-shadow:0 12px 52px #0005}#lannaBackupPassword::backdrop{background:#0007}#lannaBackupPassword form{display:grid;gap:14px}#lannaBackupPassword form>div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}</style>
+<link rel="stylesheet" href="./assets/leaflet-1.9.4.css">
+<link rel="stylesheet" href="./assets/lanna-spending-map.css">
+<script src="./assets/lanna-map-report.js"></script>
+<script src="./assets/leaflet-1.9.4.js"></script>
+<script src="./assets/lanna-spending-map.js"></script>
 </head>
 <body>
 <div id="lannaStartup" role="status">
   <div>
     <img src="./apple-touch-icon.png" width="112" height="112" alt="Lanna" fetchpriority="high">
-    <strong><span class="startup-version-it">Versione</span><span class="startup-version-en">Version</span> 1.1.3</strong>
+    <strong><span class="startup-version-it">Versione</span><span class="startup-version-en">Version</span> 1.1.4</strong>
     <p>Created by Marcello Gambicchia</p>
   </div>
 </div>
@@ -4549,16 +4702,21 @@ html:not(.lanna-web-wallet-push) #view-impostazioni :is(#wpNotifyTest,#lannaWebP
 <div class="container">
   <div id="topFixed" class="mov-top">
   <div class="header">
-    <div class="wp-brand"><div class="lanna-brand-title"><h1>Lanna</h1><span class="lanna-header-version" aria-label="1.1.3">1.1.3</span><img class="lanna-brand-logo" src="data:image/png;base64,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" alt="Logo Lanna"></div><div class="wp-brand-version">Il tuo bilancio in chiaro</div></div>
+    <div class="wp-brand"><div class="lanna-brand-title"><h1>Lanna</h1><span class="lanna-header-version" aria-label="1.1.4">1.1.4</span><img class="lanna-brand-logo" src="data:image/png;base64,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" alt="Logo Lanna"></div><div class="wp-brand-version">Il tuo bilancio in chiaro</div></div>
     <div class="header-controls">
       <span class="lanna-year-capsule"><span class="lanna-year-caption" id="yearCapsuleCaption" aria-hidden="true">—</span><span class="lanna-year-chevron" aria-hidden="true"></span><select id="yearSelect" class="year-select" aria-label="Seleziona Anno"></select></span><button type="button" class="bank-capsule-c" id="bankCapsuleC" hidden><span class="bank-logo-c" data-lanna-user-text>Totali conti</span><span class="bank-row-chevron-c" aria-hidden="true">⌄</span></button>
 
     </div>
   </div>
   <div id="movControls">
+    <div class="lanna-mov-quick-row">
     <div class="segmented" id="movSeg">
       <button type="button" id="movSegEntrate" class="seg-btn active">Entrata</button>
       <button type="button" id="movSegUscite" class="seg-btn">Uscita</button>
+    </div>
+    <button type="button" id="movQuickAddC" data-lanna-user-text aria-label="Aggiungi movimento" aria-controls="addModal" aria-haspopup="dialog">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
     </div>
     <div id="movCtlEntrate">
     <div class="section-header"><span id="incomeHeaderTitle" class="bank-hidden-title-c">Entrate dell'Anno</span><div id="bankYearSlotC" class="bank-year-slot-c"></div>
@@ -4778,13 +4936,13 @@ html:not(.lanna-web-wallet-push) #view-impostazioni :is(#wpNotifyTest,#lannaWebP
     <div id="storicoYearsList" class="list-card"></div>
   </div>
   <div id="view-impostazioni" class="view">
-    <div class="section-header" data-settings-section-c="language">Lingua e valuta</div>
+    <div class="section-header" data-settings-section-c="language">Lingua e Valuta</div>
     <div class="list-card">
       <div class="list-row"><label for="languageSelect">Lingua dell'app</label><select id="languageSelect" class="form-input" style="width:145px;padding:7px 9px;"><option value="it">Italiano</option><option value="en">English</option></select></div>
       <div class="list-row"><label for="currencySelect">Valuta di visualizzazione</label><select id="currencySelect" class="form-input" style="width:145px;padding:7px 9px;"><option value="EUR">EUR — Euro</option><option value="USD">USD — Dollaro USA</option><option value="GBP">GBP — Sterlina</option><option value="CHF">CHF — Franco svizzero</option><option value="JPY">JPY — Yen</option><option value="CAD">CAD — Dollaro canadese</option><option value="AUD">AUD — Dollaro australiano</option><option value="CNY">CNY — Yuan</option><option value="INR">INR — Rupia indiana</option></select></div>
       <div id="exchangeRateInfo" class="row-sub" style="padding:0 15px 10px;">I dati sono conservati in EUR; gli importi vengono convertiti per la visualizzazione.</div>
     </div>
-    <div class="section-header" data-settings-section-c="appearance">Aspetto</div>
+    <div class="section-header" data-settings-section-c="appearance">Aspetto e Sicurezza</div>
     <div class="settings-appearance-groups-c">
     <section class="list-card" id="lannaAppearanceControlsC" aria-labelledby="lannaAppearanceGroupTitleC">
       <h3 id="lannaAppearanceGroupTitleC" class="settings-appearance-title-c" data-lanna-user-text>Aspetto</h3>
@@ -5009,7 +5167,7 @@ html:not(.lanna-web-wallet-push) #view-impostazioni :is(#wpNotifyTest,#lannaWebP
 <div id="aboutWalletModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aboutWalletTitle">
   <div class="modal-sheet">
     <div class="modal-top"><span class="modal-title" id="aboutWalletTitle">Informazioni su Lanna</span><button type="button" id="closeAboutWallet" class="close-btn">Chiudi</button></div>
-    <div class="about-message lanna-about-v172"><div class="lanna-about-brand"><img src="./apple-touch-icon.png" alt="Logo Lanna" width="56" height="56"><strong>Lanna</strong><p>Il tuo bilancio in chiaro</p><p class="lanna-about-version"><span>Versione</span> <span>1.1.3</span></p></div><div class="lanna-about-list"><details class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Informazioni sull’app</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content" id="lannaAboutDescription" data-lanna-user-text><div lang="it"><p>Lanna è gratuita e senza pubblicità, pensata per aiutarti a organizzare le tue finanze personali e visualizzare il tuo bilancio con un solo tocco, in modo semplice, intuitivo e sicuro.</p></div><div hidden lang="en"><p>Lanna is free and ad-free, designed to help you organize your personal finances and view your financial overview with a single tap, simply, intuitively and securely.</p></div></div></details><details class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-5"/></svg><span>Informativa sulla privacy</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content" id="lannaPrivacyPolicy" data-lanna-user-text><article lang="it" class="lanna-privacy-text"><h2>Informativa sulla privacy</h2><p>Ultimo aggiornamento: 7 dicembre 2026</p><h3>1. Titolare del trattamento</h3><p>Marcello Gambicchia. Contatti per privacy e assistenza: supportlanna@gmail.com.</p><h3>2. Protezione della privacy</h3><p>Lanna è un’applicazione per la gestione delle finanze personali progettata per conservare ed elaborare i dati prevalentemente sul dispositivo dell’utente. Non richiede un account presso lo sviluppatore.</p><h3>3. Dati gestiti dall’applicazione</h3><p>Lanna consente di gestire entrate, uscite, conti bancari, patrimoni, budget, documenti, report e informazioni finanziarie inserite o importate dall’utente. L’app non è progettata per trasmettere tali informazioni a server dello sviluppatore.</p><h3>4. Pubblicità e tracciamento</h3><p>Lanna non utilizza sistemi pubblicitari, non effettua profilazione commerciale e non vende i dati personali degli utenti.</p><h3>5. Archiviazione e sicurezza</h3><p>Le informazioni finanziarie sono conservate localmente mediante un archivio SQLite e le risorse necessarie al funzionamento dell’app. Lanna consente di proteggere l’accesso tramite l’autenticazione supportata dal dispositivo, come Face ID. Lo sviluppatore non riceve i dati biometrici dell’utente.</p><h3>6. Assistente personale</h3><p>P.I.A. (Personal Intelligence Assistant) consente di consultare ed elaborare le informazioni finanziarie. Il riconoscimento vocale nativo di Lanna è configurato per l’elaborazione sul dispositivo, quando disponibile. Le funzionalità vocali utilizzano anche servizi del sistema Apple, compreso Siri; l’eventuale elaborazione da parte di tali servizi è disciplinata dalle informative Apple.</p><p>In Lanna Web la dettatura di P.I.A. è facoltativa e si avvia solo quando tocchi il microfono e, se richiesto, concedi il permesso del browser. Il riconoscimento del browser può inviare la voce via Internet al proprio fornitore, secondo le sue condizioni e informative. Lanna non registra né conserva un file audio. Puoi rifiutare e scrivere nella chat.</p><h3>7. Conto Condiviso</h3><p>La funzione consente di condividere le informazioni finanziarie selezionate con un altro dispositivo autorizzato sulla rete locale, tramite comunicazioni cifrate. L’attivazione è facoltativa. I conti non selezionati restano esclusi. La disattivazione interrompe le sincronizzazioni successive, ma non elimina necessariamente le copie già ricevute dall’altro dispositivo.</p><h3>8. Backup ed esportazione</h3><p>L’utente può creare backup ed esportare i dati. La destinazione è scelta dall’utente. L’utilizzo di servizi esterni, incluso iCloud Drive, è soggetto alle condizioni e alle informative dei rispettivi fornitori.</p><h3>9. Autorizzazioni</h3><p>Lanna può richiedere autorizzazioni per autenticazione biometrica, microfono, riconoscimento vocale, fotocamera, notifiche e rete locale in relazione alle funzioni utilizzate. Le autorizzazioni possono essere gestite nelle impostazioni del dispositivo.</p><h3>10. Assistenza</h3><p>Quando l’utente contatta volontariamente l’assistenza, il titolare tratta l’indirizzo email, il contenuto della comunicazione e gli eventuali allegati per rispondere alla richiesta. Le basi giuridiche sono l’esecuzione del servizio richiesto, ove applicabile, il legittimo interesse a gestire le richieste e gli eventuali obblighi di legge (art. 6, par. 1, lett. b, f e c GDPR). Il conferimento è facoltativo, ma senza recapito e informazioni necessarie potrebbe non essere possibile rispondere. I dati sono conservati per il tempo necessario alla gestione della richiesta e agli eventuali obblighi applicabili. L’assistenza via email è gestita tramite Gmail. Il contenuto delle richieste tecniche inviate per email può essere elaborato con ChatGPT per preparare e inviare risposte di assistenza, anche automatiche. Le richieste relative ai dati personali sono gestite direttamente dal titolare e non ricevono risposte automatiche. Eventuali trasferimenti internazionali connessi al servizio sono soggetti alle garanzie applicabili. Si raccomanda di non inviare estratti conto, credenziali o dati finanziari non necessari.</p><h3>11. Conservazione e cancellazione</h3><p>L’utente può gestire, esportare e cancellare le informazioni presenti nell’app. Eventuali backup, esportazioni e copie condivise devono essere gestiti separatamente dall’utente.</p><h3>12. Diritti dell’utente</h3><p>Nei limiti previsti dal Regolamento UE 2016/679, l’utente può esercitare i diritti di accesso, rettifica, cancellazione, limitazione, portabilità e opposizione relativamente ai dati trattati dal titolare, nonché revocare eventuali consensi senza pregiudicare la liceità del trattamento precedente. Le richieste possono essere inviate all’indirizzo indicato. È possibile presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it) o all’autorità competente.</p><h3>13. Modifiche all’informativa</h3><p>L’informativa potrà essere aggiornata in caso di modifiche alle funzionalità, alle modalità di trattamento o alla normativa applicabile.</p><h3>14. Contatti</h3><p>Per informazioni sulla privacy e richieste di assistenza: supportlanna@gmail.com.</p><p>© 2026 Marcello Gambicchia — Lanna</p><p><a class="lanna-policy-web" href="https://marcellogambicchia-apps.github.io/lanna-privacy/" target="_blank" rel="noopener noreferrer">Consulta l’informativa online</a></p></article><article hidden lang="en" class="lanna-privacy-text"><h2>Privacy Policy</h2><p>Last updated: December 7, 2026</p><h3>1. Data controller</h3><p>Marcello Gambicchia. Privacy and support contact: supportlanna@gmail.com.</p><h3>2. Privacy protection</h3><p>Lanna is a personal finance application designed to store and process data primarily on the user’s device. It does not require an account with the developer.</p><h3>3. Data managed by the application</h3><p>Lanna lets users manage income, expenses, bank accounts, assets, budgets, documents, reports and financial information entered or imported by the user. It is not designed to transmit this information to the developer’s servers.</p><h3>4. Advertising and tracking</h3><p>Lanna does not use advertising systems, perform commercial profiling or sell users’ personal data.</p><h3>5. Storage and security</h3><p>Financial information is stored locally using a SQLite database and resources needed to operate the app. Lanna supports device authentication features, such as Face ID, to protect access. The developer does not receive users’ biometric data.</p><h3>6. Personal assistant</h3><p>P.I.A. (Personal Intelligence Assistant) lets users access and process financial information. Lanna’s native speech recognition is configured for on-device processing when available. Voice features also use Apple system services, including Siri; any processing by those services is governed by Apple’s privacy policies.</p><p>In Lanna Web, P.I.A. dictation is optional and starts only when you tap the microphone and grant browser permission if requested. Browser speech recognition may send audio to the browser provider over the Internet under that provider’s terms and privacy policies. Lanna does not record or store an audio file. You can decline and type in the chat instead.</p><h3>7. Shared Account</h3><p>This feature allows selected financial information to be shared with another authorized device on the local network using encrypted communications. Activation is optional. Accounts not selected remain excluded. Disabling sharing stops subsequent synchronization but does not necessarily remove copies already received by the other device.</p><h3>8. Backups and data export</h3><p>Users can create backups and export data. Users choose the destination. External services, including iCloud Drive, are subject to their respective providers’ terms and privacy policies.</p><h3>9. Permissions</h3><p>Lanna may request permissions for biometric authentication, microphone, speech recognition, camera, notifications and local networking in connection with the features used. Permissions can be managed in device settings.</p><h3>10. Customer support</h3><p>When users voluntarily contact support, the controller processes their email address, message content and any attachments to respond. Legal bases are performance of the requested service where applicable, legitimate interests in handling requests and applicable legal obligations (GDPR Article 6(1)(b), (f) and (c)). Providing data is optional, but a response may not be possible without contact details and necessary information. Data are retained as long as needed to handle the request and comply with applicable obligations. Email support is handled through Gmail. Technical requests sent by email may be processed with ChatGPT to prepare and send support replies, including automated replies. Requests concerning personal data are handled directly by the controller and do not receive automated replies. Any international transfers associated with this service are subject to applicable safeguards. Please do not send bank statements, credentials or unnecessary financial data.</p><h3>11. Retention and deletion</h3><p>Users can manage, export and delete information stored in the app. Backups, exports and shared copies must be managed separately by the user.</p><h3>12. User rights</h3><p>Subject to Regulation (EU) 2016/679, users may exercise rights of access, rectification, erasure, restriction, portability and objection regarding data processed by the controller, and withdraw any applicable consent without affecting prior lawful processing. Requests can be sent to the contact address. Users may lodge a complaint with the Italian Data Protection Authority (garanteprivacy.it) or the competent authority.</p><h3>13. Changes to this policy</h3><p>This policy may be updated to reflect changes to features, processing practices or applicable law.</p><h3>14. Contact</h3><p>For privacy inquiries and customer support: supportlanna@gmail.com.</p><p>© 2026 Marcello Gambicchia — Lanna</p><p><a class="lanna-policy-web" href="https://marcellogambicchia-apps.github.io/lanna-privacy/" target="_blank" rel="noopener noreferrer">View the online privacy policy</a></p></article></div></details><details id="lannaSupportSection" class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span data-lanna-user-text id="lannaSupportTitle">Contatta assistenza</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content" id="lannaSupportContent" data-lanna-user-text><div lang="it"><h2>Contatta assistenza</h2><p>Per assistenza e richieste sulla privacy, scrivi a:</p><p style="user-select:text;-webkit-user-select:text"><a href="mailto:supportlanna@gmail.com">supportlanna@gmail.com</a></p><p>Non inviare credenziali o dati finanziari non necessari.</p></div><div hidden lang="en"><h2>Contact support</h2><p>For support and privacy inquiries, email:</p><p style="user-select:text;-webkit-user-select:text"><a href="mailto:supportlanna@gmail.com">supportlanna@gmail.com</a></p><p>Do not send credentials or unnecessary financial information.</p></div></div></details><details class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span>Condizioni di utilizzo</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content"><p>Lanna è uno strumento di gestione personale, non un servizio di consulenza finanziaria, fiscale o legale. Verifica i dati importati e i calcoli prima di utilizzarli per decisioni importanti. Conserva copie di sicurezza dei tuoi archivi.</p></div></details><details class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 21h14M4 7h16M5 7l-3 6h6zM19 7l-3 6h6z"/></svg><span>Licenze di terze parti</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content"><p>Testi di licenza e riconoscimenti disponibili nel progetto. La verifica completa delle dipendenze OCR, dei relativi avvisi e delle risorse grafiche resta da completare prima della pubblicazione.</p><pre id="lanna-about-license-text" translate="no" lang="en">Lanna — Third-party licence inventory / Inventario licenze (1.0 A.2, sviluppo privato)
+    <div class="about-message lanna-about-v172"><div class="lanna-about-brand"><img src="./apple-touch-icon.png" alt="Logo Lanna" width="56" height="56"><strong>Lanna</strong><p>Il tuo bilancio in chiaro</p><p class="lanna-about-version"><span>Versione</span> <span>1.1.4</span></p></div><div class="lanna-about-list"><details class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Informazioni sull’app</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content" id="lannaAboutDescription" data-lanna-user-text><div lang="it"><p>Lanna è gratuita e senza pubblicità, pensata per aiutarti a organizzare le tue finanze personali e visualizzare il tuo bilancio con un solo tocco, in modo semplice, intuitivo e sicuro.</p></div><div hidden lang="en"><p>Lanna is free and ad-free, designed to help you organize your personal finances and view your financial overview with a single tap, simply, intuitively and securely.</p></div></div></details><details class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-5"/></svg><span>Informativa sulla privacy</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content" id="lannaPrivacyPolicy" data-lanna-user-text><article lang="it" class="lanna-privacy-text"><h2>Informativa sulla privacy</h2><p>Ultimo aggiornamento: 7 dicembre 2026</p><h3>1. Titolare del trattamento</h3><p>Marcello Gambicchia. Contatti per privacy e assistenza: supportlanna@gmail.com.</p><h3>2. Protezione della privacy</h3><p>Lanna è un’applicazione per la gestione delle finanze personali progettata per conservare ed elaborare i dati prevalentemente sul dispositivo dell’utente. Non richiede un account presso lo sviluppatore.</p><h3>3. Dati gestiti dall’applicazione</h3><p>Lanna consente di gestire entrate, uscite, conti bancari, patrimoni, budget, documenti, report e informazioni finanziarie inserite o importate dall’utente. L’app non è progettata per trasmettere tali informazioni a server dello sviluppatore.</p><h3>4. Pubblicità e tracciamento</h3><p>Lanna non utilizza sistemi pubblicitari, non effettua profilazione commerciale e non vende i dati personali degli utenti.</p><h3>5. Archiviazione e sicurezza</h3><p>Le informazioni finanziarie sono conservate localmente mediante un archivio SQLite e le risorse necessarie al funzionamento dell’app. Lanna consente di proteggere l’accesso tramite l’autenticazione supportata dal dispositivo, come Face ID. Lo sviluppatore non riceve i dati biometrici dell’utente.</p><h3>6. Assistente personale</h3><p>P.I.A. (Personal Intelligence Assistant) consente di consultare ed elaborare le informazioni finanziarie. Il riconoscimento vocale nativo di Lanna è configurato per l’elaborazione sul dispositivo, quando disponibile. Le funzionalità vocali utilizzano anche servizi del sistema Apple, compreso Siri; l’eventuale elaborazione da parte di tali servizi è disciplinata dalle informative Apple.</p><p>In Lanna Web la dettatura di P.I.A. è facoltativa e si avvia solo quando tocchi il microfono e, se richiesto, concedi il permesso del browser. Il riconoscimento del browser può inviare la voce via Internet al proprio fornitore, secondo le sue condizioni e informative. Lanna non registra né conserva un file audio. Puoi rifiutare e scrivere nella chat.</p><h3>7. Conto Condiviso</h3><p>La funzione consente di condividere le informazioni finanziarie selezionate con un altro dispositivo autorizzato sulla rete locale, tramite comunicazioni cifrate. L’attivazione è facoltativa. I conti non selezionati restano esclusi. La disattivazione interrompe le sincronizzazioni successive, ma non elimina necessariamente le copie già ricevute dall’altro dispositivo.</p><h3>8. Backup ed esportazione</h3><p>L’utente può creare backup ed esportare i dati. La destinazione è scelta dall’utente. L’utilizzo di servizi esterni, incluso iCloud Drive, è soggetto alle condizioni e alle informative dei rispettivi fornitori.</p><h3>9. Autorizzazioni</h3><p>Lanna può richiedere autorizzazioni per autenticazione biometrica, microfono, riconoscimento vocale, fotocamera, notifiche e rete locale in relazione alle funzioni utilizzate. Le autorizzazioni possono essere gestite nelle impostazioni del dispositivo.</p><h3>10. Assistenza</h3><p>Quando l’utente contatta volontariamente l’assistenza, il titolare tratta l’indirizzo email, il contenuto della comunicazione e gli eventuali allegati per rispondere alla richiesta. Le basi giuridiche sono l’esecuzione del servizio richiesto, ove applicabile, il legittimo interesse a gestire le richieste e gli eventuali obblighi di legge (art. 6, par. 1, lett. b, f e c GDPR). Il conferimento è facoltativo, ma senza recapito e informazioni necessarie potrebbe non essere possibile rispondere. I dati sono conservati per il tempo necessario alla gestione della richiesta e agli eventuali obblighi applicabili. L’assistenza via email è gestita tramite Gmail. Il contenuto delle richieste tecniche inviate per email può essere elaborato con ChatGPT per preparare e inviare risposte di assistenza, anche automatiche. Le richieste relative ai dati personali sono gestite direttamente dal titolare e non ricevono risposte automatiche. Eventuali trasferimenti internazionali connessi al servizio sono soggetti alle garanzie applicabili. Si raccomanda di non inviare estratti conto, credenziali o dati finanziari non necessari.</p><h3>11. Conservazione e cancellazione</h3><p>L’utente può gestire, esportare e cancellare le informazioni presenti nell’app. Eventuali backup, esportazioni e copie condivise devono essere gestiti separatamente dall’utente.</p><h3>12. Diritti dell’utente</h3><p>Nei limiti previsti dal Regolamento UE 2016/679, l’utente può esercitare i diritti di accesso, rettifica, cancellazione, limitazione, portabilità e opposizione relativamente ai dati trattati dal titolare, nonché revocare eventuali consensi senza pregiudicare la liceità del trattamento precedente. Le richieste possono essere inviate all’indirizzo indicato. È possibile presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it) o all’autorità competente.</p><h3>13. Modifiche all’informativa</h3><p>L’informativa potrà essere aggiornata in caso di modifiche alle funzionalità, alle modalità di trattamento o alla normativa applicabile.</p><h3>14. Contatti</h3><p>Per informazioni sulla privacy e richieste di assistenza: supportlanna@gmail.com.</p><p>© 2026 Marcello Gambicchia — Lanna</p><p><a class="lanna-policy-web" href="https://marcellogambicchia-apps.github.io/lanna-privacy/" target="_blank" rel="noopener noreferrer">Consulta l’informativa online</a></p></article><article hidden lang="en" class="lanna-privacy-text"><h2>Privacy Policy</h2><p>Last updated: December 7, 2026</p><h3>1. Data controller</h3><p>Marcello Gambicchia. Privacy and support contact: supportlanna@gmail.com.</p><h3>2. Privacy protection</h3><p>Lanna is a personal finance application designed to store and process data primarily on the user’s device. It does not require an account with the developer.</p><h3>3. Data managed by the application</h3><p>Lanna lets users manage income, expenses, bank accounts, assets, budgets, documents, reports and financial information entered or imported by the user. It is not designed to transmit this information to the developer’s servers.</p><h3>4. Advertising and tracking</h3><p>Lanna does not use advertising systems, perform commercial profiling or sell users’ personal data.</p><h3>5. Storage and security</h3><p>Financial information is stored locally using a SQLite database and resources needed to operate the app. Lanna supports device authentication features, such as Face ID, to protect access. The developer does not receive users’ biometric data.</p><h3>6. Personal assistant</h3><p>P.I.A. (Personal Intelligence Assistant) lets users access and process financial information. Lanna’s native speech recognition is configured for on-device processing when available. Voice features also use Apple system services, including Siri; any processing by those services is governed by Apple’s privacy policies.</p><p>In Lanna Web, P.I.A. dictation is optional and starts only when you tap the microphone and grant browser permission if requested. Browser speech recognition may send audio to the browser provider over the Internet under that provider’s terms and privacy policies. Lanna does not record or store an audio file. You can decline and type in the chat instead.</p><h3>7. Shared Account</h3><p>This feature allows selected financial information to be shared with another authorized device on the local network using encrypted communications. Activation is optional. Accounts not selected remain excluded. Disabling sharing stops subsequent synchronization but does not necessarily remove copies already received by the other device.</p><h3>8. Backups and data export</h3><p>Users can create backups and export data. Users choose the destination. External services, including iCloud Drive, are subject to their respective providers’ terms and privacy policies.</p><h3>9. Permissions</h3><p>Lanna may request permissions for biometric authentication, microphone, speech recognition, camera, notifications and local networking in connection with the features used. Permissions can be managed in device settings.</p><h3>10. Customer support</h3><p>When users voluntarily contact support, the controller processes their email address, message content and any attachments to respond. Legal bases are performance of the requested service where applicable, legitimate interests in handling requests and applicable legal obligations (GDPR Article 6(1)(b), (f) and (c)). Providing data is optional, but a response may not be possible without contact details and necessary information. Data are retained as long as needed to handle the request and comply with applicable obligations. Email support is handled through Gmail. Technical requests sent by email may be processed with ChatGPT to prepare and send support replies, including automated replies. Requests concerning personal data are handled directly by the controller and do not receive automated replies. Any international transfers associated with this service are subject to applicable safeguards. Please do not send bank statements, credentials or unnecessary financial data.</p><h3>11. Retention and deletion</h3><p>Users can manage, export and delete information stored in the app. Backups, exports and shared copies must be managed separately by the user.</p><h3>12. User rights</h3><p>Subject to Regulation (EU) 2016/679, users may exercise rights of access, rectification, erasure, restriction, portability and objection regarding data processed by the controller, and withdraw any applicable consent without affecting prior lawful processing. Requests can be sent to the contact address. Users may lodge a complaint with the Italian Data Protection Authority (garanteprivacy.it) or the competent authority.</p><h3>13. Changes to this policy</h3><p>This policy may be updated to reflect changes to features, processing practices or applicable law.</p><h3>14. Contact</h3><p>For privacy inquiries and customer support: supportlanna@gmail.com.</p><p>© 2026 Marcello Gambicchia — Lanna</p><p><a class="lanna-policy-web" href="https://marcellogambicchia-apps.github.io/lanna-privacy/" target="_blank" rel="noopener noreferrer">View the online privacy policy</a></p></article></div></details><details id="lannaSupportSection" class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span data-lanna-user-text id="lannaSupportTitle">Contatta assistenza</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content" id="lannaSupportContent" data-lanna-user-text><div lang="it"><h2>Contatta assistenza</h2><p>Per assistenza e richieste sulla privacy, scrivi a:</p><p style="user-select:text;-webkit-user-select:text"><a href="mailto:supportlanna@gmail.com">supportlanna@gmail.com</a></p><p>Non inviare credenziali o dati finanziari non necessari.</p></div><div hidden lang="en"><h2>Contact support</h2><p>For support and privacy inquiries, email:</p><p style="user-select:text;-webkit-user-select:text"><a href="mailto:supportlanna@gmail.com">supportlanna@gmail.com</a></p><p>Do not send credentials or unnecessary financial information.</p></div></div></details><details class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg><span>Condizioni di utilizzo</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content"><p>Lanna è uno strumento di gestione personale, non un servizio di consulenza finanziaria, fiscale o legale. Verifica i dati importati e i calcoli prima di utilizzarli per decisioni importanti. Conserva copie di sicurezza dei tuoi archivi.</p></div></details><details class="lanna-about-section"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 21h14M4 7h16M5 7l-3 6h6zM19 7l-3 6h6z"/></svg><span>Licenze di terze parti</span><span class="lanna-about-chevron" aria-hidden="true"></span></summary><div class="lanna-about-content"><p>Testi di licenza e riconoscimenti disponibili nel progetto. La verifica completa delle dipendenze OCR, dei relativi avvisi e delle risorse grafiche resta da completare prima della pubblicazione.</p><pre id="lanna-about-license-text" translate="no" lang="en">Lanna — Third-party licence inventory / Inventario licenze (1.0 A.2, sviluppo privato)
 
 PDF.js 6.5.438 — Copyright 2024 Mozilla Foundation; Apache-2.0. The standard build worker matches the npm package byte for byte; pdf.mjs matches after normalizing only the generated INTERNAL_EVT UUID. The 13 release licence documents are reproduced below, including reference notices for optional distribution assets (not evidence that all such assets are shipped by Lanna).
 SheetJS CE 0.20.3 — Apache-2.0. The bundled file matches the original package; source map identifies misc/suppress_export.js, dist/cpexcel.js and dist/xlsx.js. Codepage 1.15.0 licence and distribution licence are reproduced below. The package has no root NOTICE; further embedded attributions remain subject to final review.
@@ -10696,6 +10854,7 @@ THE SOFTWARE.
       </div>
       <div class="form-group" id="incomeDayGroup" style="display:none;"><label class="form-label" for="inpDay">Giorno del movimento</label><input type="text" id="inpDay" class="form-input" min="1" max="31" value="1" inputmode="text"></div>
       <div class="form-group"><label class="form-label" for="inpAmount">Totale Netto a Pagare</label><input type="text" inputmode="text" id="inpAmount" class="form-input" placeholder="Es. 2850,00"></div>
+      <div id="lannaIncomePlacePreview"></div>
       <div class="form-group"><div class="lanna-category-heading"><label class="form-label" for="monthlyIncomeCategory">Categoria entrata</label><button type="button" id="btnAddCategoryInIncome" class="mini-btn">+ Nuova categoria</button></div><select id="monthlyIncomeCategory" class="form-input"></select>
         <form id="newCategoryInIncomeForm" style="display:none;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--input-bg);">
           <label class="form-label" for="newIncomeCategoryName">Nome nuova categoria</label><input id="newIncomeCategoryName" class="form-input" type="text" maxlength="60" placeholder="Es. Affitti" required>
@@ -10734,6 +10893,7 @@ THE SOFTWARE.
       </div>
       <div class="form-group"><label class="form-label" for="expDesc">Descrizione / Negozio</label><input type="text" id="expDesc" class="form-input" placeholder="Es. Spesa Conad / Bolletta Enel"></div>
       <div class="form-group"><label class="form-label" for="expAmount">Importo Uscita</label><input type="text" inputmode="text" id="expAmount" class="form-input" placeholder="Es. 54,90"></div>
+      <div id="lannaExpenseLocationTest"></div>
       <div class="list-row" style="padding:6px 2px 12px 2px;border:none;">
         <span style="font-size:14px;font-weight:500;">Salva anche come Spesa Ricorrente Fissa</span>
         <label class="switch"><input type="checkbox" id="expRecurring"><span class="slider"></span></label>
@@ -10947,45 +11107,32 @@ function initThemeMenu(getSaved,save,getLang){
   window.LannaE71.refreshThemeMenu=()=>{applyTheme(open?draft:getSaved());draw();};draw();
 }
 window.LannaE71.initThemeMenu=initThemeMenu;
-function initTutorial(){const key='lanna_e71_tutorial_disabled_v1',flag=document.getElementById('e71ReviewTutorial');if(!flag)return;const sync=()=>{flag.checked=localStorage.getItem(key)!=='1';document.getElementById('e71ReviewLabel').textContent=t('Rivedi video e tutorial','Replay video and tutorial');};sync();flag.onchange=()=>{try{window.safeSet(key,flag.checked?'0':'1');if(flag.checked)localStorage.removeItem('lanna_pia_welcome_seen_v1');}catch(e){sync();}};document.getElementById('languageSelect')?.addEventListener('change',sync);let step=0,layer=null,target=null,finished=false;const steps=()=>[
+function releaseTutorialKey(){const visibleVersion=document.querySelector('.lanna-header-version')?.getAttribute('aria-label')||'1.1.4';return 'lanna-e71-tutorial-version:'+visibleVersion;}
+window.LannaE71.tutorialKey=releaseTutorialKey;
+function initTutorial(){const key=releaseTutorialKey(),flag=document.getElementById('e71ReviewTutorial');if(!flag)return;const sync=()=>{flag.checked=localStorage.getItem(key)!=='1';document.getElementById('e71ReviewLabel').textContent=t('Rivedi video e tutorial','Replay video and tutorial');};sync();flag.onchange=()=>{try{window.safeSet(key,flag.checked?'0':'1');if(flag.checked)localStorage.removeItem('lanna_pia_welcome_seen_v1');}catch(e){sync();}};document.getElementById('languageSelect')?.addEventListener('change',sync);let step=0,layer=null,target=null,finished=false;const steps=()=>[
 ['dashboard',t('Benvenuto in Lanna!','Welcome to Lanna!'),t('Le sezioni del menu principale sono Dashboard, Movimenti, P.I.A. e Opzioni.','The main menu sections are Dashboard, Transactions, P.I.A. and Options.')],
 ['dashboard',t('Dashboard','Dashboard'),t('Tieni sott’occhio saldo, entrate e uscite. Personalizza la schermata con i grafici e i widget che ti interessano.','Keep an eye on your balance, income and expenses. Customize your screen with the charts and widgets that matter to you.')],
 ['movimenti',t('Movimenti','Transactions'),t('Consulta lo storico delle entrate e delle uscite. Usa i filtri per trovare un movimento e modificane i dettagli.','Review past income and expenses. Use filters to find a transaction and edit its details.')],
 ['pa','P.I.A.',t('Scrivi o usa il microfono per registrare movimenti, fare domande sul tuo bilancio e creare grafici.','Write or use the microphone to record transactions, ask about your finances and create charts.')],
 ['impostazioni',t('Opzioni','Options'),t('Seleziona Importa/Esporta dati per caricare estratti conto, bollette e buste paga. Lanna legge i dati automaticamente e te li mostra prima di salvarli.\n\nVuoi registrare un movimento direttamente in chat? Chiedi a P.I.A. come fare.','Choose Import/Export data to import statements, bills and payslips. Lanna reads the data automatically and shows it to you before saving.\n\nWant to record a transaction directly in chat? Ask P.I.A. how to do it.')]];
-function finish(hide){try{if(hide)window.safeSet(key,'1');}catch(e){return;}finished=true;target?.classList.remove('e71-tutorial-target');layer?.remove();layer=null;document.removeEventListener('keydown',trap);sync();}
+function finish(){try{window.safeSet(key,'1');}catch(e){}finished=true;target?.classList.remove('e71-tutorial-target');layer?.remove();layer=null;document.removeEventListener('keydown',trap);sync();window.dispatchEvent(new Event('lanna:tutorial-dismissed'));}
 function trap(e){if(!layer)return;if(e.key==='Escape'){e.preventDefault();finish(false);}if(e.key==='Tab'){const a=[...layer.querySelectorAll('button,input')],i=a.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();a[a.length-1]?.focus();}else if(!e.shiftKey&&(i===a.length-1||i<0)){e.preventDefault();a[0]?.focus();}}}
 function position(){if(!layer||!target)return;const bar=target.closest('.tab-bar');const icon=step===0?bar:target.querySelector('.tab-icon')||target,r=icon.getBoundingClientRect();const bubble=layer.querySelector('.e71-tutorial-bubble');const w=Math.min(innerWidth-28,390);const left=Math.max(14,Math.min(innerWidth-w-14,r.left+r.width/2-w/2));bubble.style.width=w+'px';bubble.style.left=left+'px';bubble.style.bottom=Math.max(12,innerHeight-Math.min(r.top,bar.getBoundingClientRect().top)+26)+'px';bubble.style.setProperty('--arrow-x',(r.left+r.width/2-left)+'px');const cut=layer.querySelector('.e71-cut');cut.style.left=(r.left-7)+'px';cut.style.top=(r.top-7)+'px';cut.style.width=(r.width+14)+'px';cut.style.height=(r.height+14)+'px';}
-function draw(){target?.classList.remove('e71-tutorial-target');const [tab,title,body]=steps()[step];target=document.querySelector('.tab-bar [data-tab="'+tab+'"]');if(!target)return;layer.replaceChildren();const cut=make('div','e71-cut');const bubble=make('section','e71-tutorial-bubble');bubble.setAttribute('role','dialog');bubble.setAttribute('aria-modal','true');bubble.setAttribute('aria-label',title);const header=make('div','e71-tutorial-head');header.append(make('strong','',title),make('span','row-sub',`${step+1} / 5`));bubble.append(header,...body.split('\n\n').map(text=>make('p','',text)));if(step===4){const path=make('div','e71-guide-path');path.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';path.append(document.createTextNode(t('Opzioni → Importa/Esporta dati → Importa dati','Options → Import/Export data → Import data')));bubble.append(path);}let no=null;if(step===4){const lab=make('label','e71-flag');no=make('input');no.type='checkbox';lab.append(no,document.createTextNode(t('Non mostrare più video e tutorial all’avvio','Skip video and tutorial at launch')));bubble.append(lab);}const actions=make('div','e71-actions');actions.append(btn(t('Salta','Skip'),()=>finish(Boolean(no?.checked))));if(step>0)actions.append(btn(t('Indietro','Back'),()=>{step--;draw();}));actions.append(btn(step===4?t('Fine','Done'):t('Avanti','Next'),()=>{if(step===4){finish(no.checked);if(finished)window.dispatchEvent(new Event('lanna:tutorial-completed'));}else{step++;draw();}}));bubble.append(actions);layer.append(cut,bubble);position();actions.lastChild.focus({preventScroll:true});}
+function draw(){target?.classList.remove('e71-tutorial-target');const [tab,title,body]=steps()[step];target=document.querySelector('.tab-bar [data-tab="'+tab+'"]');if(!target)return;layer.replaceChildren();const cut=make('div','e71-cut');const bubble=make('section','e71-tutorial-bubble');bubble.setAttribute('role','dialog');bubble.setAttribute('aria-modal','true');bubble.setAttribute('aria-label',title);const header=make('div','e71-tutorial-head');header.append(make('strong','',title),make('span','row-sub',`${step+1} / 5`));bubble.append(header,...body.split('\n\n').map(text=>make('p','',text)));if(step===4){const path=make('div','e71-guide-path');path.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1v15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';path.append(document.createTextNode(t('Opzioni → Importa/Esporta dati → Importa dati','Options → Import/Export data → Import data')));bubble.append(path);}const actions=make('div','e71-actions');actions.append(btn(t('Salta','Skip'),()=>finish()));if(step>0)actions.append(btn(t('Indietro','Back'),()=>{step--;draw();}));actions.append(btn(step===4?t('Fine','Done'):t('Avanti','Next'),()=>{if(step===4){finish();if(finished){const complete=()=>window.dispatchEvent(new Event('lanna:tutorial-completed'));if(!window.LannaWelcomeProfile?.offerAfterTutorial(complete))complete();}}else{step++;draw();}}));bubble.append(actions);layer.append(cut,bubble);position();actions.lastChild.focus({preventScroll:true});}
 let introFinished = false;
 function showIntro() {
     layer = make('div', 'e71-tutorial-layer');
     layer.setAttribute('role', 'dialog');
     layer.setAttribute('aria-modal', 'true');
     layer.setAttribute('aria-label', t('Benvenuto in Lanna', 'Welcome to Lanna'));
-    layer.style.cssText = 'position:fixed;inset:0;background:#f5f4f7;display:block;pointer-events:auto';
+    layer.style.cssText = 'position:fixed;inset:0;background:#22110b;display:block;pointer-events:auto';
     const video = document.createElement('video');
     video.playsInline = true;
-    video.src = 'lanna-intro.mp4';
+    video.src = 'lanna-intro.mp4?v=69ce881f88c5';
     video.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:auto;aspect-ratio:9/16;object-fit:contain;object-position:center;min-height:0;max-width:100%;max-height:100%;background:transparent';
-    // Match the letterbox to the approved R7 video, using its measured 30 fps frames.
-    const paintBackground = time => {
-        const frame = Math.floor(time * 30 + 0.001);
-        layer.style.backgroundColor = (frame >= 69 && frame < 107) || (frame >= 146 && frame < 206) ? '#111013' : frame >= 206 && frame < 249 ? '#0a0b0e' : frame >= 330 && frame < 420 ? '#0f1013' : '#f5f4f7';
-    };
-    let frameCallback = null;
-    const syncBackground = () => { if (!introFinished && layer) paintBackground(video.currentTime); };
-    const nextFrame = (_, meta) => {
-        if (introFinished || !layer) return;
-        paintBackground(meta.mediaTime);
-        frameCallback = video.requestVideoFrameCallback(nextFrame);
-    };
-    for (const event of ['loadeddata','timeupdate','seeked','playing']) video.addEventListener(event,syncBackground);
-    if (typeof video.requestVideoFrameCallback === 'function') frameCallback = video.requestVideoFrameCallback(nextFrame);
     const close = () => {
         if (introFinished) return;
         introFinished = true;
-        if (frameCallback !== null) video.cancelVideoFrameCallback?.(frameCallback);
         video.pause();
         layer.remove();
         layer = null;
@@ -11016,7 +11163,7 @@ function showIntro() {
     skip.focus({preventScroll:true});
 }
 
-function start(){if(finished||layer||localStorage.getItem(key)==='1'||document.hidden)return;if(document.documentElement.classList.contains('lanna-startup')||document.documentElement.classList.contains('lanna-preauth')||document.getElementById('lannaNativeLock')?.classList.contains('active')||document.getElementById('lannaPrimaryFault'))return;if(!introFinished){showIntro();return;}layer=make('div','e71-tutorial-layer');document.body.append(layer);document.addEventListener('keydown',trap);draw();}
+function start(){if(finished||layer||localStorage.getItem(key)==='1'||document.hidden||document.documentElement.classList.contains('lanna-web-pin-locked'))return;if(document.documentElement.classList.contains('lanna-startup')||document.documentElement.classList.contains('lanna-preauth')||document.getElementById('lannaNativeLock')?.classList.contains('active')||document.getElementById('lannaPrimaryFault'))return;if(!introFinished){showIntro();return;}layer=make('div','e71-tutorial-layer');document.body.append(layer);document.addEventListener('keydown',trap);draw();}
 window.addEventListener('resize',position);window.addEventListener('orientationchange',position);document.addEventListener('visibilitychange',()=>{if(!document.hidden)start();});new MutationObserver(start).observe(document.documentElement,{attributes:true,attributeFilter:['class']});const lock=document.getElementById('lannaNativeLock');if(lock)new MutationObserver(start).observe(lock,{attributes:true,attributeFilter:['class']});setTimeout(start,650);
 }
 window.LannaE71.initTutorial=initTutorial;
@@ -11305,7 +11452,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
  }
 
  async function shareFile(file){const C=W.Capacitor;if(C?.isNativePlatform?.()){const fs=C.Plugins?.Filesystem,share=C.Plugins?.Share;if(!fs||!share)throw Error(L('Condivisione nativa non disponibile',"Native sharing unavailable"));const bytes=new Uint8Array(await file.arrayBuffer());let parts=[];for(let i=0;i<bytes.length;i+=8192)parts.push(String.fromCharCode(...bytes.subarray(i,i+8192)));const path='lanna-report-'+Date.now()+'-'+Math.random().toString(36).slice(2)+'/'+file.name;try{const saved=await fs.writeFile({path,data:btoa(parts.join('')),directory:'CACHE',recursive:true});if(!saved?.uri)throw Error(L('File PDF non disponibile',"PDF unavailable"));await share.share({title:'Report Lanna',url:saved.uri,dialogTitle:L('Salva, stampa o condividi report PDF',"Save, print or share PDF report")});}finally{try{await fs.deleteFile({path,directory:'CACHE'});}catch(_){}}return;}const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
- function preview(model){if(!model.blocks.length)throw Error(L('Nessun dato selezionato',"No data selected"));const issued=emissionDate(),pages=render({...model,issued}),blob=pdf(pages),file=new File([blob],safeName(model.title)+' - '+issued.replaceAll('/','-')+'.pdf',{type:'application/pdf'});document.getElementById('lannaReportPreviewF68')?.remove();const overlay=document.createElement('div');overlay.id='lannaReportPreviewF68';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');const head=document.createElement('div');head.className='report-preview-head-f68';const title=document.createElement('strong');title.textContent=L('Anteprima report PDF',"PDF report preview");const close=document.createElement('button');close.type='button';close.textContent=L('Chiudi',"Close");close.onclick=()=>overlay.remove();head.append(title,close);const body=document.createElement('div');body.className='report-preview-pages-f68';for(const [i,p] of pages.entries()){const img=document.createElement('img');img.src=p.url;img.alt=L('Pagina ',"Page ")+(i+1);body.append(img);}const action=document.createElement('button');action.type='button';action.className='report-generate-f68';action.textContent=L('Salva / condividi PDF',"Save / share PDF");action.onclick=async()=>{action.disabled=true;try{await shareFile(file);}catch(e){if(e.name!=='AbortError')alert(L('Esportazione non riuscita: ',"Export failed: ")+e.message);}finally{action.disabled=false;}};overlay.append(head,body,action);document.body.append(overlay);}
+ function preview(model,{host=document.body,onClose}={}){if(!model.blocks.length)throw Error(L('Nessun dato selezionato',"No data selected"));const issued=emissionDate(),pages=render({...model,issued}),blob=pdf(pages),file=new File([blob],safeName(model.title)+' - '+issued.replaceAll('/','-')+'.pdf',{type:'application/pdf'});document.getElementById('lannaReportPreviewF68')?.remove();const overlay=document.createElement('div');overlay.id='lannaReportPreviewF68';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');const head=document.createElement('div');head.className='report-preview-head-f68';const title=document.createElement('strong');title.textContent=L('Anteprima report PDF',"PDF report preview");const close=document.createElement('button');close.type='button';close.textContent=L('Chiudi',"Close");close.onclick=()=>{overlay.remove();onClose?.();};head.append(title,close);const body=document.createElement('div');body.className='report-preview-pages-f68';for(const [i,p] of pages.entries()){const img=document.createElement('img');img.src=p.url;img.alt=L('Pagina ',"Page ")+(i+1);body.append(img);}const action=document.createElement('button');action.type='button';action.className='report-generate-f68';action.textContent=L('Salva / condividi PDF',"Save / share PDF");action.onclick=async()=>{action.disabled=true;try{await shareFile(file);}catch(e){if(e.name!=='AbortError')alert(L('Esportazione non riuscita: ',"Export failed: ")+e.message);}finally{action.disabled=false;}};overlay.append(head,body,action);host.append(overlay);if(onClose)close.focus();return overlay;}
  function exportChart(title,model,type){try{chooseContent({title:title||L('Grafico',"Chart"),subtitle:L('Grafico · ',"Chart · ")+new Date().toLocaleDateString(lang()),blocks:[{...chart(title||L('Andamento',"Trend"),model.fullLabels||model.labels,model.series,model.unit,type),stock:model.stock===true}]});}catch(e){alert(L('Report non generato: ',"Report not generated: ")+e.message);}}
  W.LannaReportF68={fmt,chart,table,render,pdf,preview,exportChart,contentControls,contentDefaults,selectContent,analysisBlocks,chooseContent};
 })(window);
@@ -12267,7 +12414,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     bankBtnC(bankTextC('Conferma associazione','Confirm assignment'),d.panel,()=>bankSaveAssignmentC(account,[...selected],d));
   }
   function lannaRowActionIconDraft(kind){
-    const path=kind==='delete'?'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v7M14 10v7':'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z';
+    const path=kind==='location'?'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z':kind==='delete'?'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v7M14 10v7':'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z';
     return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
   }
   window.LannaRowActionIcon=lannaRowActionIconDraft;
@@ -12275,11 +12422,86 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     const t=bankTextC,income=kind==='income';
     const deleteLabel=income?t('Elimina entrata','Delete income'):t('Elimina uscita','Delete expense');
     const editLabel=income?t('Modifica entrata','Edit income'):t('Modifica uscita','Edit expense');
-    return '<div class="r22-movement-tools"><button type="button" class="r22-edit" data-edit-movement-draft="'+kind+':'+index+'" aria-label="'+editLabel+'" title="'+editLabel+'">'+lannaRowActionIconDraft('edit')+'</button><button type="button" class="r22-delete" data-del-'+(income?'income':'exp')+'="'+index+'" aria-label="'+deleteLabel+'" title="'+deleteLabel+'">'+lannaRowActionIconDraft('delete')+'</button></div>';
+    const placeLabel=t('Modifica luogo','Edit location');
+    const pin='<button type="button" class="r22-location" data-edit-location-draft="'+index+'" aria-label="'+placeLabel+'" title="'+placeLabel+'">'+lannaRowActionIconDraft('location')+'</button>';
+    return '<div class="r22-movement-tools">'+pin+'<button type="button" class="r22-edit" data-edit-movement-draft="'+kind+':'+index+'" aria-label="'+editLabel+'" title="'+editLabel+'">'+lannaRowActionIconDraft('edit')+'</button><button type="button" class="r22-delete" data-del-'+(income?'income':'exp')+'="'+index+'" aria-label="'+deleteLabel+'" title="'+deleteLabel+'">'+lannaRowActionIconDraft('delete')+'</button></div>';
+  }
+  function movementLocationDraft(index,income=false){
+    const t=bankTextC,map=window.LannaSpendingMap;
+    if(sharedMovActiveF742()||sharedWebActiveF742()||!Number.isInteger(index)||!map)return;
+    if(importHistoryActiveBatch)return;
+    const rows=()=>income?state.bankIncomeEntries:state.expenses;
+    const view=income?'entrate':'spese';
+    const filtered=income?incomeLocationRowsC:spendingMapRowsC;
+    const original=rows()?.[index];if(!original)return;
+    const filterKey=movementListKeyR25(view);
+    const filters=filtered();
+    const explicitFilter=filters.search.trim()||filters.searchMode!=='all'||filters.mFilter!=='all'||(bankAccountsC().length>1&&bankScopeC(bankFilterC)!=='all');
+    const relevant=explicitFilter&&filters.list.length>1&&filters.list.some(x=>x.idx===index);
+    const batch=relevant?filters.list.map(x=>({...x,before:JSON.stringify(x.item)})):[];
+    const valid=()=>!sharedMovActiveF742()&&!sharedWebActiveF742()&&!importHistoryActiveBatch&&rows()?.[index]===original&&JSON.stringify(original)===before;
+
+    const before=JSON.stringify(original);
+    const dialog=bankDialogC(t('Modifica luogo','Edit location'));
+    dialog.panel.classList.add('lanna-movement-edit-draft');
+    bankElC('p',t('Modifica solo il luogo associato al movimento.','Change only the location associated with this transaction.'),dialog.panel,'row-sub');
+    const current=bankElC('p','',dialog.panel,'row-sub');
+    Promise.resolve(income?map.clean(original.locationMapTest):map.movementPlace(original)).then(place=>{
+      if(dialog.panel.isConnected){
+        const name=place?.city||place?.name;
+        current.textContent=name?t('Luogo attuale: ','Current place: ')+name:t('Nessun luogo associato.','No location assigned.');
+      }
+    }).catch(()=>{});
+    const desc=document.createElement('input'),date=document.createElement('input');
+    desc.value=String(original.desc||'');date.value=String(original.date||'');
+    const editor=map.field(dialog.panel,{desc,date,original:original.locationMapTest,archive:()=>rows(),skip:original,cityOnly:income,quickAdd:true});
+    dialog.panel.querySelector('.lsm-field').open=true;
+    const status=bankElC('p','',dialog.panel,'row-sub');status.setAttribute('role','status');
+    const outdated=t('I risultati sono cambiati. Chiudi e riapri la modifica.','The results have changed. Close and reopen the editor.');
+    async function apply(targets,place,d,feedback,buttons,all){
+      if(bankBusyC)return;
+      if(!valid()||(all&&(movementListKeyR25(view)!==filterKey || batch.some(x=>rows()[x.idx]!==x.item||JSON.stringify(x.item)!==x.before)))){
+        feedback.textContent=outdated;return;
+      }
+      buttons.forEach(x=>x.disabled=true);
+      const groupPlace=all&&place?.source==='gps'?map.clean({source:'coordinates',name:place.name,lat:place.lat,lng:place.lng}):place;
+      const ok=await bankCommitC(()=>{
+        for(const x of targets){
+          const next={...rows()[x.idx]},chosen=x.idx===index?place:groupPlace;
+          if(chosen)next.locationMapTest={...chosen};else delete next.locationMapTest;
+          rows()[x.idx]=next;
+        }
+        movementListRevisionR25++;
+      },all?t('Luogo aggiornato per '+targets.length+' movimenti','Location updated for '+targets.length+' transactions'):t('Luogo aggiornato','Location updated'));
+      if(ok)d.close();else{feedback.textContent=t('Salvataggio non verificato.','Save not verified.');buttons.forEach(x=>x.disabled=false);}
+    }
+    const save=bankBtnC(t('Salva luogo','Save location'),dialog.panel,()=>{
+      if(!valid()){status.textContent=outdated;return;}
+      const result=editor.value();
+      if(result.error){status.textContent=result.error;return;}
+      if(!batch.length||!result.place){
+        if(!result.changed){dialog.close();return;}
+        return apply([{idx:index}],result.place,dialog,status,[save],false);
+      }
+      if(movementListKeyR25(view)!==filterKey){status.textContent=outdated;return;}
+      const choice=bankDialogC(t('Applica il luogo','Apply location'));
+      const placeName=result.place.city||result.place.name||t('Posizione selezionata','Selected location');
+      bankElC('p',t('A quali movimenti vuoi assegnare questo luogo?','Which transactions should use this location?'),choice.panel);
+      bankElC('strong',placeName,choice.panel);
+      bankElC('p',t('Anno '+currentYear+' · '+batch.length+' risultati nei filtri attivi. Cambia solo il luogo.','Year '+currentYear+' · '+batch.length+' results in the current filters. Only the location changes.'),choice.panel,'row-sub');
+      const feedback=bankElC('p','',choice.panel,'row-sub');feedback.setAttribute('role','status');
+      const buttons=[];
+      buttons.push(bankBtnC(t('Solo questo movimento','Only this transaction'),choice.panel,()=>apply([{idx:index}],result.place,choice,feedback,buttons,false)));
+      const all=bankBtnC(t('Tutti i '+batch.length+' risultati filtrati','All '+batch.length+' filtered results'),choice.panel,()=>apply(batch,result.place,choice,feedback,buttons,true));
+      all.classList.add('bank-save-c');buttons.push(all);
+      buttons.push(bankBtnC(t('Annulla','Cancel'),choice.panel,()=>{if(!bankBusyC)choice.close();}));
+      buttons[0].focus();
+    });
+    save.classList.add('bank-save-c');
   }
   function movementEditDraft(kind,index){
     const t=bankTextC,income=kind==='income';
-    if(sharedMovActiveF742()||!['income','expense'].includes(kind)||!Number.isInteger(index))return;
+    if(sharedMovActiveF742()||sharedWebActiveF742()||!['income','expense'].includes(kind)||!Number.isInteger(index))return;
     const rows=()=>income?state.bankIncomeEntries:state.expenses;
     const original=rows()?.[index];if(!original)return;
     const oldJSON=JSON.stringify(original);
@@ -12295,13 +12517,17 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     const amount=bankInputC(dialog.panel,t('Importo (€)','Amount (€)'),bankBudgetValueC(window.LannaMoney.cents(original.amount)),'decimal');
     date.disabled=amount.disabled=locked;
     if(locked)bankElC('p',t('Data e importo sono legati al documento o alla ricorrenza. Puoi cambiare la descrizione.','The date and amount are linked to a document or recurring rule. You can edit the description.'),dialog.panel,'row-sub');
+    const locationEditor=!income?window.LannaSpendingMap?.field(dialog.panel,{desc,date,original:original.locationMapTest,archive:()=>state.expenses,skip:original}):null;
     const status=bankElC('p','',dialog.panel,'row-sub');status.setAttribute('role','status');
     const save=bankBtnC(t('Salva','Save'),dialog.panel,async()=>{
       const newDesc=desc.value.trim(), nextDate=locked?original.date:date.value, nextAmount=locked?Number(original.amount):parseNumberInput(amount.value,prefs.language==='en'?'us':'it');
       const current=rows()?.[index];if(current!==original||JSON.stringify(current)!==oldJSON||sharedMovActiveF742()){status.textContent=t('Il movimento è cambiato. Chiudi e riaprilo.','The transaction has changed. Close and reopen it.');return;}
       if(!locked&&(!bankDateValidC(nextDate)||!Number.isFinite(nextAmount)||nextAmount<=0||nextAmount>1e11||!window.LannaMoney.exact(nextAmount))){status.textContent=t('Controlla la data e l’importo.','Check the date and amount.');return;}
-      if(newDesc===String(original.desc||'').trim()&&nextDate===original.date&&nextAmount===Number(original.amount)){dialog.close();return;}
+      const location=locationEditor?.value();
+      if(location?.error){status.textContent=location.error;return;}
+      if(newDesc===String(original.desc||'').trim()&&nextDate===original.date&&nextAmount===Number(original.amount)&&!location?.changed){dialog.close();return;}
       const next={...original,desc:newDesc,date:nextDate,amount:nextAmount};
+      if(location?.changed){if(location.place)next.locationMapTest=location.place;else delete next.locationMapTest;}
       const keys=movementKeys(next,kind),oldKeys=movementKeys(original,kind),added=keys.filter(k=>!oldKeys.includes(k));
       if(!locked&&added.some(k=>registeredMovementKeys().has(k))){status.textContent=t('Esiste già un movimento con questi dati.','A transaction with these details already exists.');return;}
       const beforeMonth=String(original.date).slice(0,7),afterMonth=nextDate.slice(0,7),oldCents=window.LannaMoney.cents(original.amount),newCents=window.LannaMoney.cents(nextAmount);
@@ -12619,6 +12845,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
           state.e71CategoryAliases=parsed.e71CategoryAliases&&typeof parsed.e71CategoryAliases==='object'?Object.assign(Object.create(null),parsed.e71CategoryAliases):Object.create(null);
           state.bankImportKeys = Array.isArray(parsed.bankImportKeys) ? parsed.bankImportKeys : [];
           state.bankIncomeEntries = Array.isArray(parsed.bankIncomeEntries) ? parsed.bankIncomeEntries : [];
+          if(Array.isArray(parsed.syncDeletedV5))state.syncDeletedV5=parsed.syncDeletedV5;else delete state.syncDeletedV5;
           state.monthlyIncomeCategories = parsed.monthlyIncomeCategories && typeof parsed.monthlyIncomeCategories === 'object' ? parsed.monthlyIncomeCategories : {};
           state.incomeCategories = Array.isArray(parsed.incomeCategories) ? parsed.incomeCategories : [];
           state.paySalaryKeys = Array.isArray(parsed.paySalaryKeys) ? parsed.paySalaryKeys : [];
@@ -12706,6 +12933,41 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
   }
   function isRegisteredMovement(x,type,keys) {
     return movementKeys(x,type).some(function(k){return keys.has(k);});
+  }
+  // Explicit local deletions only; no missing-row inference or change on normal Lanna.
+  function syncJournalTestC(){return (location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/'));}
+  const syncBankKeyC=n=>String(n||'').trim().normalize('NFC').toLocaleLowerCase('it');
+  const syncTextC=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n&&!/[\p{Cc}]/u.test(v)?v:null;
+  function syncWireTestC(r,k){
+    if(!r||r.lannaSyncFixtureId||r.recurringId||r.recurrenceId||r.ruleId||/recurr|ricorrent/i.test(String(r.source||''))||
+       k==='income'&&(r.source==='payslip'||!!salaryKeyFor(r)))return null;
+    const cents=window.LannaMoney.cents(r.amount),desc=syncTextC(r.desc,240),category=syncTextC(r.category||'Altro',80);
+    const bank=r.bankId?syncTextC(bankFindC(r.bankId)?.name,80):'';
+    if(bank&&bankAccountsC().filter(b=>syncBankKeyC(b.name)===syncBankKeyC(bank)).length!==1)return null;
+    if(!bankDateValidC(r.date)||!Number.isSafeInteger(cents)||cents<=0||!window.LannaMoney.exact(r.amount)||desc===null||category===null||bank===null)return null;
+    return {kind:k,date:r.date,cents,desc,category,bank};
+  }
+  function syncMarkDeletionC(next,wire,local){
+    const fingerprint=window.LannaMovementDeletions.deletionFingerprint,key=fingerprint(wire);
+    const list=next.syncDeletedV5||[];
+    next.syncDeletedV5=list.filter(x=>x?.wire&&fingerprint(x.wire)!==key);
+    next.syncDeletedV5.push({wire,local:local||list.some(x=>x?.wire&&x.local===true&&fingerprint(x.wire)===key)});
+  }
+  function syncRemoveMovementC(next,k,i){
+    if(k==='expense'){next.expenses.splice(i,1);return;}
+    const r=next.bankIncomeEntries[i],y=r.date.slice(0,4),m=Number(r.date.slice(5,7))-1;
+    next.bankIncomeEntries.splice(i,1);next.incomeRowsMigratedV2=true;
+    if(next.monthly[y]&&m>=0&&m<12)next.monthly[y][m]=Math.max(0,window.LannaMoney.add(next.monthly[y][m],-r.amount));
+  }
+  async function syncRecordLocalDeletionC(kind,i,entry,wire){
+    if(bankBusyC||stabilityMainCorrupt){showToast(bankTextC('Archivio occupato. Riprova.','Archive busy. Try again.'));return;}
+    if((kind==='expense'?state.expenses:state.bankIncomeEntries)[i]!==entry)return;
+    const next=JSON.parse(JSON.stringify(state));
+    syncMarkDeletionC(next,wire,true);syncRemoveMovementC(next,kind,i);
+    bankBusyC=true;
+    try{await universalImportVerified([[STORAGE_KEY,next]],next);showToast(bankTextC('Movimento eliminato','Transaction deleted'));}
+    catch{showToast(bankTextC('Cancellazione non verificata. Controlla l’archivio.','Deletion not verified. Check your archive.'));}
+    finally{bankBusyC=false;}
   }
   // Matching date and amount only suggests a duplicate during import.
   // Ordinary saves must never delete movements already in the archive.
@@ -13961,24 +14223,47 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     window.addEventListener('lanna:language-changed',sync);
     sync();
   }
-  function renderSpese() {
-    stopMovementPages106(document.getElementById('speseList'));
-    if(sharedWebActiveF742()){sharedWebRenderF742('expense');return;}
-    if(sharedMovActiveF742()){sharedMovRenderF742('expense');return;}
-    document.getElementById('speseHeaderTitle').textContent = 'Uscite ' + currentYear;
+  function spendingMapRowsC(yr=currentYear){
     var mFilter = document.getElementById('expenseMonthFilter').value;
     var search = document.getElementById('expenseSearch').value;
     var query = movementSearchQuery106(search);
     var searchMode = document.getElementById('expenseSearchMode').value;
-    var list = state.expenses.map(function(ex, idx) { return { item: ex, idx: idx }; })
+    const list=state.expenses.map(function(ex, idx) { return { item: ex, idx: idx }; })
       .filter(function(o) {
         if (!bankMatchesC(o.item)) return false;
-        if (!o.item.date || Number(o.item.date.slice(0, 4)) !== currentYear) return false;
+        if (!o.item.date || Number(o.item.date.slice(0, 4)) !== yr) return false;
         if (mFilter !== 'all' && (Number(o.item.date.slice(5, 7)) - 1) !== Number(mFilter)) return false;
         return movementSearchMatches106(query,searchMode,o.item.desc,o.item.category,o.item.date,window.LannaMoney.cents(o.item.amount));
       })
       .sort(function(a, b) { return b.item.date.localeCompare(a.item.date); });
 
+    return {list,mFilter,searchMode,search};
+  }
+  function mapExpensesForScopeC(year,month='',bank=''){
+    return state.expenses.map((item,idx)=>({item,idx}))
+      .filter(({item})=>typeof item.date==='string'&&(!year||Number(item.date.slice(0,4))===year)&&
+        (!month||item.date.slice(5,7)===month)&&(!bank||String(item.bankId??'')===bank))
+      .sort((a,b)=>b.item.date.localeCompare(a.item.date));
+  }
+  function openSpendingMapC(trigger,initial){
+    if(!window.LannaSpendingMap){showToast(bankTextC('Mappa non caricata. Riapri Lanna nel browser.','Map did not load. Reopen Lanna in your browser.'));return;}
+    const years=[...new Set(state.expenses.map(o=>Number(String(o.date||'').slice(0,4))).filter(y=>y>=1900&&y<2200))];
+    const year=years.includes(currentYear)||!years.length?currentYear:Math.max(...years);
+    const banks=bankAccountsC().map(b=>[String(b.id),b.name]);
+    return window.LannaSpendingMap.openMap({rows:mapExpensesForScopeC,year,years,banks,trigger,initial,edit:idx=>movementEditDraft('expense',idx),commit:async proposals=>{
+      let added=0;
+      const verified=await bankCommitC(()=>{
+        added=window.LannaSpendingMap.attachSuggestedTowns(state.expenses,proposals);
+      },bankTextC('Posizioni salvate','Locations saved'));
+      return verified?added:null;
+    }});
+  }
+  function renderSpese() {
+    stopMovementPages106(document.getElementById('speseList'));
+    if(sharedWebActiveF742()){sharedWebRenderF742('expense');return;}
+    if(sharedMovActiveF742()){sharedMovRenderF742('expense');return;}
+    document.getElementById('speseHeaderTitle').textContent = 'Uscite ' + currentYear;
+    const {list,mFilter,searchMode,search}=spendingMapRowsC();
     var expenseFilteredTotal = list.reduce(function(sum, o) { return window.LannaMoney.add(sum,Math.abs(Number(o.item.amount)||0)); }, 0);
     document.getElementById('expenseSearchCount').innerHTML = '<span>' + escapeHtml(window.LannaLocale?.progress(list.length+' uscite trovate',prefs.language)||list.length+' uscite trovate') + '</span><span>'+escapeHtml(bankTextC('Valore Tot.:',tr('Valore Totale:')))+' ' + fmtEur(expenseFilteredTotal) + '</span>';
     var container = document.getElementById('speseList');
@@ -14300,7 +14585,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       translateExpenseCategories();
       syncIncomeCategoryOptions();
       var greeting=document.querySelector('#lannaPaConversation > .assistant:first-child');
-      if(greeting&&greeting.dataset.lannaGreeting==='1')greeting.textContent=window.LannaLocale?.text('Ciao! Sono Lanna, la tua assistente. Come posso aiutarti?',prefs.language)||'Ciao! Sono Lanna, la tua assistente. Come posso aiutarti?';
+      if(greeting&&greeting.dataset.lannaGreeting==='1')greeting.textContent=window.LannaWelcomeProfile?.chatGreeting()||window.LannaLocale?.text('Ciao! Sono Lanna, la tua assistente. Come posso aiutarti?',prefs.language)||'Ciao! Sono Lanna, la tua assistente. Come posso aiutarti?';
     }
     // La valuta appare una sola volta nel titolo di ciascun grafico.
     // I valori delle barre, delle linee e delle legende restano numerici.
@@ -14360,13 +14645,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     if(!saveState())return;
   }
   // Stessa struttura e stesso modello di gestione delle Uscite.
-  function renderEntrate() {
-    stopMovementPages106(document.getElementById('incomeList'));
-    if(sharedWebActiveF742()){sharedWebRenderF742('income');return;}
-    if(sharedMovActiveF742()){sharedMovRenderF742('income');return;}
-    renderIncomeRecurring();
-    var el=document.getElementById('incomeList'); if(!el)return;
-    document.getElementById('incomeHeaderTitle').textContent='Entrate '+currentYear;
+  function incomeLocationRowsC(){
     var month=document.getElementById('incomeMonthFilter').value;
     var search=document.getElementById('incomeSearch').value,query=movementSearchQuery106(search);
     var searchMode=document.getElementById('incomeSearchMode').value;
@@ -14377,6 +14656,16 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
         if(month!=='all'&&Number(e.date.slice(5,7))-1!==Number(month))return false;
         return movementSearchMatches106(query,searchMode,e.desc,e.category,e.date,window.LannaMoney.cents(e.amount));
       }).sort(function(a,b){return b.item.date.localeCompare(a.item.date);});
+    return {list,mFilter:month,search,searchMode};
+  }
+  function renderEntrate() {
+    stopMovementPages106(document.getElementById('incomeList'));
+    if(sharedWebActiveF742()){sharedWebRenderF742('income');return;}
+    if(sharedMovActiveF742()){sharedMovRenderF742('income');return;}
+    renderIncomeRecurring();
+    var el=document.getElementById('incomeList'); if(!el)return;
+    document.getElementById('incomeHeaderTitle').textContent='Entrate '+currentYear;
+    const {list,mFilter:month,search,searchMode}=incomeLocationRowsC();
     var incomeFilteredTotal = list.reduce(function(sum, o) { return window.LannaMoney.add(sum,Math.abs(Number(o.item.amount)||0)); }, 0);
     document.getElementById('incomeSearchCount').innerHTML = '<span>' + escapeHtml(window.LannaLocale?.progress(list.length+' entrate trovate',prefs.language)||list.length+' entrate trovate') + '</span><span>'+escapeHtml(bankTextC('Valore Tot.:',tr('Valore Totale:')))+' ' + fmtEur(incomeFilteredTotal) + '</span>';
     const categories=list.length?incomeCategories():[], optionsByCategory=new Map();
@@ -14409,6 +14698,8 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
   document.getElementById('incomeMonthFilter').addEventListener('change',renderEntrate);
   // Identico sistema di delega eventi usato per Uscite; nessun confirm di Safari.
   for(const listId of ['incomeList','speseList'])document.getElementById(listId)?.addEventListener('click',e=>{
+    const place=e.target.closest?.('[data-edit-location-draft]');
+    if(place){e.preventDefault();movementLocationDraft(Number(place.dataset.editLocationDraft),listId==='incomeList');return;}
     const button=e.target.closest?.('[data-edit-movement-draft]');if(!button)return;e.preventDefault();
     const [kind,index]=button.dataset.editMovementDraft.split(':');movementEditDraft(kind,Number(index));
   });
@@ -14420,6 +14711,8 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     if (!Number.isInteger(i) || i<0 || i>=state.bankIncomeEntries.length) {showToast('Entrata non trovata');return;}
     if (!window.confirm(bankTextC('Eliminare questa entrata?', 'Delete this income?'))) return;
     var entry=state.bankIncomeEntries[i];
+    const syncWire=syncJournalTestC()&&window.LannaMovementDeletions&&syncWireTestC(entry,'income');
+    if(syncWire){void syncRecordLocalDeletionC('income',i,entry,syncWire);return;}
     var y=Number(String(entry.date).slice(0,4)),m=Number(String(entry.date).slice(5,7))-1;
     state.bankIncomeEntries.splice(i,1);
     // Il totale mensile e il dettaglio devono restare sincronizzati.
@@ -14511,12 +14804,14 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     var be = document.getElementById('movSegEntrate'), bu = document.getElementById('movSegUscite');
     if (be) be.classList.toggle('active', movMode === 'entrate');
     if (bu) bu.classList.toggle('active', movMode === 'spese');
+    syncMovementQuickAddC();
     if (tabName === 'dashboard') renderDashboard(true);
     if (viewName === 'spese' || viewName === 'entrate') showMovementListR25(viewName);
     if (tabName === 'storico') renderStorico();
   }
 
   var receiptFromFile=false;
+  let mapManualField,incomeManualPlaceField;
   function openModal(mode, preMonth, show = true) {
     receiptFromFile=false;
     if (show) document.getElementById('addModal').classList.add('open');
@@ -14547,6 +14842,15 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     sel.innerHTML = cats.map(function(c){return '<option value="'+escapeHtml(c)+'">'+incomeIcon(c)+' '+escapeHtml(categoryLabel(c))+'</option>';}).join('');
     sel.value = savedCat;
     setModalSegment(mode || 'netto');
+    const mapHost=document.getElementById('lannaExpenseLocationTest');
+    if(mapHost){
+      mapHost.replaceChildren();
+      mapManualField=window.LannaSpendingMap?.field(mapHost,{desc:document.getElementById('expDesc'),date:document.getElementById('expDate'),archive:()=>state.expenses,quickAdd:true});
+    }
+    const incomePlaceHost=document.getElementById('lannaIncomePlacePreview');
+    incomePlaceHost.replaceChildren();
+    const incomeDesc=document.createElement('input'), incomeDate=document.createElement('input');
+    incomeManualPlaceField=window.LannaSpendingMap?.field(incomePlaceHost,{desc:incomeDesc,date:incomeDate,quickAdd:true,cityOnly:true});
   }
 
   function closeModal() { receiptFromFile=false;document.getElementById('addModal').classList.remove('open'); }
@@ -14917,6 +15221,18 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
   });
   document.getElementById('movSegEntrate').addEventListener('click', function() { switchTab('entrate'); });
   document.getElementById('movSegUscite').addEventListener('click', function() { switchTab('spese'); });
+  function syncMovementQuickAddC(){
+    const add=document.getElementById('movQuickAddC');
+    if(!add)return;
+    const label=movMode==='spese'?bankTextC('Aggiungi uscita','Add expense'):bankTextC('Aggiungi entrata','Add income');
+    add.title=label;
+    add.hidden=!!importHistoryActiveBatch||sharedMovActiveF742()||sharedWebActiveF742();
+  }
+  document.getElementById('movQuickAddC').addEventListener('click',()=>{
+    if(importHistoryActiveBatch||sharedMovActiveF742()||sharedWebActiveF742())return;
+    openModal(movMode==='spese'?'uscita':'netto');
+  });
+  window.addEventListener('lanna:language-changed',syncMovementQuickAddC);
 
   function refreshMonthlyIncomeCategory() {
     var yr = Number(document.getElementById('inpYear').value), mo = Number(document.getElementById('inpMonth').value);
@@ -14959,6 +15275,8 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     }
   });
   function saveManualIncome(description, cadence, anchor, bankId) {
+    const location=typeof description!=='string'&&document.getElementById('addModal').classList.contains('open')?incomeManualPlaceField?.value():null;
+    if(location?.error){showToast(location.error);return false;}
     if(bankId&&!bankFindC(bankId)){showToast('Banca non disponibile');return false;}
     var yr = parseInt(document.getElementById('inpYear').value, 10);
     var mo = parseInt(document.getElementById('inpMonth').value, 10);
@@ -15006,7 +15324,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       date: entryDate, amount: val,
       desc: typeof description === 'string' && description ? description : selectedCategory,
       category: document.getElementById('monthlyIncomeCategory').value || 'Stipendio',
-      source: 'manual-monthly', duplicateConfirmed: sameIncome, ...(bankId?{bankId}:{})
+      source: 'manual-monthly', duplicateConfirmed: sameIncome, ...(bankId?{bankId}:{}), ...(location?.place?{locationMapTest:location.place}:{})
     });
     if(document.getElementById('incomeRecurring').checked){
       if(!Array.isArray(state.incomeRecurring))state.incomeRecurring=[];
@@ -15029,7 +15347,9 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
   }
   document.getElementById('btnSaveNetto').addEventListener('click', saveManualIncome);
 
-  function saveManualExpense(cadence, bankId) {
+  function saveManualExpense(cadence, bankId, chatPlace) {
+    const location=arguments.length>=3 ? {place:window.LannaSpendingMap?.clean(chatPlace)} : mapManualField?.value();
+    if(location?.error){showToast(location.error);return false;}
     if(bankId&&!bankFindC(bankId)){showToast('Banca non disponibile');return false;}
     var dt = document.getElementById('expDate').value;
     var cat = document.getElementById('expCategory').value;
@@ -15043,7 +15363,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       return duplicateKey(ex.date, ex.amount, 'expense') === duplicateKey(dt, val, 'expense');
     });
     if (existingSameExpense && !window.confirm('Esiste già una spesa uguale (stessa data e stesso importo). Vuoi continuare?')) return;
-    state.expenses.push({ date: dt, category: cat, desc: desc, amount: val, duplicateConfirmed: existingSameExpense, ...(bankId?{bankId}:{}) });
+    state.expenses.push({ date: dt, category: cat, desc: desc, amount: val, duplicateConfirmed: existingSameExpense, ...(bankId?{bankId}:{}), ...(location?.place?{locationMapTest:location.place}:{}) });
     if(isRec){if(window.LannaE71.valid(cadence)) e71AddSchedule('expense',state.expenses[state.expenses.length-1],cadence,dt);else state.recurring.push({category:cat,desc:desc,amount:val});}
     currentYear = Number(dt.slice(0, 4));
     var receiptJob=receiptFromFile?window.LannaImportProgress.begin('Salvataggio scontrino','Registrazione uscita'):null;
@@ -15070,7 +15390,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
     return true;
   }
   document.getElementById('btnSaveEvento').addEventListener('click', saveManualEvent);
-    window.lannaActionBridge={bankSelect:bankEntrySelectC,banks:()=>bankAccountsC().map(b=>({id:b.id,name:b.name})),alias:function(c){return (state.e71CategoryAliases&&Object.prototype.hasOwnProperty.call(state.e71CategoryAliases,c)?state.e71CategoryAliases[c]:c)},icon:function(kind,c){return kind==='income'?incomeIcon(c):categoryIcon(c)},categories:function(kind){return kind==='income'?incomeCategories():Array.from(document.getElementById('expCategory').options).map(o=>o.value).filter(Boolean)},save:function(d){
+    window.lannaActionBridge={openSpendingMap:openSpendingMapC,mapLocalExpenses:()=>state.expenses,mapLocalIncomes:()=>state.bankIncomeEntries,bankSelect:bankEntrySelectC,banks:()=>bankAccountsC().map(b=>({id:b.id,name:b.name})),alias:function(c){return (state.e71CategoryAliases&&Object.prototype.hasOwnProperty.call(state.e71CategoryAliases,c)?state.e71CategoryAliases[c]:c)},icon:function(kind,c){return kind==='income'?incomeIcon(c):categoryIcon(c)},categories:function(kind){return kind==='income'?incomeCategories():Array.from(document.getElementById('expCategory').options).map(o=>o.value).filter(Boolean)},save:function(d){
     const el=id=>document.getElementById(id), parts=d.date.split('-');
     openModal(d.kind==='income'?'netto':d.kind==='event'?'evento':'uscita', undefined, false);
     if(d.kind==='income'){el('inpYear').value=parts[0];el('inpMonth').value=Number(parts[1])-1;el('inpDay').value=Number(parts[2]);el('inpAmount').value=d.amount.replace('.',',');el('monthlyIncomeCategory').value=d.category;el('monthlyIncomeCategory').dispatchEvent(new Event('change',{bubbles:true}));el('inpDay').value=Number(parts[2]);el('incomeRecurring').checked=!!d.recurring;
@@ -15082,7 +15402,7 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
           catch (error) { resolve(false); }
         };
       });}
-    else if(d.kind==='expense'){el('expDate').value=d.date;el('expAmount').value=d.amount.replace('.',',');el('expCategory').value=d.category;el('expDesc').value=d.desc;el('expRecurring').checked=!!d.recurring;return saveManualExpense(d.recurring?d.cadence:null,d.bankId||undefined);}
+    else if(d.kind==='expense'){el('expDate').value=d.date;el('expAmount').value=d.amount.replace('.',',');el('expCategory').value=d.category;el('expDesc').value=d.desc;el('expRecurring').checked=!!d.recurring;return saveManualExpense(d.recurring?d.cadence:null,d.bankId||undefined,d.locationMapTest);}
     else if(d.reminder){closeModal();return window.lannaSaveChatReminder(d);}else{el('evYear').value=parts[0];el('evTitle').value=d.desc+' · '+parts.reverse().join('/')+(d.time?' '+d.time:'');el('evVal').value=d.amount.replace('.',',');return saveManualEvent();}
   },scan:function(){const input=document.getElementById("receiptFileInput");input.value="";input.click();}};
   document.getElementById('btnScanReceipt').addEventListener('click', function() { document.getElementById('receiptFileInput').click(); });
@@ -15354,6 +15674,8 @@ window.LannaE71.seed={"version":"E71-d0a4bd5ce775b18a","categories":[{"name":"Ca
       const index=Number(btn.getAttribute('data-del-exp'));
       if (!Number.isInteger(index)||index<0||index>=state.expenses.length) return;
       if (!window.confirm(bankTextC('Eliminare questa uscita?', 'Delete this expense?'))) return;
+      const entry=state.expenses[index],syncWire=syncJournalTestC()&&window.LannaMovementDeletions&&syncWireTestC(entry,'expense');
+      if(syncWire){void syncRecordLocalDeletionC('expense',index,entry,syncWire);return;}
       state.expenses.splice(index, 1); if(!saveState())return; renderDashboard(); renderSpese(); showToast('Uscita eliminata'); }
   });
   document.getElementById('recurringList').addEventListener('click', function(e) {
@@ -18733,8 +19055,9 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
       'Sincronizza':['Sync','wifi','Conto condiviso e dispositivi','Shared account and devices'],
       'Sincronizza dispositivi':['Sync devices','wifi','Archivio personale','Personal archive'],
       'Sicurezza':['Security','shield','PIN e recupero','PIN and recovery'],
-      'Lingua e valuta':['Language and currency','globe','Lingua dell’app e valuta','App language and currency'],
-      'Aspetto':['Appearance','shield','Tema e personalizzazione','Theme and customization'],
+      'Profilo personale':['Personal profile','users','Nome e compleanno','Name and birthday'],
+      'Lingua e Valuta':['Language and currency','globe','Lingua dell’app e valuta','App language and currency'],
+      'Aspetto e Sicurezza':['Appearance and Security','shield','Tema, protezione, lingua e valuta','Theme, protection, language and currency'],
       'Suoni':['Sounds','speaker28','Chat e menu','Chat and menus'],
       'Personalizza Dashboard':['Customize Dashboard','pie103C','Grafici, widget e aspetto','Charts, widgets and appearance'],
       'Conti e Banche':['Accounts and banks','bank','Conti, saldi e movimenti associati','Accounts, balances and assigned transactions'],
@@ -18746,7 +19069,7 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
       'Notifiche':['Notifications','bell','Avvisi e scadenze','Alerts and reminders'],
       'Feedback':['Feedback','feedbackC'],
       'Importa/Esporta dati':['Import/Export data','folder','Importa, documenti, esporta e backup','Import, documents, export and backup']};
-    const paths={feedbackC:'M20 14a3 3 0 0 1-3 3H9l-5 4v-5a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM7 8h8m-8 4h6',starC:'m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z',mailC:'M3 5h18v14H3zM3 6l9 7 9-7',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',scan:'M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M7 12h10',wallet:'M3 6h16v14H3zM19 11h3v5h-3m-4-2h1',bolt:'M13 2 4 14h7l-1 8 10-12h-8z',flame:'M12 2c1 6 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 4-7 0 4 2 4 3 2 1-2 0-5 0-8z',wifi:'M3 9a15 15 0 0 1 18 0M6 13a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0m-3 4h.01',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',history:'M3 12a9 9 0 1 0 3-7M3 4v6h6m3-3v5l3 2',trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',globe:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM2 12h20M12 2c5 5 5 15 0 20M12 2c-5 5-5 15 0 20',shield:'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z M9 12l2 2 4-4',bank:'M3 9h18L12 3 3 9ZM5 11v7m5-7v7m4-7v7m5-7v7M3 21h18',chart:'M3 3v18h18M8 16v-4m5 4V8m5 8V5',spark:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',file:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M12 11v7m-3-3 3 3 3-3',upload:'M12 19V5m-5 5 5-5 5 5M3 16v5h18v-5',database:'M3 6c0-5 18-5 18 0v12c0 5-18 5-18 0V6Zm0 0c0 5 18 5 18 0M3 12c0 5 18 5 18 0',book:'M12 6C8 3 4 3 2 4v16c4-1 7 0 10 2 3-2 6-3 10-2V4c-2-1-6-1-10 2Zm0 0v16'};
+    const paths={mapPinC:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',feedbackC:'M20 14a3 3 0 0 1-3 3H9l-5 4v-5a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM7 8h8m-8 4h6',starC:'m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z',mailC:'M3 5h18v14H3zM3 6l9 7 9-7',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',scan:'M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M7 12h10',wallet:'M3 6h16v14H3zM19 11h3v5h-3m-4-2h1',bolt:'M13 2 4 14h7l-1 8 10-12h-8z',flame:'M12 2c1 6 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 4-7 0 4 2 4 3 2 1-2 0-5 0-8z',wifi:'M3 9a15 15 0 0 1 18 0M6 13a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0m-3 4h.01',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',history:'M3 12a9 9 0 1 0 3-7M3 4v6h6m3-3v5l3 2',trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',globe:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM2 12h20M12 2c5 5 5 15 0 20M12 2c-5 5-5 15 0 20',shield:'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z M9 12l2 2 4-4',bank:'M3 9h18L12 3 3 9ZM5 11v7m5-7v7m4-7v7m5-7v7M3 21h18',chart:'M3 3v18h18M8 16v-4m5 4V8m5 8V5',spark:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',file:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M12 11v7m-3-3 3 3 3-3',upload:'M12 19V5m-5 5 5-5 5 5M3 16v5h18v-5',database:'M3 6c0-5 18-5 18 0v12c0 5-18 5-18 0V6Zm0 0c0 5 18 5 18 0M3 12c0 5 18 5 18 0',book:'M12 6C8 3 4 3 2 4v16c4-1 7 0 10 2 3-2 6-3 10-2V4c-2-1-6-1-10 2Zm0 0v16'};
     function icon(key){const span=document.createElement('span');span.className='settings-icon-c';span.setAttribute('aria-hidden','true');span.dataset.lannaSymbolKey=key;window.lannaPaintSettingsSymbol?.(span,key);
       const custom={
         speaker28:['0 0 24 24','<g stroke-width="1.8"><path d="M3 9v6h4l5 4V5L7 9H3m12 .4c2 1.5 2 3.7 0 5.2m2.8-8.1c3.4 3 3.4 8.1 0 11"/></g>'],
@@ -18764,7 +19087,7 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
     const head=document.createElement('div');head.className='settings-page-head-c';root.prepend(head);
     const tr=(it,en)=>bankTextC(it,en);let page=null,detail=null;
     // The localizer may have translated headings before Settings is assembled.
-    const groupTitle={language:'Lingua e valuta',appearance:'Aspetto',sounds:'Suoni',budget:'Budget e Conti',intelligence:'Lanna Intelligence',notifications:'Notifiche',data:'Importa/Esporta dati'};
+    const groupTitle={language:'Lingua e Valuta',appearance:'Aspetto e Sicurezza',sounds:'Suoni',budget:'Budget e Conti',intelligence:'Lanna Intelligence',notifications:'Notifiche',data:'Importa/Esporta dati'};
     for(let i=0;i<children.length;i++){
       const header=children[i],title=Object.hasOwn(groupTitle,header.dataset.settingsSectionC)?groupTitle[header.dataset.settingsSectionC]:null;
       if(title&&children[i+1]){sections.push({title,body:children[++i],header});}
@@ -18774,9 +19097,14 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
     const securityBody=document.createElement('section');securityBody.id='lannaWebPinSettings';
     const security={title:'Sicurezza',body:securityBody};
     if(!window.Capacitor?.isNativePlatform?.()){root.append(securityBody);children.push(securityBody);sections.push(security);}
-    const sounds=sections.find(s=>s.title==='Suoni'),soundParent=sections.find(s=>s.title==='Aspetto');
+    const profileBody=document.createElement('section');profileBody.id='lannaLocalProfileSettings';
+    const personalProfile={title:'Profilo personale',body:profileBody};
+    if(!window.Capacitor?.isNativePlatform?.()){root.append(profileBody);children.push(profileBody);sections.push(personalProfile);}
+    const sounds=sections.find(s=>s.title==='Suoni'),soundParent=sections.find(s=>s.title==='Aspetto e Sicurezza');
+    const language=sections.find(s=>s.title==='Lingua e Valuta');
     const customDashBody=document.createElement('div');customDashBody.className='list-card lanna-dashboard-personalizza-draft';root.append(customDashBody);children.push(customDashBody);
     const customDash={title:'Personalizza Dashboard',body:customDashBody};sections.push(customDash);
+    const appearanceChildren=new Set([sounds,customDash,personalProfile,security,language]);
     const notifications=sections.find(s=>s.title==='Notifiche');if(notifications)notifications.body.classList.add('settings-notify-card-c');
     const intelligence=sections.find(s=>s.title==='Lanna Intelligence');
     const intelItems=intelligence?[...intelligence.body.children].filter(x=>x.tagName==='DETAILS'):[];
@@ -18806,6 +19134,7 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
     const wifiLab=budget?.body.querySelector('#lannaWifiLab');
     const wifiPages=(location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/'));
     const wifiTest=/^(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3})$/.test(location.hostname)&&new URLSearchParams(location.search).get('collaudo')==='manuale';
+    const wifiPrivateTest=(location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/'));
     const wifiMenu=!!wifiLab&&(wifiPages||wifiTest);
     if(wifiMenu){
       const card=document.createElement('div');card.className='list-card wp-budget-group lwl-section-card';
@@ -18815,6 +19144,211 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
     const sync={title:'Sincronizza',body:syncBody};
     const devicesBody=document.createElement('div');devicesBody.className='list-card';devicesBody.id='lannaDeviceSync';
     const syncDevices={title:'Sincronizza dispositivi',body:devicesBody};
+    const realTrialC=wifiPrivateTest?(()=>{
+      const keyBank=n=>String(n||'').trim().normalize('NFC').toLocaleLowerCase('it');
+      const extrasKey='walletpro_simple_v2';
+      function extrasSnapshot(){
+        const extras=JSON.parse(localStorage.getItem(extrasKey)||'{}');
+        if(!extras||typeof extras!=='object'||Array.isArray(extras))throw Error('Invalid settings archive');
+        return extras;
+      }
+      function archiveSnapshot(){
+        const entities=window.LannaEntityTrial.projectEntities(state,{today:bankTodayC()});
+        return {entities,generalBalance:window.LannaEntityTrial.projectGeneralBalance(extrasSnapshot().balance,bankTodayC()),documents:archiveDocuments(),profile:window.LannaProfileTrial.projectProfile(window.LannaWelcomeProfile?.portableProfile?.())};
+      }
+      function archiveDocuments(){
+        return window.LannaDocumentTrial.projectDocuments({bills:universalArray(universalBillsKey),payslips:universalArray(LANNA_PAY_DETAIL_KEY)});
+      }
+      function documentMerge(remote,proposed){
+        const rows=[...proposed.expenses,...(proposed.bankIncomeEntries||[])],known=new Map();
+        const key=row=>JSON.stringify([row.date,window.LannaMoney.cents(row.amount),String(row.desc||'')]);
+        for(const row of rows){const k=key(row);known.set(k,(known.get(k)||0)+1);}
+        return window.LannaDocumentTrial.planDocumentUnion(archiveDocuments(),remote,{movementVerified:r=>known.get(key(r))===1});
+      }
+      function entityMerge(bundle){
+        if(!bundle||!Object.hasOwn(bundle,'generalBalance'))throw Error('Invalid accounts package');
+        const remote=bundle.entities,map=new Map(),locals=bankAccountsC();
+        if(!Array.isArray(remote?.banksC))throw Error('Invalid accounts package');
+        for(const incoming of remote.banksC){
+          if(typeof incoming?.name!=='string')throw Error('Invalid account');
+          const k=keyBank(incoming.name),here=locals.filter(x=>keyBank(x.name)===k);
+          if(here.length===1&&here[0].id!==incoming.id&&!locals.some(x=>x.id===incoming.id)&&remote.banksC.filter(x=>keyBank(x.name)===k).length===1)map.set(incoming.id,here[0].id);
+        }
+        return window.LannaEntityTrial.planEntityUnion({local:state,remote,today:bankTodayC(),bankMap:map,approveAnchor:()=>true});
+      }
+      function appendTransfers(next,adds,localAccounts){
+        for(const {kind,movement,createBank} of adds){
+          const r=createBank?{...movement,bankId:localAccounts.get(createBank)}:movement;
+          if(kind==='income'){
+            (next.bankIncomeEntries||=[]).push(r);
+            const y=r.date.slice(0,4),m=Number(r.date.slice(5,7))-1;
+            const amounts=(next.monthly[y]||=Array(12).fill(0));
+            amounts[m]=window.LannaMoney.add(amounts[m],r.amount);
+          }else next.expenses.push(r);
+        }
+      }
+      const deletionEntries=()=>bankRowsC().map(({row,kind})=>({row,wire:syncWireTestC(row,kind==='Entrata'?'income':'expense')}));
+      function read(){
+        const all=deletionEntries(),rows=all.flatMap(x=>x.wire&&!x.row.lannaRealTrial?[x.wire]:[]).sort((a,b)=>b.date.localeCompare(a.date));
+        const deleted=window.LannaMovementDeletions.priorDeletes((state.syncDeletedV5||[]).filter(x=>x?.wire),all.flatMap(x=>x.wire?[x.wire]:[]));
+        return {rows,deleted,omitted:all.length-rows.length,archive:archiveSnapshot()};
+      }
+      function previewDeleted(rows){return window.LannaMovementDeletions.deletionPlan(deletionEntries(),rows);}
+      const receiptApi=()=>import(new URL('./assets/lanna-sync-real-receipt.mjs',location.href).href);
+      async function commitReviewedTransfer(writes,next,ctx){
+        if(!ctx)return universalImportVerified(writes,next);
+        const boundary=window.LannaDBPrimary?.syncBoundary;
+        if(!boundary||!window.walletProBackup22.validMain(next))throw Error('archive-unavailable');
+        const {recordTransfer}=await receiptApi();
+        const expected=await boundary.read();
+        if(JSON.stringify(state)!==ctx.reviewed)throw Error('stale-review');
+        await boundary.change(expected,({live,journal})=>{
+         const keys={...live.keys};for(const [k,v] of writes)keys[k]=JSON.stringify(v);
+         return {keys,journal:recordTransfer({before:live.keys,after:keys,journal,transfer:ctx.id,peer:ctx.peer,key:STORAGE_KEY})};
+        });
+        state=next;movementListRevisionR25++;
+        window.dispatchEvent(new Event('walletpro:data-changed'));
+        syncYearDropdown();renderDashboard();renderSpese();renderEntrate();renderStorico();bankRefreshC();
+      }
+      async function undoReviewedTransfer(id,peer){
+        if(bankBusyC||stabilityMainCorrupt)return null;
+        const boundary=window.LannaDBPrimary?.syncBoundary;if(!boundary)return null;
+        bankBusyC=true;
+        try{
+         const {reverseTransfer}=await receiptApi();
+         const expected=await boundary.read();
+         const restored=await boundary.change(expected,({live,journal})=>reverseTransfer({keys:live.keys,journal,transfer:id,peer,key:STORAGE_KEY}));
+         state=JSON.parse(restored.live.keys[STORAGE_KEY]);movementListRevisionR25++;
+         window.dispatchEvent(new Event('walletpro:data-changed'));
+         window.dispatchEvent(new Event('lanna:general-balance-synced'));window.dispatchEvent(new Event('lanna:profile-changed'));
+         syncYearDropdown();renderDashboard();renderSpese();renderEntrate();renderStorico();bankRefreshC();
+         return true;
+        }finally{bankBusyC=false;}
+      }
+      async function readOutgoing(){
+        return (await window.LannaDBPrimary.syncBoundary.read()).journal?.outgoing||null;
+      }
+      async function writeOutgoing(change){
+        const boundary=window.LannaDBPrimary.syncBoundary;
+        const expected=await boundary.read();
+        return boundary.change(expected,({live,journal})=>{
+         if(journal&&journal.v!==2)throw Error('unknown-sync-journal');
+         const next=change(journal?.outgoing||null);
+         return {keys:live.keys,journal:{...journal,v:2,rounds:{},outgoing:next}};
+        });
+      }
+      async function saveDeleted(expected,context){
+
+        if(!wifiPrivateTest||bankBusyC||stabilityMainCorrupt||!window.LannaDBPrimary?.canWrite)return null;
+        const reviewed=JSON.stringify(state),now=previewDeleted(expected.map(x=>x.wire));
+        if(JSON.stringify(now)!==JSON.stringify(expected))return null;
+        const next=JSON.parse(JSON.stringify(state));
+        for(const target of now){
+          const k=target.wire.kind,rows=k==='income'?next.bankIncomeEntries:next.expenses;
+          const i=rows.findIndex(x=>JSON.stringify(x)===target.snapshot);
+          if(i<0)return null;
+          syncMarkDeletionC(next,target.wire,false);syncRemoveMovementC(next,k,i);
+        }
+        bankBusyC=true;
+        try{await commitReviewedTransfer([[STORAGE_KEY,next]],next,context&&{...context,reviewed});return {deleted:now.length};}
+        finally{bankBusyC=false;}
+      }
+      const accounts=()=>bankAccountsC().map(b=>({id:b.id,name:b.name}));
+      function preview(rows,choices={},archive){
+        const base=entityMerge(archive);
+        const banks=base.banksC,known=registeredMovementKeys(),adds=[],items=[];
+        const fingerprint=window.LannaMovementDeletions.deletionFingerprint;
+        const explicitDeleted=new Set((state.syncDeletedV5||[]).filter(x=>x?.wire).map(x=>fingerprint(x.wire)));
+        const alternate=choices.account==='unassigned'?'':banks.find(x=>x.id===choices.account)?.id;
+        let duplicates=0,skipped=0,needsAccount=0,needsCategory=0;
+        const expenseCategories=allCategories(),creditCategories=incomeCategories(),newAccounts=new Map(),newCategories=new Set();
+        for(const row of rows){
+          const bankKey=keyBank(row.bank),origin=archive.entities.banksC.filter(b=>row.bank&&bankKey===keyBank(b.name)),mapped=origin.length===1?base.bankIds.get(origin[0].id):null;
+          const idMatches=mapped?banks.filter(b=>b.id===mapped):[];
+          const cats=row.kind==='income'?creditCategories:expenseCategories;
+          const normCats=[...new Set(cats.filter(c=>keyBank(c)===keyBank(row.category)))];
+          const sameCategory=cats.includes(row.category)?row.category:normCats.length===1?normCats[0]:null;
+          const invalidCategory=/^(?:__proto__|constructor|prototype)$/i.test(row.category.trim())||
+            !sameCategory&&(normCats.length>1||(!newCategories.has(row.category)&&newCategories.size>=300));
+          const category=invalidCategory&&choices.fallbackCategory?'Altro':(sameCategory||row.category);
+          const movement={date:row.date,amount:row.cents/100,desc:row.desc,category,source:'local-qr-trial',lannaRealTrial:true};
+          const keys=movementKeys(movement,row.kind);
+          let note='',createBank='';
+          if(explicitDeleted.has(fingerprint(row))){
+            duplicates++;note=bankTextC('Già eliminato qui. Non verrà aggiunto.','Already deleted here. It will not be added.');
+          }else if(!keys.length||keys.some(k=>known.has(k))){
+            duplicates++;note=bankTextC('Già presente. Conto esistente conservato.','Already present. Existing account kept.');
+          }else if(row.kind==='income'&&salaryKeyFor(movement)){skipped++;note=bankTextC('Stipendio escluso da questa prova','Payroll excluded from this test');}
+          else{
+            const blockedAccount=!!bankKey&&!mapped;
+            if(blockedAccount)needsAccount++;
+            if(invalidCategory)needsCategory++;
+            if(blockedAccount&&alternate===undefined){skipped++;note=bankTextC('Scegli un conto di destinazione','Choose a destination account');}
+            else if(invalidCategory&&!choices.fallbackCategory){skipped++;note=bankTextC('Categoria non compatibile','Incompatible category');}
+            else{
+              const bankId=blockedAccount?alternate:idMatches[0]?.id;
+              if(bankId)movement.bankId=bankId;
+              if(bankKey&&!idMatches.length&&!blockedAccount){
+                if(!newAccounts.has(bankKey))newAccounts.set(bankKey,row.bank.trim());
+                createBank=bankKey;
+              }
+              if(!invalidCategory&&!sameCategory)newCategories.add(category);
+              adds.push({kind:row.kind,movement,createBank,wire:row});keys.forEach(k=>known.add(k));
+            }
+          }
+          items.push({...row,note});
+        }
+        const projected=JSON.parse(JSON.stringify(state));projected.banksC=base.banksC;
+        appendTransfers(projected,adds,new Map());
+        const planned=base;
+        const general=window.LannaEntityTrial.planGeneralBalance(extrasSnapshot().balance,archive.generalBalance,bankTodayC());
+        const documents=documentMerge(archive.documents,projected);
+        const profile=window.LannaProfileTrial.planProfileUnion({local:window.LannaWelcomeProfile?.portableProfile?.(),remote:archive.profile});
+        const entitySummary={newBanks:planned.banksC.length-bankAccountsC().length,
+          balances:planned.banksC.filter(b=>b.balanceC&&JSON.stringify(b.balanceC)!==JSON.stringify(bankFindC(b.id)?.balanceC)).length+(general.changed?1:0),
+          newHoldings:planned.patrimonioF6.length-patPositionsF6().length,newDocuments:documents.added.bills+documents.added.payslips,profileFields:profile.additions.length,conflicts:planned.conflicts.length+documents.conflicts.length+profile.conflicts.length+(general.conflict?1:0)};
+        return {items,adds,duplicates,skipped,original:rows,choices,archive,needsAccount,needsCategory,newAccounts:[...newAccounts],newCategories:[...newCategories],entitySummary,
+          entityChanges:planned.changed,banks:planned.banksC,holdings:planned.patrimonioF6,documents,profile,general};
+      }
+      async function save(before,context){
+        if(!wifiPrivateTest||bankBusyC||stabilityMainCorrupt||!window.LannaDBPrimary?.canWrite)return null;
+        const reviewed=JSON.stringify(state),now=preview(before.original,before.choices,before.archive);
+        if(JSON.stringify(now)!==JSON.stringify(before))return null;
+        if(!now.adds.length&&!now.entityChanges&&!now.entitySummary.newDocuments&&!now.profile.changed&&!now.general.changed)return {added:0,duplicates:now.duplicates,skipped:now.skipped,entitySummary:now.entitySummary};
+        bankBusyC=true;
+        try{
+          const next=JSON.parse(JSON.stringify(state)),localAccounts=new Map(),savedYears=new Map();
+          next.banksC=now.banks;
+          next.patrimonioF6=now.holdings;
+          (next.incomeCategories||=[]).push(...now.newCategories.filter(c=>!next.incomeCategories.includes(c)));
+          for(const {kind,movement:r} of now.adds){
+            const year=Number(r.date.slice(0,4)),key=year+'|'+kind;
+            const scope=savedYears.get(key)||{year,kind,count:0,bank:'all'};
+            scope.count++;savedYears.set(key,scope);
+          }
+          appendTransfers(next,now.adds,localAccounts);
+          const writes=[[STORAGE_KEY,next]];
+          if(now.documents.added.bills)writes.push([universalBillsKey,now.documents.bills]);
+          if(now.documents.added.payslips)writes.push([LANNA_PAY_DETAIL_KEY,now.documents.payslips]);
+          if(now.profile.changed)writes.push(['lanna_profile_portable_v1',now.profile.profile]);
+          if(now.general.changed)writes.push([extrasKey,{...extrasSnapshot(),balance:now.general.balance}]);
+          await commitReviewedTransfer(writes,next,context&&{...context,reviewed});
+          if(now.general.changed)window.dispatchEvent(new Event('lanna:general-balance-synced'));
+          if(now.profile.changed)window.dispatchEvent(new Event('lanna:profile-changed'));
+          return {added:now.adds.length,duplicates:now.duplicates,skipped:now.skipped,entitySummary:now.entitySummary,years:[...savedYears.values()].sort((a,b)=>b.year-a.year||a.kind.localeCompare(b.kind))};
+        }finally{bankBusyC=false;}
+      }
+      function show({year,bank,kind}){
+        if(Number.isInteger(year)){currentYear=year;syncYearDropdown();}
+        bankFilterC=bankScopeC(bank||'all');
+        const type=kind==='income'?'income':'expense';
+        const month=document.getElementById(type+'MonthFilter');if(month)month.value='all';
+        const search=document.getElementById(type+'Search');if(search){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));}
+        switchTab(kind==='income'?'entrate':'spese');bankRefreshC();
+      }
+      return Object.freeze({read,preview,save,show,accounts,previewDeleted,saveDeleted,undoReviewedTransfer,readOutgoing,writeOutgoing});
+    })():null;
+
     if(wifiMenu){root.append(syncBody,devicesBody);children.push(syncBody,devicesBody);sections.push(sync,syncDevices);}
     const budgetItems=budget?[...budget.body.children].filter(x=>x.tagName==='DETAILS'&&x!==wifiLab):[];
     const budgetLabels=[['Budget','Budget','gauge103C','Limiti mensili e per categoria','Monthly and category limits'],['Gestione categorie','Manage categories','folder','Entrate e uscite','Income and expenses'],['Obiettivi di risparmio','Savings goals','pig103C','Gestisci i tuoi obiettivi','Manage your goals'],['Saldo disponibile','Available balance','bank','Saldo senza conti configurati','Balance without accounts'],['Gestione abbonamenti','Manage subscriptions','bell','Costi e rinnovi','Costs and renewals']];
@@ -18836,9 +19370,8 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
       if(wifiMenu){
         syncBody.replaceChildren();if(!devicesBody.dataset.deviceSyncMounted)devicesBody.replaceChildren();
         labelCard(syncBody,'Conto condiviso','Shared account','users','Condividi movimenti in sola lettura','Share transactions read-only',()=>go(shared));
-        labelCard(syncBody,'Sincronizza dispositivi','Sync devices','wifi','In fase di sviluppo','In development',()=>go(syncDevices));
+        labelCard(syncBody,'Sincronizza dispositivi','Sync devices','wifi','Scambio locale via QR','Local QR transfer',()=>go(syncDevices));
         if(!devicesBody.dataset.deviceSyncMounted){
-          bankElC('strong',tr('In fase di sviluppo','In development'),devicesBody);
           bankElC('p',tr('Il collegamento si può provare con dati fittizi. L’archivio personale non viene sincronizzato.','You can test the connection with sample data. Your personal archive is not synced.'),devicesBody,'row-sub');
         }
       }
@@ -18848,12 +19381,18 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
       const orderedSections=sections.flatMap(s=>s.title===navOrder[0]?
         navOrder.map(title=>sections.find(x=>x.title===title)).filter(Boolean):
         navOrder.slice(1).includes(s.title)&&sections.some(x=>x.title===navOrder[0])?[]:[s]);
-      for(const s of orderedSections){if(s===bank||s===patrimonio||s===shared||s===syncDevices||s===report||s===sounds||s===customDash)continue;const v=labels[s.title];labelCard(nav,s.title,v[0],v[1],null,null,()=>go(s));}
+      const addMapNav=()=>{const b=labelCard(nav,'Mappa Movimenti','Transaction map','mapPinC',null,null,e=>openSpendingMapC(e.currentTarget));b.setAttribute('aria-haspopup','dialog');};
+      for(const s of orderedSections){
+        if(s===bank||s===patrimonio||s===shared||s===syncDevices||s===report||appearanceChildren.has(s))continue;
+        if(s===sync)addMapNav();
+        const v=labels[s.title];labelCard(nav,s.title,v[0],v[1],null,null,()=>go(s));
+        if(s===data&&!orderedSections.includes(sync))addMapNav();
+      }
       const title=document.createElement('h2');title.textContent=page===patrimonio&&patType?patTypeNameF6(patType):page?(detail?tr(...(page===budget?budgetLabels[budgetItems.indexOf(detail)]:page===intelligence?intelLabels[intelItems.indexOf(detail)]:dataLabels[dataDetails.indexOf(detail)]).slice(0,2)):tr(page===shared&&wifiMenu?'Conto condiviso':page.title,labels[page.title][0])):tr('Opzioni','Settings');
-      if(page){const back=document.createElement('button');back.type='button';back.className='settings-back-c';back.textContent='‹ '+((page===sounds||page===customDash)?tr('Aspetto','Appearance'):page===patrimonio?(patType?tr('Portafoglio Finanziario','Financial Portfolio'):tr('Budget e Conti','Budget and Accounts')):detail?tr(page.title,labels[page.title][0]):(page===shared||page===syncDevices)&&wifiMenu?tr('Sincronizza','Sync'):(page===bank||page===shared||page===report)?tr('Budget e Conti','Budget and Accounts'):tr('Opzioni','Settings'));back.onclick=()=>{if(page===patrimonio&&patType){patType=null;go(patrimonio);}else go((page===sounds||page===customDash)?soundParent:detail?page:(page===shared||page===syncDevices)&&wifiMenu?sync:(page===bank||page===patrimonio||page===shared||page===report)?budget:null);};head.append(back);}
+      if(page){const back=document.createElement('button');back.type='button';back.className='settings-back-c';back.textContent='‹ '+(appearanceChildren.has(page)?tr('Aspetto e Sicurezza','Appearance and Security'):page===patrimonio?(patType?tr('Portafoglio Finanziario','Financial Portfolio'):tr('Budget e Conti','Budget and Accounts')):detail?tr(page.title,labels[page.title][0]):(page===shared||page===syncDevices)&&wifiMenu?tr('Sincronizza','Sync'):(page===bank||page===shared||page===report)?tr('Budget e Conti','Budget and Accounts'):tr('Opzioni','Settings'));back.onclick=()=>{if(page===patrimonio&&patType){patType=null;go(patrimonio);}else go(appearanceChildren.has(page)?soundParent:detail?page:(page===shared||page===syncDevices)&&wifiMenu?sync:(page===bank||page===patrimonio||page===shared||page===report)?budget:null);};head.append(back);}
       head.append(title);hide(nav,!!page);
       for(const n of children){hide(n,!!page||sections.some(s=>s.body===n||s.header===n));}
-      for(const a of sections){if(a.body.tagName==='DETAILS')a.body.open=a===page;}if(page)hide(page.body,false);if(page===syncDevices&&window.LannaDeviceSyncTest&&!devicesBody.dataset.deviceSyncMounted){devicesBody.replaceChildren();window.LannaDeviceSyncTest.mount(devicesBody);}if(page===feedback)drawFeedback();if(page===security)window.LannaWebPinUI?.mount(securityBody);if(page===patrimonio)patRenderF6(patBody,patType,id=>{patType=id;go(patrimonio);});if(page===shared&&!wifiMenu)sharedRenderF71(sharedBody);if(page===report)window.LannaWidget93?.reportMenuF68(reportBody);
+      for(const a of sections){if(a.body.tagName==='DETAILS')a.body.open=a===page;}if(page)hide(page.body,false);if(page===syncDevices&&window.LannaDeviceSyncTest&&!devicesBody.dataset.deviceSyncMounted){devicesBody.replaceChildren();window.LannaDeviceSyncTest.mount(devicesBody,{realTrial:realTrialC});}if(page===feedback)drawFeedback();if(page===security)window.LannaWebPinUI?.mount(securityBody);if(page===personalProfile)window.LannaWelcomeProfile?.mount(profileBody);if(page===patrimonio)patRenderF6(patBody,patType,id=>{patType=id;go(patrimonio);});if(page===shared&&!wifiMenu)sharedRenderF71(sharedBody);if(page===report)window.LannaWidget93?.reportMenuF68(reportBody);
       if(budget){if(wifiLab){hide(wifiLab,page!==shared);if(page===shared)wifiLab.open=true;}hide(budgetNav,!!detail&&page===budget);if(bank){const v=labels[bank.title];labelCard(budgetNav,bank.title,v[0],v[1],v[2],v[3],()=>go(bank));}const pv=labels[patrimonio.title];labelCard(budgetNav,patrimonio.title,pv[0],pv[1],pv[2],pv[3],()=>go(patrimonio));const rv=labels[report.title];labelCard(budgetNav,report.title,rv[0],rv[1],rv[2],rv[3],()=>go(report));budgetItems.forEach((d,i)=>{const a=budgetLabels[i];if(!a)return;if(d.querySelector('#wpSaveBalance')&&bankAccountsC().length){hide(d,true);return;}labelCard(budgetNav,...a,()=>go(budget,d));hide(d,page!==budget||detail!==d);if(page===budget&&detail===d)d.open=true;});}
       if(intelligence){hide(intelNav,page===intelligence&&!!detail);intelItems.forEach((d,i)=>{const a=intelLabels[i];if(!a)return;labelCard(intelNav,...a,()=>go(intelligence,d));hide(d,page!==intelligence||detail!==d);if(page===intelligence&&detail===d)d.open=true;});}
       if(data){if(detail&&detail===historyDetails)void renderImportHistory(historyDetails);if(detail===dataDetails[0]){const select=document.getElementById('settingsImportBankC');if(select)bankOptionsC(select,false,false,bankAccountsC()[0]?.id);}if(detail===dataDetails[2]){const years=document.getElementById('settingsExportYearC');if(years){const old=years.value,known=new Set([...Object.keys(state.monthly),...bankRowsC().map(x=>String(x.row.date||'').slice(0,4))]);years.replaceChildren(new Option(tr('Tutti gli anni','All years'),'all'));for(const y of [...known].filter(y=>/^\d{4}$/.test(y)).sort().reverse())years.add(new Option(y,y));if([...years.options].some(o=>o.value===old))years.value=old;}}hide(dataNav,!!detail);dataDetails.forEach((d,i)=>{const a=dataLabels[i];if(!a)return;labelCard(dataNav,...a,()=>go(data,d));if(i===0)labelCard(dataNav,'Scansione scontrino','Scan receipt','scan','Acquisisci tramite fotocamera','Capture with the camera',()=>document.getElementById('btnScanReceipt')?.click());hide(d,d!==detail);if(detail===d)d.open=true;});}
@@ -18925,6 +19464,47 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
 
     if(soundParent){
       const body=soundParent.body.querySelector('#lannaAppearanceControlsC')||soundParent.body,dashboard=body.querySelector('.wp-appearance-dashboard'),widgetLook=body.querySelector('#widgetAppearance');
+      if(sections.includes(personalProfile)){
+        const personalProfileEntry=document.createElement('div');
+        personalProfileEntry.id='lannaAppearancePersonalProfile';
+        personalProfileEntry.className='lanna-dashboard-entry-draft';
+        body.append(personalProfileEntry);
+        const renderProfileEntry=()=>{personalProfileEntry.replaceChildren();const v=labels[personalProfile.title];labelCard(personalProfileEntry,personalProfile.title,v[0],v[1],v[2],v[3],()=>go(personalProfile));};
+        renderProfileEntry();window.addEventListener('lanna:language-changed',renderProfileEntry);
+      }
+      function appearanceLink(child){
+        if(!child||!sections.includes(child))return null;
+        const slot=document.createElement('div');
+        slot.className='lanna-dashboard-entry-draft';
+        const render=()=>{
+          slot.replaceChildren();
+          const v=labels[child.title];
+          labelCard(slot,child.title,v[0],v[1],v[2],v[3],()=>go(child));
+        };
+        render();window.addEventListener('lanna:language-changed',render);
+        return slot;
+      }
+      const languageEntry=appearanceLink(language),securityEntry=appearanceLink(security);
+      if(languageEntry)body.prepend(languageEntry);
+      const appearanceHeading=body.querySelector('#lannaAppearanceGroupTitleC');
+      if(appearanceHeading)body.prepend(appearanceHeading);
+      const profileEntry=body.querySelector('#lannaAppearancePersonalProfile');
+      if(securityEntry||profileEntry){
+        const securityCard=document.createElement('section');
+        securityCard.id='lannaWebSecurityGroupC';
+        securityCard.className='list-card settings-appearance-unified-29';
+        securityCard.setAttribute('aria-labelledby','lannaWebSecurityGroupTitleC');
+        const title=document.createElement('h3');
+        title.id='lannaWebSecurityGroupTitleC';
+        title.className='settings-appearance-title-c';
+        title.dataset.lannaUserText='';
+        const paint=()=>{title.textContent=tr('Sicurezza','Security');};paint();
+        window.addEventListener('lanna:language-changed',paint);
+        securityCard.append(title);
+        if(securityEntry)securityCard.append(securityEntry);
+        if(profileEntry)securityCard.append(profileEntry);
+        body.after(securityCard);
+      }
       const setGroupTitles=()=>{
         const appearance=body.querySelector('#lannaAppearanceGroupTitleC'),security=soundParent.body.querySelector('#lannaSecurityGroupTitleC');
         if(appearance)appearance.textContent=tr('Aspetto','Appearance');
@@ -18941,7 +19521,7 @@ g.LannaImportUndoV1=Object.freeze({KEY,plan,inspect,revert});
       }
       const place=entry.parentNode===body?entry:liquid;
       if(place&&(dashboard||widgetLook)){
-        const shortcut=document.createElement('div');shortcut.className='lanna-dashboard-entry-draft';place.after(shortcut);
+        const shortcut=document.createElement('div');shortcut.className='lanna-dashboard-entry-draft';if(languageEntry)languageEntry.after(shortcut);else body.prepend(shortcut);
         const renderShortcut=()=>{shortcut.replaceChildren();const v=labels[customDash.title];labelCard(shortcut,customDash.title,v[0],v[1],v[2],v[3],()=>go(customDash));};
         renderShortcut();window.addEventListener('lanna:language-changed',renderShortcut);
         if(dashboard){
@@ -24203,8 +24783,11 @@ function preview(d) {
     for (const [key, input] of Object.entries(fields)) {
       d[key] = input.type === 'checkbox' ? input.checked : input.value.trim();
     }
+    const result=mapChatField?.value();
+    if(result&&!result.error)d.locationMapTest=result.place;
   }
 
+  let mapChatField;
   if (d.manual) {
     const chooser = document.createElement('div');
     chooser.className = 'lanna-chat-kind';
@@ -24220,7 +24803,7 @@ function preview(d) {
       button.onclick = () => {
         if (kind === d.kind) return;
         readFields();
-        preview({...d, kind, category:'', recurring:false,cadence:null});
+        preview({...d, kind, category:'', recurring:false,cadence:null,locationMapTest:null});
       };
       chooser.append(button);
     }
@@ -24282,6 +24865,7 @@ function preview(d) {
     account.addEventListener('change',readFields);
   }
   field('amount', d.kind === 'event' ? 'Importo facoltativo' : 'Importo');
+  if(d.kind==='expense'&&!d.quickAddID)mapChatField=window.LannaSpendingMap?.field(b,{desc:fields.desc,date:fields.date,seed:d.locationMapTest,archive:window.lannaActionBridge.mapLocalExpenses});
   if (d.kind !== 'event' && !d.quickAddID) {
     field('recurring', 'Movimento ricorrente', 'checkbox');
     const host=document.createElement('div');b.append(host);const R=window.LannaE71;
@@ -24318,6 +24902,8 @@ function preview(d) {
   action('Conferma', async () => {
     if (b.inert) return;
     readFields();
+    const location=mapChatField?.value();
+    if(location?.error){message.textContent=location.error;return;}
     if(d.recurring&&(cadenceEditing||!window.LannaE71.valid(d.cadence))){message.dataset.cadenceError='1';message.textContent=window.LannaE71.t('Conferma prima la cadenza.','Confirm the frequency first.');return;}
     clearCadenceError();
     const amount = d.amount ? window.walletProParseAmount(d.amount, window.LannaLocale?.language()==='en'?'us':'it') : 0;
@@ -25045,7 +25631,7 @@ const quick={
  Aiuto:{en:'Help',body:'Scrivimi o parlami naturalmente. Posso registrare movimenti, consultare documenti, creare grafici e analizzare dati storici. Controlla sempre la scheda prima di salvare.',english:'Enter transactions, explore your archive, create historical charts and trends. Review entries before saving.',sections:[['Registra un’entrata','Register income','Scrivi o pronuncia «Aggiungi» e compila manualmente la scheda.','Type or say “Add income” to fill the draft manually.',['Ho ricevuto lo stipendio di 2.800 euro','Aggiungi un bonifico ricevuto di 500 euro','Aggiungi'],['Add income']],['Registra un’uscita','Register expense','Oppure pronuncia «Aggiungi», scegli Uscita e compila la scheda.','Type or say “Add expense” to fill the draft manually.',['Ho speso 50 euro di benzina','Ieri ho pagato 120 euro al supermercato','Aggiungi'],['Add expense']],['Interroga l’archivio','Explore your archive','Consulta i dati registrati.','Explore recorded data.',['Quanto ho speso questo mese?','Quanto ho guadagnato nel 2025?','Quante ferie mi sono rimaste?'],['How much did I spend this month?']],['Crea un grafico','Create a chart','Visualizza i dati e aggiungili alla Dashboard.','View charts and add them to the Dashboard.',['Crea un grafico dello stipendio 2026','Grafico carburante tutti gli anni'],['Chart salary 2026']],['Scopri gli Andamenti','Discover Trends','Una tabella e un grafico con dati significativi. Aggiungi l’intera analisi alla Dashboard: si aggiorna con i dati. Nessuna previsione.','A table and chart of historical data. Save a dynamic dashboard card. No forecasts.',['Andamento stipendio','Andamento luce 2026','Andamento TFR','Andamento ferie','Andamento carburante 2025 e 2026','Andamento telefonia'],['Trend salary','Trend electricity 2026','Trend fuel 2025 2026']],['Acquisisci documenti','Documents','Consulta i documenti o acquisisci uno scontrino.','Consult documents or scan a receipt.',['Scansiona uno scontrino','Mostrami le bollette della luce','Mostra la busta paga di gennaio 2025'],['Scan receipt']]]}}
 function quickHelp(name,firstEntry=false){const d=quick[name],chat=document.getElementById('lannaPaConversation'),input=document.getElementById('lannaPaInput');if(!d||!chat||!input)return;const card=node(chat,'div',null,'lanna-pa-bubble assistant lanna-quick-help');card.setAttribute('data-lanna-user-text','');if(firstEntry)card.dataset.lannaWelcomeHelp='1';node(card,'h3',en()?d.en:name);node(card,'p',en()?d.english:d.body);const ex=a=>a.forEach(example=>{const cmd=typeof example==='string'?example:example.command;const label=typeof example==='string'?example:example.label;const b=node(card,'button',label,'lanna-quick-example');b.type='button';b.onclick=()=>{input.value=cmd;input.dispatchEvent(new Event('input',{bubbles:true}));try{input.focus({preventScroll:true});}catch(_){input.focus();}};});if(d.sections)d.sections.forEach(([it,eng,desc,de,examples,ee])=>{node(card,'h4',en()?eng:it);node(card,'p',en()?de:desc);ex(en()?ee:examples);});else ex(en()?d.exEn:d.examples);if(!firstEntry)W.LannaChatScroll?.start(card);return card;}
 // First entry only. Use the existing Help renderer; the composer is never disabled.
-const welcomeKey='lanna_pia_welcome_seen_v1', tutorialKey='lanna_e71_tutorial_disabled_v1';
+const welcomeKey='lanna_pia_welcome_seen_v1', tutorialKey=window.LannaE71?.tutorialKey?.()||'lanna_e71_tutorial_disabled_v1';
 const welcomeCopy=[
  ['Ciao, sono Lanna! 👋','Hi, I’m Lanna! 👋'],
  ['Iniziamo da qui. Puoi scrivermi oppure toccare il microfono per parlarmi.','Let’s start here. You can write to me or tap the microphone to talk to me.'],
@@ -25074,7 +25660,7 @@ function initWelcome(){
   timer=null;
   if(!visible()||busy())return;
   if(step<welcomeCopy.length){
-   const b=node(chat,'div',t(...welcomeCopy[step]),'lanna-pa-bubble assistant');
+   const b=node(chat,'div',(step===0?window.LannaWelcomeProfile?.welcomeGreeting():null)||t(...welcomeCopy[step]),'lanna-pa-bubble assistant');
    b.dataset.lannaWelcomeStep=String(step++);
    timer=W.setTimeout(next,1200);
   }else if(!chat.querySelector('[data-lanna-welcome-help]'))quickHelp('Aiuto',true);
@@ -25107,7 +25693,7 @@ function initWelcome(){
   enter();
  });
  W.addEventListener('lanna:language-changed',()=>{
-  chat.querySelectorAll('[data-lanna-welcome-step]').forEach(b=>{b.textContent=t(...welcomeCopy[Number(b.dataset.lannaWelcomeStep)]);});
+  chat.querySelectorAll('[data-lanna-welcome-step]').forEach(b=>{b.textContent=(Number(b.dataset.lannaWelcomeStep)===0?window.LannaWelcomeProfile?.welcomeGreeting():null)||t(...welcomeCopy[Number(b.dataset.lannaWelcomeStep)]);});
   const old=chat.querySelector('[data-lanna-welcome-help]');
   if(old){const updated=quickHelp('Aiuto',true);if(updated)old.replaceWith(updated);}
  });
@@ -26467,6 +27053,8 @@ html body .r22-swipe > .r22-movement-tools {
   border:0;border-radius:999px;color:#fff;cursor:pointer;background:#c72435;
 }
 .r22-movement-tools > .r22-edit{background:#005fb8}
+.r22-movement-tools > .r22-location{background:#166c43}
+html body :is(#speseList,#incomeList) > .e713-movement.r22-swipe:has(.r22-location){--r22-reveal:162px}
 .r22-movement-tools > button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 html body .r22-swipe.r22-open > .r22-movement-tools,
 html body .r22-swipe > .r22-movement-tools:focus-within{opacity:var(--r23-reveal-opacity,1);pointer-events:auto}
@@ -26728,7 +27316,7 @@ html body .r22-swipe.r23-dragging {
   .lanna-landscape-detail p { margin: 0 0 8px; overflow-wrap: anywhere; }
   .lanna-landscape-detail .lanna-detail-description { white-space: pre-wrap; line-height: 1.42; }
   .lanna-landscape-detail .lanna-detail-amount { font-size: 1.25rem; font-weight: 700; }
-  .lanna-landscape-detail .lanna-detail-context { color: var(--lanna-secondary, var(--text)); }
+  .lanna-landscape-detail .lanna-detail-context, .lanna-landscape-detail .lanna-detail-place { color: var(--lanna-secondary, var(--text)); }
   .e713-movement.lanna-detail-selected { outline: 2px solid var(--blue); outline-offset: -2px; }
 
   html body #view-impostazioni.active:not(.settings-root-home-c) {
@@ -26826,8 +27414,9 @@ html body .r22-swipe.r23-dragging {
     const panel = document.createElement('aside');
     panel.className = 'lanna-landscape-detail';
     panel.setAttribute('aria-live', 'polite');
-    let selected;
+    let selected, detailVersion=0;
     function draw(row) {
+      const version=++detailVersion;
       selected?.classList.remove('lanna-detail-selected');
       selected = row;
       selected?.classList.add('lanna-detail-selected');
@@ -26845,7 +27434,20 @@ html body .r22-swipe.r23-dragging {
       if (amount) append(panel, 'p', amount.textContent, 'lanna-detail-amount').style.color = amount.style.color;
       const context = [category, bank, date].map(x => x?.trim()).filter(Boolean).join(' · ');
       if (context) append(panel, 'p', context, 'lanna-detail-context');
-      append(panel, 'p', row.querySelector('.e713-movement-desc b')?.textContent || '', 'lanna-detail-description');
+      const description=append(panel, 'p', row.querySelector('.e713-movement-desc b')?.textContent || '', 'lanna-detail-description');
+      const isIncome=list.id==='incomeList';
+      const rawIndex=isIncome?picker?.dataset.incomeCat:list.id==='speseList'?picker?.dataset.changeExpCategory:undefined;
+      if (/^(0|[1-9]\d*)$/.test(rawIndex ?? '')) {
+        const index=Number(rawIndex), current=()=> (isIncome?window.lannaActionBridge?.mapLocalIncomes?.():window.lannaActionBridge?.mapLocalExpenses?.())?.[index];
+        const expense=current(), resolve=isIncome?(x=>window.LannaSpendingMap?.clean(x.locationMapTest)):window.LannaSpendingMap?.movementPlace;
+        if (expense && resolve) Promise.resolve(resolve(expense)).then(place => {
+          if (version!==detailVersion || selected!==row || !row.isConnected || current()!==expense) return;
+          const name=place?.city || place?.name;
+          if (!name) return;
+          const location=append(panel, 'p', label('Luogo: ', 'Place: ')+name, 'lanna-detail-place');
+          panel.insertBefore(location,description);
+        }).catch(()=>{});
+      }
       panel.scrollTop = 0;
     }
     function select(event) {
@@ -26861,6 +27463,7 @@ html body .r22-swipe.r23-dragging {
     draw(null);
     list.addEventListener('click', select);
     list.addEventListener('keydown', select);
+    window.addEventListener('lanna:profile-changed',()=>{if(layout.matches&&selected?.isConnected)draw(selected);});
     new MutationObserver(() => { if (selected && !list.contains(selected)) draw(null); }).observe(list, {childList:true});
     layout.addEventListener('change', () => { if (layout.matches) draw(selected?.isConnected ? selected : null); });
   }

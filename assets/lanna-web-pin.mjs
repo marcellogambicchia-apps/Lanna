@@ -108,6 +108,7 @@ function initialize(){
   html.classList.remove(lockedClass);lockBody.disconnect();
   for(const n of setInert)n.inert=false;
   setInert.clear();gate.replaceChildren();
+  window.dispatchEvent(new Event('lanna:web-pin-unlocked'));
  }
  function showGate(mode='pin',answer=null){
   gate.replaceChildren();
@@ -115,7 +116,8 @@ function initialize(){
   const panel=el('section',null,gate,'lwp-panel');
   const img=el('img',null,panel,'lwp-logo');img.src='./apple-touch-icon.png';img.width=60;img.height=60;img.alt='';
   if(mode==='pin'){
-   heading(panel,t('Sblocca Lanna','Unlock Lanna'),t('Inserisci il PIN per vedere i tuoi dati.','Enter your PIN to view your data.'));
+   const name=window.LannaWelcomeProfile?.name();
+   heading(panel,name?t('Benvenuto, '+name,'Welcome, '+name):t('Sblocca Lanna','Unlock Lanna'),t('Inserisci il PIN per vedere i tuoi dati.','Enter your PIN to view your data.'));
    const f=form(panel,async v=>{if(!await api.unlock(v.get('current')))return false;reveal(gen);},pinWrong());
    field(f,'current','PIN',true);btn(t('Sblocca','Unlock'),f);
    btn(t('Recupera PIN','Recover PIN'),panel,()=>showGate('challenge'),'subtle');

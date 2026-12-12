@@ -1,0 +1,6 @@
+GeoNames – cities5000, CC BY 4.0
+https://www.geonames.org/export/
+https://creativecommons.org/licenses/by/4.0/
+https://download.geonames.org/export/dump/cities5000.zip
+Rielaborazione: solo centri abitati, nome principale/ASCII, codice Paese e coordinate arrotondate. I punti sono riferimenti per la città, non indirizzi degli esercenti.
+Paesi e territori: https://download.geonames.org/export/dump/countryInfo.txt
