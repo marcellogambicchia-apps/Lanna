@@ -1,17 +1,40 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import {createHash} from 'node:crypto';
-const walk=(dir)=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.name.startsWith('.')&&!e.isFile()?[]:e.isDirectory()?walk(dir+'/'+e.name):[dir+'/'+e.name]);
-const files=walk('.').filter(p=>!p.includes('/licenze/')&&p!=='./OneSignalSDKWorker.js'&&p!=='./assets/lanna-onesignal-id.js'&&p!=='./assets/notifiche-locali-5.0.0.js'&&p!=='./assets/onesignal-config-5.0.0.js'&&p!=='./manifest.json'&&!/^\.\/README[^/]*\.txt$/.test(p)&&!p.endsWith('.nojekyll')&&!p.endsWith('sw.js')&&!p.endsWith('.md')&&!p.startsWith('./manutenzione/')&&!p.startsWith('./docs/')).sort();
-const digest=data=>createHash('sha256').update(data).digest('hex');
-const original=fs.readFileSync('index.html','utf8');
-const marker=/<meta name="lanna-web-release" content="(?:pending|[0-9a-f]{12})">/;
-if(!marker.test(original))throw Error('Marcatore release Lanna mancante');
-const canonical=original.replace(marker,'<meta name="lanna-web-release" content="pending">');
-const template=fs.readFileSync(new URL('./sw-template',import.meta.url),'utf8');
-const hash=Object.fromEntries(files.map(p=>[p,digest(p==='./index.html'?canonical:fs.readFileSync(p))]));
-const tag=digest(JSON.stringify(hash)+'\n'+template).slice(0,12);
-const html=canonical.replace(marker,'<meta name="lanna-web-release" content="'+tag+'">');
-hash['./index.html']=digest(html);
-const head='/* Lanna Web: precache integrale verificata per scope. Non modifica gli archivi locali. */\nconst HASH=Object.freeze('+JSON.stringify(hash,null,2)+');\nconst VERSION='+JSON.stringify(tag)+';\n';
-fs.writeFileSync('index.html',html);
-fs.writeFileSync('sw.js',head+template);
+import {onlineOnly, publicFiles, root} from './file-pubblici.mjs';
+
+const args = process.argv.slice(2);
+const check = args.length === 1 && args[0] === '--check';
+if (args.length && !check) throw new Error('Uso: node manutenzione/aggiorna-cache.mjs [--check]');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const digest = data => createHash('sha256').update(data).digest('hex');
+const original = read('index.html');
+const marker = /<meta name="lanna-web-release" content="(?:pending|[0-9a-f]{12})">/g;
+const replaced = '<meta name="lanna-web-release" content="pending">';
+if ([...original.matchAll(marker)].length !== 1) throw new Error('Marcatore release Lanna mancante o duplicato');
+const canonical = original.replace(marker, replaced);
+const template = read('manutenzione/sw-template');
+const lines = [...template.matchAll(/^\/\/ LANNA_RELEASE_NOTES ([^\r\n]{1,2048})$/gm)];
+if (lines.length !== 1) throw new Error('Il template deve avere esattamente una riga di note di rilascio');
+const notes = JSON.parse(lines[0][1]);
+const visible = original.match(/class="lanna-header-version" aria-label="(\d+\.\d+\.\d+T?)"/)?.[1];
+if (!visible || notes.version !== visible || !['it','en'].every(l => Array.isArray(notes[l]) && notes[l].length <= 3 && notes[l].every(v => typeof v === 'string' && v.trim() && v.length <= 160))) {
+  throw new Error('Note di rilascio non valide per la versione visibile');
+}
+const files = publicFiles().filter(f => f !== 'sw.js' && !onlineOnly.has(f));
+const hash = Object.fromEntries(files.map(f => ['./'+f, digest(f === 'index.html' ? canonical : fs.readFileSync(path.join(root, f)))]));
+const tag = digest(JSON.stringify(hash)+'\n'+template).slice(0,12);
+const html = canonical.replace(replaced, '<meta name="lanna-web-release" content="'+tag+'">');
+hash['./index.html'] = digest(html);
+const worker = '/* Lanna Web: precache integrale verificata per scope. Non modifica gli archivi locali. */\nconst HASH=Object.freeze('+JSON.stringify(hash,null,2)+');\nconst VERSION='+JSON.stringify(tag)+';\n'+template;
+const unchanged = original === html && read('sw.js') === worker;
+if (check && !unchanged) {
+  console.error('Cache non allineata: esegui node manutenzione/aggiorna-cache.mjs senza --check.');
+  process.exitCode = 1;
+} else {
+  if (!unchanged) {
+    fs.writeFileSync(path.join(root,'index.html'),html);
+    fs.writeFileSync(path.join(root,'sw.js'),worker);
+  }
+  console.log(`Cache ${unchanged ? 'verificata' : 'rigenerata'}: ${files.length} risorse, release ${tag}.`);
+}

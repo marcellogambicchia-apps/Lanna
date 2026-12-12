@@ -1,12 +1,11 @@
 /* Lanna Web: precache integrale verificata per scope. Non modifica gli archivi locali. */
 const HASH=Object.freeze({
-  "./licenze/Mappe.txt": "7d1f6c6c0bff7a7324c5e5a5099b763027fba5ebe450fb71addf94d4e9ea0b06",
-  "./assets/lanna-map-report-world.jpg": "6c00984627301c566d8650b30c77cb875490595d9354f947313a4ec39b3fef0b",
   "./apple-touch-icon.png": "997091af8d81f51c14414f7a4f8ed5b3ca6e493f34c16c07ea1bc01d2aa3e882",
   "./assets/delta-rehearsal.mjs": "6c90154787adb03c673e2eacfe89cf189b2da8142e720416d71ee09c1fe84890",
   "./assets/jsqr-1.4.0.js": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
   "./assets/jsqr-LICENSE.txt": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
   "./assets/lanna-device-sync.mjs": "d81c903242da2898f79b0cbbd6fe2f16c81b0769fa8216f93f109fccf59f4aaa",
+  "./assets/lanna-map-report-world.jpg": "6c00984627301c566d8650b30c77cb875490595d9354f947313a4ec39b3fef0b",
   "./assets/lanna-map-report.js": "de468077063f8ac26f0241bbbbb19e1ffe24c7743160014b514ca5d4b0bc32b7",
   "./assets/lanna-movement-deletions.mjs": "640db828cf9b8b55a92fc2655dc3f4bfbe1e9e325d217400cad151f731979eb3",
   "./assets/lanna-real-transfer-test.mjs": "6f4532ebd1dea5b8d4ad3e25557f111dce7e37775cec8806995fc6e8c754d259",
@@ -32,7 +31,6 @@ const HASH=Object.freeze({
   "./assets/lanna-web.js": "a412eec12219a2a105d5c73be6a0565061bbf1128d4472b8e7b89ad1076e5212",
   "./assets/lanna-welcome-profile.mjs": "f51b9c61876782b4037da6ea6e72b37b2267345211e6a59eb06406fa550324e8",
   "./assets/lanna-wifi-lab.css": "4b9721620e314c0f61f92ddc7c9e2aaeaff599607806b948230368d5bcdc125c",
-  "./assets/lanna-wifi-lab.js": "d4aa8b3f859bdbcfa562b7714805ba8a4b15e6ee0eb7012d87846b0d65db2d9a",
   "./assets/lanna-wifi-pages.js": "50228e086a002b571dacd5e72c341ed8fe746031d9d49533d108921c2356f0a5",
   "./assets/lanna-world-place-index.js": "ce4bcce653f8398ecea45cdd44c9de2192f6070031f23fa7866ece0855e917f7",
   "./assets/leaflet-1.9.4.css": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
@@ -42,10 +40,12 @@ const HASH=Object.freeze({
   "./assets/qrcode-generator-LICENSE.txt": "40e01104d7c960299753c0599d29547833dc5c8399d4ba976a511ef218878939",
   "./icon-192.png": "268f9be64d348b78bf444765097675b5290a15c163fcf5cdec8f82fcc9a40b81",
   "./icon-512.png": "9adf494fb4c9dee10bbd231b7403d47a8b69cbea7c4a554e3db594e71f6774b4",
-  "./index.html": "935ed7f83dd24e20b5ba711c4c81adf10dc23bd8bd2b6f25ed3d7c182f50e367",
+  "./index.html": "16611570883080800dfe08081070a85f77f4fb83a830e98115d562372fc47584",
   "./lanna-intro.mp4": "e85c4dcfe2e8d2f66f3c11abd6837bad8ca1dac0a4d91b7b7064e12918736479",
   "./licenze/GeoNames-citta-App-Test.txt": "99f83666801d287f4979e00a75cc3cc99211716aa2f796e21091d4a5767e4b70",
   "./licenze/Mappa-Comuni-App-Test.txt": "b03bfadb32f65c5d8895e17582423032eb33fd8165ae3048b9aecc3f02e4fc67",
+  "./licenze/Mappe.txt": "7d1f6c6c0bff7a7324c5e5a5099b763027fba5ebe450fb71addf94d4e9ea0b06",
+  "./licenze/TERZE-PARTI.txt": "ccea6c7b6d466370a7996c4b12ea1f9d98d7df4881202941659167ca8182b8b1",
   "./manifest.webmanifest": "bfd8ebe8a30f328dcd00a2db72c1f9e4e64f2d6d67c13fdd9f7ff6f625353e1d",
   "./push/onesignal/OneSignalSDKWorker.js": "1dce382f0eb1d49cb8d2036e516bce26d7477e0c053bbd5477f1f6ec8b163847",
   "./sounds28/lanna-bell-chat.wav": "055d8eae804188c7ce571e0b84636cb38d0a56f0f676f3ae0eb3a1a4e38b7d3a",
@@ -65,6 +65,7 @@ const HASH=Object.freeze({
   "./sounds28/lanna-wood-send.wav": "2af3be85af068014b2688d35d94cee7b8b6f6c0fd998e9687b9c3e661907504d",
   "./sounds28/lanna-wood.wav": "80536382d323d86b07f0406d41ecc8963e6164310eb8fe4d2825a6d52ed4cf02",
   "./vendor/SheetJS-0.20.3-LICENSE": "4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64",
+  "./vendor/Tesseract-4.1.4-LICENSE.md": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
   "./vendor/Tesseract-Core-4.0.4-LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
   "./vendor/lang/Tessdata-Fast-COPYRIGHT.txt": "33fb8161898e34fcf5c6b8585d6be97642d7e8f34a922e783c6c5c970d0b09ad",
   "./vendor/lang/eng.traineddata.gz": "75d12471a3f70f776364ddbbeb5032cce3e5457df4e7c3515cf2dfa08cb2e3c5",
@@ -79,7 +80,7 @@ const HASH=Object.freeze({
   "./vendor/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
   "./vendor/xlsx.full.min.js": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
 });
-const VERSION="8c00c1105a21";
+const VERSION="9089f6a7e66a";
 // LANNA_RELEASE_NOTES {"version":"1.1.4","it":["Aggiunta Mappa Movimenti: ora puoi chiedere a P.I.A. dove hai fatto acquisti e vederli sulla mappa.","Aggiunta la sincronizzazione con i tuoi dispositivi: aggiorna i movimenti sulla stessa rete Wi-Fi, anche senza Internet.","PIN facoltativo: puoi impostarlo in Opzioni → Aspetto e Sicurezza → Sicurezza."],"en":["Added the Transaction Map: ask P.I.A. where you shopped and see your purchases on the map.","Added device sync: update transactions on the same Wi-Fi network, even without Internet access.","Optional PIN: set it in Settings → Appearance and Security → Security."]}
 const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
 const absolute=p=>new URL(p,ROOT);

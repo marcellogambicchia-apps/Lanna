@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.onesignal.com https://api.onesignal.com 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.maps.eox.at; font-src 'self' data: blob:; connect-src 'self' https://*.onesignal.com https://onesignal.com https://*.os.tc blob: data:; worker-src 'self' blob:; child-src 'self' blob:; frame-src https://*.onesignal.com https://*.os.tc; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Lanna">
-<meta name="lanna-web-release" content="8c00c1105a21">
+<meta name="lanna-web-release" content="9089f6a7e66a">
 <meta name="theme-color" content="#FFF3E8">
 <script id="lanna-ios-home-navigation">
 if (navigator.standalone === true && /\biPhone\b/.test(navigator.userAgent) &&
@@ -14,7 +14,6 @@ if (navigator.standalone === true && /\biPhone\b/.test(navigator.userAgent) &&
 }
 </script>
 <script src="./assets/lanna-web.js" defer></script>
-<script src="./assets/lanna-wifi-lab.js" defer></script>
 <script src="./assets/qrcode-generator-1.4.4.js" defer></script>
 <script src="./assets/jsqr-1.4.0.js" defer></script>
 <script src="./assets/lanna-wifi-pages.js" defer></script>
@@ -2829,7 +2828,7 @@ async function restoreAutonomous(target,expected){
  }catch(e){if(requested)faultScreen('Ripristino SQLite interrotto: conserva le copie di emergenza. '+e.message);throw e;}
  finally{if(!success){restoring=false;switching=false;}drawPrimary();}
 }
-function faultScreen(message,recover){fault=true;status(message);const d=document;if(!d.body||d.getElementById('lannaPrimaryFault'))return;const panel=d.createElement('section');panel.id='lannaPrimaryFault';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;inset:0;z-index:2147483647;background:var(--card,#fff);color:var(--text,#111);padding:calc(env(safe-area-inset-top,0px) + 20px) 20px;overflow:auto';const h=d.createElement('h2');h.textContent='Archivio SQLite: avvio/salvataggio protetto';const text=d.createElement('p');text.textContent=message+' Nessun archivio è stato scelto automaticamente. Non disinstallare Lanna.';panel.append(h,text);const b=d.createElement('button');b.className='action-btn';b.textContent='Riprova';b.onclick=()=>location.reload();panel.append(b);if(recover){const fix=d.createElement('button');fix.className='action-btn';fix.textContent='Recupera archivio verificato';fix.onclick=async()=>{if(fix.disabled||!confirm('Confermi il recupero descritto nel messaggio? Conserva prima un backup esterno.'))return;fix.disabled=true;try{await recover();location.reload();}catch(_){alert('Recupero non verificato. Non disinstallare Lanna.');fix.disabled=false;}};panel.append(fix);}const exportButton=d.createElement('button');exportButton.className='action-btn';exportButton.textContent='Esporta copie di emergenza';exportButton.onclick=async()=>{try{let native=null,stored=null,checkpoint=null;try{const raw=await readSQLite();native=raw?decode(raw):null;}catch(_){}try{if(db)stored=(await get())?.keys||null;}catch(_){}try{if(db)checkpoint=(await get(CHECKPOINT))?.keys||null;}catch(_){}const data={format:'lanna-sqlite-recovery-195b',version:1,local:localSnapshot(),sqlite:native,indexedDB:stored,beforeRestore:autonomousRecovery||checkpoint};const file=new File([JSON.stringify(data)],'Lanna-emergenza-195B.json',{type:'application/json'});if(navigator.canShare?.({files:[file]})&&navigator.share)await navigator.share({files:[file]});else{const url=URL.createObjectURL(file),link=d.createElement('a');link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),20000);}}catch(_){alert('Esportazione non riuscita. Conserva il dispositivo e il backup precedente.');}};panel.append(exportButton);d.body.append(panel);}
+function faultScreen(message,recover){fault=true;status(message);const d=document;if(!d.body||d.getElementById('lannaPrimaryFault'))return;const panel=d.createElement('section');panel.id='lannaPrimaryFault';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;inset:0;z-index:2147483647;background:var(--card,#fff);color:var(--text,#111);padding:calc(env(safe-area-inset-top,0px) + 20px) 20px;overflow:auto';const h=d.createElement('h2');h.textContent=isIOS()?'Archivio SQLite: avvio/salvataggio protetto':'Archivio: avvio/salvataggio protetto';const text=d.createElement('p');text.textContent=message+' Nessun archivio è stato scelto automaticamente. Non disinstallare Lanna.';panel.append(h,text);const b=d.createElement('button');b.className='action-btn';b.textContent='Riprova';b.onclick=()=>location.reload();panel.append(b);if(recover){const fix=d.createElement('button');fix.className='action-btn';fix.textContent='Recupera archivio verificato';fix.onclick=async()=>{if(fix.disabled||!confirm('Confermi il recupero descritto nel messaggio? Conserva prima un backup esterno.'))return;fix.disabled=true;try{await recover();location.reload();}catch(_){alert('Recupero non verificato. Non disinstallare Lanna.');fix.disabled=false;}};panel.append(fix);}const exportButton=d.createElement('button');exportButton.className='action-btn';exportButton.textContent='Esporta copie di emergenza';exportButton.onclick=async()=>{try{let native=null,stored=null,checkpoint=null;try{const raw=await readSQLite();native=raw?decode(raw):null;}catch(_){}try{if(db)stored=(await get())?.keys||null;}catch(_){}try{if(db)checkpoint=(await get(CHECKPOINT))?.keys||null;}catch(_){}const data={format:'lanna-sqlite-recovery-195b',version:1,local:localSnapshot(),sqlite:native,indexedDB:stored,beforeRestore:autonomousRecovery||checkpoint};const file=new File([JSON.stringify(data)],'Lanna-emergenza-195B.json',{type:'application/json'});if(navigator.canShare?.({files:[file]})&&navigator.share)await navigator.share({files:[file]});else{const url=URL.createObjectURL(file),link=d.createElement('a');link.href=url;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),20000);}}catch(_){alert('Esportazione non riuscita. Conserva il dispositivo e il backup precedente.');}};panel.append(exportButton);d.body.append(panel);}
 // Private release harness: enable the live archive boundary only on the local test entry.
 function createWebSyncBoundary(){
  const available=()=>(location.origin==='https://marcellogambicchia-apps.github.io'&&location.pathname.startsWith('/Lanna/'))&&!isIOS()&&db?.version===2;
@@ -3039,6 +3038,13 @@ function executeApp(){const nodes=Array.from(document.querySelectorAll('script[t
  // Replay it once for legacy listeners registered by the application scripts.
  document.dispatchEvent(new Event('DOMContentLoaded',{bubbles:true}));window.dispatchEvent(new Event('load'));
 }
+function hydrateStartupCache(keys,rev){
+ try{restoreCache(keys);nativeSet.call(localStorage,REV,String(rev));}
+ catch(error){
+  if(isIOS()||error?.name==='QuotaExceededError')throw error;
+  throw Object.assign(Error('Copia locale non verificata: archivio IndexedDB conservato.'),{code:'lanna-cache-hydration',cause:error});
+ }
+}
 async function start(){if(started)return;if(isIOS()&&document.visibilityState==='hidden'){document.addEventListener('visibilitychange',function visible(){if(document.visibilityState!=='hidden'){document.removeEventListener('visibilitychange',visible);void start();}});return;}started=true;let message='', freshEmpty=false, nativeModeAvailable=false;try{
  if(isIOS()&&typeof plugin()?.sqliteOnlyState==='function'){
   const state=await plugin().sqliteOnlyState();
@@ -3109,15 +3115,14 @@ async function start(){if(started)return;if(isIOS()&&document.visibilityState===
   }
   const migrated=valid(local)&&localRev>dbRev?local:Object.assign({},stored,additions);
   const revision=Math.max(localRev,dbRev)+1;
-  restoreCache(migrated);
-  nativeSet.call(localStorage,REV,String(revision));
+  hydrateStartupCache(migrated,revision);
   await put(migrated,revision);
   message='Archivio IndexedDB aggiornato e verificato';
  }
  else if(!valid(record.keys)){throw Error('Archivio IndexedDB non valido: nessun dato sovrascritto')}
- else if(!valid(local)){restoreCache(record.keys);nativeSet.call(localStorage,REV,String(dbRev));message='Archivio locale ricostruito da IndexedDB'}
+ else if(!valid(local)){hydrateStartupCache(record.keys,dbRev);message='Archivio locale ricostruito da IndexedDB'}
  else if(localRev>dbRev){await put(local,localRev);message='Recuperati in IndexedDB i salvataggi locali più recenti'}
- else if(dbRev>localRev){restoreCache(record.keys);nativeSet.call(localStorage,REV,String(dbRev));message='Dati caricati da IndexedDB'}
+ else if(dbRev>localRev){hydrateStartupCache(record.keys,dbRev);message='Dati caricati da IndexedDB'}
  else if(!same(local,record.keys)){
   // Same revision but divergent content: never choose a winner automatically.
   // Keep both physical stores unchanged; start in compatibility-only mode.
@@ -3158,7 +3163,13 @@ async function start(){if(started)return;if(isIOS()&&document.visibilityState===
  }
  }
  nativeSet.call(localStorage,FLAG,'1');nativeSet.call(localStorage,'lanna_db_bridge_enabled_v1','1');window.LannaDBPrimary={flush,syncBoundary:createWebSyncBoundary(),stageVerifiedKeys,backupKeys,restorePrimary,resetFinancialData,activateAutonomous,finalizeLegacy,get legacyRemoved(){return legacyRemoved},get isAutonomous(){return autonomous},get canWrite(){return !switching&&!fault&&!resetting&&!restoring&&!siriSuspended},get isSQLite(){return sqliteRaw!==null||switching},check:async()=>{if(sqliteRaw!==null){await backupKeys();return true;}await flush();const r=await get();return !!r&&r.revision===Number(localStorage.getItem(REV)||0)&&same(r.keys,localSnapshot())},get status(){return message}};installMirror();
- }catch(e){message='Avvio protetto con archivio locale: '+e.message;console.error(autonomous?'Lanna SQLite startup':'Lanna archive startup',e);window.LannaDBPrimary=null;if(isIOS()||localStorage.getItem(SQLFLAG)==='1'||e.code?.startsWith('lanna-writer-')){faultScreen('Avvio non verificato: '+e.message);return;}}
+ }catch(e){
+  message='Avvio protetto con archivio locale: '+e.message;console.error(autonomous?'Lanna SQLite startup':'Lanna archive startup',e);window.LannaDBPrimary=null;
+  const quota=!isIOS()&&e?.name==='QuotaExceededError';
+  if(quota||isIOS()||localStorage.getItem(SQLFLAG)==='1'||e?.code==='lanna-cache-hydration'||(typeof e?.code==='string'&&e.code.startsWith('lanna-writer-'))){
+   faultScreen(quota?'Spazio locale insufficiente per avviare Lanna in sicurezza. Esporta la copia di emergenza prima di liberare spazio.':'Avvio non verificato: '+e.message);return;
+  }
+ }
  executeApp();initPrimary();
  setTimeout(()=>requestAnimationFrame(()=>{
   document.documentElement.classList.remove('lanna-startup','lanna-startup-dark','lanna-startup-en');

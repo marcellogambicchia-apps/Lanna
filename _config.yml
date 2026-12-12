@@ -1,0 +1,4 @@
+# GitHub Pages builds from main. Do not copy release tools or test material.
+exclude:
+  - manutenzione/
+  - PUBBLICAZIONE.md

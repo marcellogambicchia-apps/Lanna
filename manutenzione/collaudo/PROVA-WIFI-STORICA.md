@@ -1,5 +1,7 @@
 # Lanna Web · abbinamento con un solo QR
 
+> **Archivio storico.** Queste istruzioni e questi helper appartengono alla vecchia prova a un solo QR. Non funzionano con il sito corrente senza il corrispondente progetto storico. Per la sincronizzazione attuale usa App Test e le istruzioni nel README di collaudo.
+
 Prova integrata in **Opzioni → Budget e Conti → Conto condiviso · prova Wi-Fi**. Usa soltanto tre movimenti fittizi predefiniti. Non legge, trasmette o modifica l’archivio vero. Non caricare questo ZIP su GitHub Pages: è la prova locale con un solo QR.
 
 1. Sul Mac apri il Terminale nella cartella estratta. Ricava l'indirizzo Wi-Fi con **ipconfig getifaddr en0**.

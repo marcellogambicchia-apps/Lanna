@@ -1,29 +1,60 @@
-# Deploy e ripristino
+# Pubblicazione di Lanna Web
 
-Questo pacchetto non modifica GitHub. Prima di pubblicare: collaudare un backup Wallet-PRO di prova, rivedere privacy e licenze (vedi sotto) e scegliere il percorso definitivo.
+- Repository: [marcellogambicchia-apps/Lanna](https://github.com/marcellogambicchia-apps/Lanna)
+- GitHub Pages: ramo esistente `main`, radice `/`
+- URL ufficiale: https://marcellogambicchia-apps.github.io/Lanna/
+- `/Wallet-PRO/` è il vecchio sito, non una destinazione di pubblicazione.
+  Per trasferire un archivio usa un backup, non un reindirizzamento.
 
-1. Conservare il commit e un archivio della versione Wallet-PRO prima di sostituirla. Non cancellare repository o cronologia.
-2. Aprire un ramo di verifica. Copiare **il contenuto** della cartella Lanna-GitHub-Pages alla radice destinata a Pages, incluso il file nascosto .nojekyll. Non caricare ZIP, dati, backup, cartelle Xcode o node_modules nel repository.
-3. Per il primo passaggio, conservare l'URL già usato /Wallet-PRO/ e aggiornare prima nome, icona e contenuti visualizzati. Il pacchetto funziona anche sotto /lanna/. Rinominare il repository non reindirizza automaticamente l'URL del sito GitHub Pages: per un cambio immediato salvare i backup prima e pianificare il passaggio dei vecchi link senza usare un redirect come sostituto della migrazione.
-4. In Settings → Pages scegliere Deploy from a branch (main e /(root) se la radice è quella del sito), HTTPS e verificare la pagina in un profilo pulito. Non sovrapporre alla cieca le vecchie risorse: rimuovere dal nuovo ramo solo i file legacy effettivamente sostituiti, mantenendoli nella cronologia.
-5. Rollback: ripristinare il commit precedente senza cancellare i dati del browser; usare il backup pre-migrazione se il vecchio codice non legge l'archivio aggiornato.
+## Prima di aggiornare
 
-Guida GitHub per cambio repo: https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository
+1. Conserva il riferimento all'ultima versione funzionante, senza cancellare
+   repository, cronologia o dati del browser.
+2. Dalla radice del repository esegui:
+   ```sh
+   node manutenzione/aggiorna-cache.mjs
+   node manutenzione/aggiorna-cache.mjs --check
+   ```
+   Il comando mantiene allineati `index.html`, `sw.js` e gli hash delle
+   risorse, incluse le licenze. Non modifica gli archivi degli utenti.
+   Il secondo comando controlla senza scrivere. Ripetere il primo, a parità di
+   codice e risorse, non cambia il marcatore.
+3. Per una **nuova versione visibile**, aggiorna anche le note in
+   `manutenzione/sw-template`: la riga `LANNA_RELEASE_NOTES` deve essere JSON
+   su una riga e avere la stessa versione visibile. Non modificare la versione
+   o le note per una correzione tecnica.
+4. Pubblica i file sul ramo esistente insieme, senza caricare ZIP, dati,
+   backup, cartelle Xcode o `node_modules`. Dopo il deploy verifica che la
+   pagina e il service worker corrispondano alla stessa release; controlla la
+   mappa, il PDF e l'apertura offline. Un eventuale ripristino del codice non
+   deve cancellare o sostituire i dati del browser.
 
-## Notifiche e continuità con Wallet-PRO
-Gli avvisi all’apertura restano locali. Sul solo indirizzo pubblico originale https://marcellogambicchia-apps.github.io/Wallet-PRO/ Lanna usa gli stessi file OneSignal di Wallet-PRO 5.0.9, con App ID, URL e scope del worker già usati. L’SDK può contattare OneSignal su quel percorso; il permesso di notifica resta una scelta del visitatore. Su /lanna/ e in locale le Web Push non si attivano automaticamente.
-- Sul percorso originale non sostituire né eliminare OneSignalSDKWorker.js; sw.js rimane il worker offline separato.
-- Prima della produzione, controllare nell’account OneSignal nome/icona, URL di apertura dei messaggi, permessi, iscrizione e disiscrizione. Provare una notifica reale a un dispositivo di prova, non all’intera lista.
-- Se si cambia URL del worker, OneSignal raccomanda di mantenere il vecchio file online per almeno un anno: https://documentation.onesignal.com/docs/en/onesignal-service-worker
-- Il reset del bilancio non coincide con la revoca dei permessi di notifiche del browser.
+## Pacchetto sito e pacchetto collaudo
 
-## Manutenzione
-Il sito non richiede un passaggio di build. Se si cambiano file pubblici, ricalcolare le impronte del worker da questa radice con Node: node manutenzione/aggiorna-cache.mjs. Questo evita di pubblicare file e worker con hash discordanti. Pubblicare insieme tutte le risorse aggiornate. Il nuovo worker non tocca archivi locali e pulisce solo le proprie vecchie cache dello stesso percorso.
+Per produrre due cartelle distinte (la destinazione non deve già esistere):
 
-## Prima della pubblicazione
-- Completare il riscontro di attribuzioni e componenti effettivamente inclusi nel WASM OCR (OpenLibm è già segnalato nell'inventario licenze). Le risorse OCR e i testi di licenza originali sono inclusi per il collaudo; la revisione delle licenze resta distinta dai test tecnici.
-- Rivedere l'informativa per l'edizione web e i servizi di hosting; aggiornare i riferimenti a OneSignal prima del lancio sul percorso originale.
-- Verificare su Safari/iPhone reale l'installazione da schermata Home, i backup e il nuovo percorso. Nessun dato finanziario reale va inserito nei file di progetto o nella documentazione.
+```sh
+node manutenzione/prepara-pacchetti.mjs ../lanna-pacchetti
+```
 
-## Avviso «Aggiorna ora» su Lanna Web
-Per ogni release eseguire `node manutenzione/aggiorna-cache.mjs` e pubblicare nello stesso commit `index.html`, `sw.js` e tutte le risorse modificate. Il comando sincronizza l'identificativo dell'app e del worker offline. L'avviso compare in Lanna quando rileva una nuova versione online e si può chiudere. Non avvia OneSignal: l'invio delle notifiche remote resta manuale da GitHub Actions.
+- **sito/**: solo le risorse pubbliche. Il sito servito non richiede Node.
+- **collaudo/**: copia del sito da provare in isolamento, istruzioni e
+  materiale storico della vecchia prova Wi-Fi; non si pubblica.
+- Nella pubblicazione diretta da `main`, GitHub Pages esclude
+  `manutenzione/` tramite `_config.yml`. I moduli con nomi `trial` o
+  `test` importati dall'app sono parte della sincronizzazione reale: non
+  vanno rimossi per il solo nome.
+
+## Notifiche e privacy
+
+La configurazione OneSignal ufficiale è dedicata a Lanna, solo sul percorso
+`/Lanna/`. Non riutilizzare l'App ID di Wallet-PRO. Mantieni il worker
+`push/onesignal/OneSignalSDKWorker.js` e l'URL del vecchio worker alla radice
+per compatibilità. Gli avvisi locali, il service worker offline e «Aggiorna
+ora» sono separati dalle notifiche remote. Il workflow
+**Invia messaggio Lanna** è manuale e invia a tutti gli iscritti; non usarlo
+per un test.
+
+Per le attribuzioni: `licenze/Mappe.txt` e `licenze/TERZE-PARTI.txt`. La
+verifica finale delle dipendenze incluse nel motore OCR resta separata dai
+test tecnici. Non includere dati finanziari nei file del progetto.

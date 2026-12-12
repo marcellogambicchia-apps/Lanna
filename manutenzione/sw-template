@@ -1,7 +1,8 @@
+// LANNA_RELEASE_NOTES {"version":"1.1.4","it":["Aggiunta Mappa Movimenti: ora puoi chiedere a P.I.A. dove hai fatto acquisti e vederli sulla mappa.","Aggiunta la sincronizzazione con i tuoi dispositivi: aggiorna i movimenti sulla stessa rete Wi-Fi, anche senza Internet.","PIN facoltativo: puoi impostarlo in Opzioni → Aspetto e Sicurezza → Sicurezza."],"en":["Added the Transaction Map: ask P.I.A. where you shopped and see your purchases on the map.","Added device sync: update transactions on the same Wi-Fi network, even without Internet access.","Optional PIN: set it in Settings → Appearance and Security → Security."]}
 const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
 const absolute=p=>new URL(p,ROOT);
 const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
-const HOME=absolute('./index.html');
+const HOME=absolute('./index.html'), PLACE_INDEX='./assets/lanna-world-place-index.js';
 async function load(path) {
  const req=new Request(absolute(path),{cache:'reload',credentials:'same-origin',redirect:'error'}),res=await fetch(req);
  if(!res.ok||res.type==='opaque')throw Error('Risorsa non disponibile: '+path);
@@ -12,7 +13,7 @@ async function load(path) {
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- try{const outcomes=await Promise.allSettled(Object.keys(HASH).map(async p=>cache.put(absolute(p),await load(p))));
+ try{const outcomes=await Promise.allSettled(Object.keys(HASH).filter(p=>p!==PLACE_INDEX).map(async p=>cache.put(absolute(p),await load(p))));
  const bad=outcomes.find(x=>x.status==='rejected');if(bad)throw bad.reason;
  await self.skipWaiting();}catch(e){await caches.delete(CACHE);throw e;}
 })()));
