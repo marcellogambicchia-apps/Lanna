@@ -11,6 +11,16 @@
 .lsm-note {margin:0;color:var(--subtext,#596874);font-size:.84em;line-height:1.35;overflow-wrap:anywhere}
 .lsm-note:empty,.lsm-suggestion:empty {display:none}
 .lsm-dialog {padding:0;width:min(760px,calc(100% - 20px));max-width:none;max-height:calc(100dvh - 44px);border:1px solid var(--border,#80808042);border-radius:24px;color:var(--text,CanvasText);background:var(--card,var(--bg,Canvas));overflow:auto;overscroll-behavior:contain}
+/* Keep the map header below the status bar in the installed mobile web app. */
+@media (max-width: 900px) and (pointer: coarse) {
+  .lsm-dialog[aria-labelledby="lsm-title"] {
+    --lsm-top-gap: max(22px, calc(var(--lanna-top, env(safe-area-inset-top, 0px)) + 8px));
+    --lsm-bottom-gap: max(22px, calc(var(--lanna-bottom, env(safe-area-inset-bottom, 0px)) + 8px));
+    position: fixed;
+    inset-block: var(--lsm-top-gap) var(--lsm-bottom-gap);
+    max-height: calc(100dvh - var(--lsm-top-gap) - var(--lsm-bottom-gap));
+  }
+}
 .lsm-dialog::backdrop {background:#0b152a99}
 .lsm-panel {display:grid;gap:12px;padding:16px}
 .lsm-bar {display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
