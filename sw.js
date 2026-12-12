@@ -30,7 +30,7 @@ const HASH=Object.freeze({
   "./assets/lanna-web-push.js": "cefe55e919150647cd875359fc697a455aaf25d27092224847389e74d08d5816",
   "./assets/lanna-web.js": "a412eec12219a2a105d5c73be6a0565061bbf1128d4472b8e7b89ad1076e5212",
   "./assets/lanna-welcome-profile.mjs": "f51b9c61876782b4037da6ea6e72b37b2267345211e6a59eb06406fa550324e8",
-  "./assets/lanna-wifi-lab.css": "47ac79841296e4d2eb0579abfa45ba521c59ce803f55b4e3072b56cbe3c419f4",
+  "./assets/lanna-wifi-lab.css": "4b9721620e314c0f61f92ddc7c9e2aaeaff599607806b948230368d5bcdc125c",
   "./assets/lanna-wifi-lab.js": "d4aa8b3f859bdbcfa562b7714805ba8a4b15e6ee0eb7012d87846b0d65db2d9a",
   "./assets/lanna-wifi-pages.js": "50228e086a002b571dacd5e72c341ed8fe746031d9d49533d108921c2356f0a5",
   "./assets/lanna-world-place-index.js": "ce4bcce653f8398ecea45cdd44c9de2192f6070031f23fa7866ece0855e917f7",
@@ -41,7 +41,7 @@ const HASH=Object.freeze({
   "./assets/qrcode-generator-LICENSE.txt": "40e01104d7c960299753c0599d29547833dc5c8399d4ba976a511ef218878939",
   "./icon-192.png": "268f9be64d348b78bf444765097675b5290a15c163fcf5cdec8f82fcc9a40b81",
   "./icon-512.png": "9adf494fb4c9dee10bbd231b7403d47a8b69cbea7c4a554e3db594e71f6774b4",
-  "./index.html": "0881d0f571162e395a7494ec7664a03f8f69a0e30258af90041391e49ce7c744",
+  "./index.html": "882d5ece9913b01f56252c02836cf9a3056a90789e66b4e23eedbb0806a185b1",
   "./lanna-intro.mp4": "e85c4dcfe2e8d2f66f3c11abd6837bad8ca1dac0a4d91b7b7064e12918736479",
   "./licenze/GeoNames-citta-App-Test.txt": "99f83666801d287f4979e00a75cc3cc99211716aa2f796e21091d4a5767e4b70",
   "./licenze/Mappa-Comuni-App-Test.txt": "b03bfadb32f65c5d8895e17582423032eb33fd8165ae3048b9aecc3f02e4fc67",
@@ -78,7 +78,7 @@ const HASH=Object.freeze({
   "./vendor/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
   "./vendor/xlsx.full.min.js": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
 });
-const VERSION="6886cf030e53";
+const VERSION="36bbdfea3f8c";
 // LANNA_RELEASE_NOTES {"version":"1.1.4","it":["Aggiunta Mappa Movimenti: ora puoi chiedere a P.I.A. dove hai fatto acquisti e vederli sulla mappa.","Aggiunta la sincronizzazione con i tuoi dispositivi: aggiorna i movimenti sulla stessa rete Wi-Fi, anche senza Internet.","PIN facoltativo: puoi impostarlo in Opzioni → Aspetto e Sicurezza → Sicurezza."],"en":["Added the Transaction Map: ask P.I.A. where you shopped and see your purchases on the map.","Added device sync: update transactions on the same Wi-Fi network, even without Internet access.","Optional PIN: set it in Settings → Appearance and Security → Security."]}
 const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
 const absolute=p=>new URL(p,ROOT);

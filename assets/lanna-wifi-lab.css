@@ -72,12 +72,14 @@ body.dark .bank-summary-c .lwl-inline-status[data-connected]{color:#75d88d}
 #lannaDeviceSync [hidden]{display:none!important}
 #lannaDeviceSync .lds-title{margin:0;font-size:1.125rem;line-height:1.25}
 #lannaDeviceSync > .row-sub{margin:0;max-width:38ch;line-height:1.45}
-#lannaDeviceSync .lds-status {
-  margin:0;max-width:100%;padding:7px 12px;border-radius:16px;background:var(--pill-bg);
-  color:var(--text);font-size:.875rem;line-height:1.35;font-weight:600;
+#lannaDeviceSync .lds-connection {
+  margin:0;max-width:100%;padding:7px 12px;border-radius:999px;background:#fce5e6;
+  color:#872026;font-size:.875rem;line-height:1.35;font-weight:650;
 }
-#lannaDeviceSync .lds-status[data-lds-online]{background:#e2f5e9;color:#135931}
-body.dark #lannaDeviceSync .lds-status[data-lds-online]{background:#173e2a;color:#c1f3ce}
+#lannaDeviceSync .lds-connection[data-lds-online]{background:#e2f5e9;color:#135931}
+body.dark #lannaDeviceSync .lds-connection{background:#52262a;color:#ffced0}
+body.dark #lannaDeviceSync .lds-connection[data-lds-online]{background:#173e2a;color:#c1f3ce}
+#lannaDeviceSync .lds-instructions:empty,#lannaDeviceSync .lds-next-remember [role="status"]:empty{display:none}
 #lannaDeviceSync .lds-actions{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:10px;width:min(100%,360px)}
 #lannaDeviceSync .mini-btn{
   box-sizing:border-box;margin:0;width:100%;min-height:52px;padding:12px 16px;border:1px solid var(--border);
@@ -85,6 +87,8 @@ body.dark #lannaDeviceSync .lds-status[data-lds-online]{background:#173e2a;color
   font-family:inherit;font-weight:650;font-size:1rem;line-height:1.25;text-align:center;white-space:normal;
 }
 #lannaDeviceSync .mini-btn[data-lds-primary]{background:#0756ac;border-color:#0756ac;color:#fff}
+#lannaDeviceSync .mini-btn.lds-sync-action{background:#167443;border-color:#167443;color:#fff}
+#lannaDeviceSync .mini-btn.lds-undo-action{background:#a22229;border-color:#a22229;color:#fff}
 #lannaDeviceSync .mini-btn:disabled{opacity:.55;cursor:default}
 #lannaDeviceSync .lds-manual{
   display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--border);
@@ -97,3 +101,38 @@ body.dark #lannaDeviceSync .lds-status[data-lds-online]{background:#173e2a;color
 #lannaDeviceSync .mini-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 #lannaDeviceSync .lds-development{margin:0;padding:6px 12px;border-radius:999px;background:var(--pill-bg);color:var(--text);font-size:.875rem;line-height:1.35;font-weight:650}
+
+#lannaDeviceSync.lds-app-test-controls .lds-connection[data-lds-online] {
+  box-sizing:border-box;display:grid;place-items:center;
+  width:min(100%,360px);min-height:52px;padding:12px 16px;
+  border:1px solid #166c43;background:#166c43;color:#fff;
+  font-size:1rem;font-weight:650;line-height:1.25;text-align:center;
+}
+#lannaDeviceSync.lds-app-test-controls .lds-actions > .mini-btn.lds-disconnect {
+  background:#a92129;border-color:#a92129;color:#fff;
+}
+#lannaDeviceSync.lds-app-test-controls .mini-btn.lds-send-movements {
+  background:#0756ac;border-color:#0756ac;color:#fff;
+}
+
+#lannaDeviceSync.lds-app-test-controls .lds-send-review { display:grid;gap:12px; }
+#lannaDeviceSync.lds-app-test-controls .lds-send-review > :is(h3,p) { margin:0; }
+#lannaDeviceSync.lds-app-test-controls .lds-send-review .lds-review-actions {
+  align-items:center;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:10px;
+}
+#lannaDeviceSync.lds-app-test-controls .lds-send-review .mini-btn.lds-review-primary {
+  background:#166c43;border-color:#166c43;color:#fff;min-height:48px;
+}
+#lannaDeviceSync.lds-app-test-controls .lds-send-review .mini-btn.lds-review-cancel {
+  background:#a92129;border-color:#a92129;color:#fff;min-height:44px;font-size:.9375rem;
+}
+#lannaDeviceSync.lds-app-test-controls .lds-send-review > .mini-btn.lds-review-list {
+  margin:0;background:#e6f0ff;border-color:#d6e5fa;color:#075eb9;
+}
+
+#lannaDeviceSync.lds-app-test-controls .lds-review-box:not(.lds-send-review) .mini-btn:is(.lds-review-add,.lds-review-delete) {
+  background:#166c43;border-color:#166c43;color:#fff;
+}
+#lannaDeviceSync.lds-app-test-controls .lds-review-box:not(.lds-send-review) .mini-btn.lds-review-cancel {
+  background:#a92129;border-color:#a92129;color:#fff;
+}
