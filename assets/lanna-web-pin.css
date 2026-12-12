@@ -25,6 +25,8 @@ body.dark :is(#lannaWebPinGate,.lwp-settings-dialog,#lannaWebPinSettings){
 .lwp-field{box-sizing:border-box;min-height:48px;width:100%;border:1px solid var(--lwp-edge);border-radius:14px;background:var(--lwp-card);color:var(--lwp-text);padding:10px 13px;font:inherit;font-size:16px}
 #lannaWebPinGate input[inputmode=numeric]{text-align:center;letter-spacing:clamp(8px,2.7vw,15px);font-size:20px}
 .lwp-button{width:100%;min-height:48px;border-radius:999px;border:1px solid transparent;padding:8px 14px;font:inherit;font-size:16px;font-weight:700;line-height:1.25;color:#fff;background:var(--lwp-blue);cursor:pointer}
+#lannaLocalProfileSettings .lwp-button.primary{--lwp-blue:#0863cd}
+body.dark #lannaLocalProfileSettings .lwp-button.primary{--lwp-blue:#1268d2}
 .lwp-button.outline{color:var(--lwp-text);background:var(--lwp-card);border-color:var(--lwp-edge)}
 .lwp-button.subtle{color:#0863cd;background:transparent}
 body.dark .lwp-button.subtle{color:#8bc2ff}
