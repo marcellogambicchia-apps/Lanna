@@ -135,10 +135,7 @@
     ctx.fillStyle='rgba(12,27,48,.15)';ctx.fillRect(0,0,f.w,f.h);
     if(!points.length){ctx.font='700 23px system-ui';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(t('Nessuna posizione con coordinate','No locations with coordinates'),f.w/2,f.h/2);ctx.textAlign='left';}
     else labels(ctx,points,f,s);
-    const credit=anyImage?'Sentinel-2 cloudless · EOX / Copernicus':t('Sfondo satellitare non disponibile','Satellite basemap unavailable');
-    ctx.font='14px system-ui';const cw=ctx.measureText(credit).width+25;
-    rounded(ctx,f.w-cw,f.h-29,cw,29,6);ctx.fillStyle='#152a42';ctx.fill();ctx.fillStyle='#fff';ctx.fillText(credit,f.w-cw+12,f.h-10);
-    return c;
+    return {canvas:c,anyImage};
   }
   function render(report,map){
     const imagePages=[], scale=2;
@@ -163,7 +160,14 @@
       box(0,0,W,H,'#fff');box(0,0,W,7,blue);
       text('Lanna',M,53,17,700);text(report.title,M,93,28,700);
       text(report.subtitle,M,117,10,400,muted);
-      if(first){ctx.save();rounded(ctx,M,142,WIDTH,MAP_H,12);ctx.clip();ctx.drawImage(map,M,142,WIDTH,MAP_H);ctx.restore();y=404;}
+      if(first){
+        ctx.save();rounded(ctx,M,142,WIDTH,MAP_H,12);ctx.clip();ctx.drawImage(map.canvas,M,142,WIDTH,MAP_H);ctx.restore();
+        if(map.anyImage){
+          text('EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)',M,378,7.8,400,muted);
+          text('CC BY 4.0 · creativecommons.org/licenses/by/4.0/ · '+t('Immagine ritagliata e adattata','Imagery cropped and adapted'),M,389,7.8,400,muted);
+        }else text(t('Sfondo satellitare non disponibile','Satellite basemap unavailable'),M,378,8,400,muted);
+        y=407;
+      }
       else y=156;
       text(caption,M,y,17,700);text(t('TOTALE SPESO','TOTAL SPENT'),W-M,y,8,700,muted,true);y+=15;
     }
@@ -192,6 +196,7 @@
     return imagePages.map((p,i)=>{
       page=p;ctx=p.canvas.getContext('2d');line(M,779,W-M);
       text('Lanna · '+t('Mappa Movimenti','Transaction map'),M,800,8,400,muted);
+      if(report.countries.length)text('GeoNames · geonames.org · CC BY 4.0',M,812,8,400,muted);
       text((i+1)+' / '+imagePages.length,W-M,800,8,400,muted,true);
       return {url:p.canvas.toDataURL('image/jpeg',.91),width:p.canvas.width,height:p.canvas.height,textRuns:p.textRuns};
     });

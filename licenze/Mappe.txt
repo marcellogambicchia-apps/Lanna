@@ -1,0 +1,23 @@
+Fonti cartografiche di Lanna
+===========================
+
+Base satellitare e immagine offline del report
+EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH
+(Contains modified Copernicus Sentinel data 2016 & 2017).
+Versione EOxCloudless 2016, layer s2cloudless_3857.
+Creative Commons Attribuzione 4.0: https://creativecommons.org/licenses/by/4.0/
+Fonte: https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/
+Le immagini possono essere ritagliate, ridimensionate e composte nei PDF
+con i marcatori di Lanna. L’immagine offline è assets/lanna-map-report-world.jpg.
+
+Sovrapposizione stradale sulla mappa interattiva (overlay_bright_3857)
+Data © OpenStreetMap contributors: https://www.openstreetmap.org/copyright
+Open Database License 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+Rendering © EOX and MapServer: https://maps.eox.at/
+L’attuale PDF non incorpora questa sovrapposizione.
+
+Nomi geografici e coordinate indicative
+GeoNames: https://www.geonames.org/export/
+Creative Commons Attribuzione 4.0: https://creativecommons.org/licenses/by/4.0/
+I dati possono essere selezionati, normalizzati e arrotondati.
+Vedi GeoNames-citta-App-Test.txt e Mappa-Comuni-App-Test.txt per i dettagli.

@@ -614,14 +614,16 @@
     v.setAttribute('aria-label',t('Mappa satellitare con strade e punti delle spese','Satellite map with roads and spending markers'));
     const mapMessage=make('p',null,'lsm-note');mapMessage.setAttribute('role','status');
     const credit=make('div',null,'lsm-map-credit');
-    const attribution=make('a','© EOX / Copernicus');
-    attribution.href='https://maps.eox.at/';attribution.target='_blank';attribution.rel='noopener noreferrer';
-    attribution.title=t('Sentinel‑2 cloudless e MapServer. EOX riceve la zona inquadrata e l’indirizzo IP, non i dati dei movimenti.','Sentinel‑2 cloudless and MapServer. EOX receives the visible area and IP address, not transaction details.');
-    const osm=make('a','© OpenStreetMap');
-    osm.href='https://www.openstreetmap.org/copyright';osm.target='_blank';osm.rel='noopener noreferrer';
-    osm.setAttribute('aria-label','© OpenStreetMap contributors');
-    const geo=make('a','GeoNames');geo.href='https://www.geonames.org/export/';geo.target='_blank';geo.rel='noopener noreferrer';
-    credit.append(attribution,document.createTextNode(' · '),osm,document.createTextNode(' · '),geo);
+    function creditLink(label,href){
+      const a=make('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;
+    }
+    const attribution=creditLink('EOxCloudless','https://cloudless.eox.at/');
+    attribution.title=t('EOX riceve la zona inquadrata e l’indirizzo IP, non i dati dei movimenti.','EOX receives the visible area and IP address, not transaction details.');
+    const satelliteCredit=make('div');
+    satelliteCredit.append(attribution,document.createTextNode(' by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) · '),creditLink('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'));
+    const otherCredits=make('div');
+    otherCredits.append(creditLink('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright'),document.createTextNode(' · '),creditLink('Rendering © EOX / MapServer','https://maps.eox.at/'),document.createTextNode(' · '),creditLink('GeoNames','https://www.geonames.org/export/'));
+    credit.append(satelliteCredit,otherCredits);
     const retry=button(t('Ricarica','Reload'),()=>{satellite?.redraw();roads?.redraw();},'mini-btn lsm-map-retry');
     retry.hidden=true;
     mapHost.append(v,mapMessage,retry);
