@@ -544,20 +544,37 @@
       scope.textContent=scopeNames().filter(Boolean).join(' · ');
     }
     refreshCategories();
-    let reportOverlay=null;
-    const reportButton=button(t('Report PDF','PDF report'),()=>{
+    let reportOverlay=null,reportBusy=false;
+    const reportButton=button(t('Report PDF','PDF report'),async()=>{
+      if(reportBusy||reportOverlay)return;
       const visible=scopeRows().filter(({item})=>!cat.value||item.category===cat.value);
-      if(!visible.length||reportOverlay)return;
+      if(!visible.length)return;
+      const filters=[nearbyLabel,yearSelect.value?t('Anno ','Year ')+yearSelect.value:yearSelect.selectedOptions[0]?.textContent,monthFilter.select.selectedOptions[0]?.textContent,cat.selectedOptions[0]?.textContent,bankFilter.select.selectedOptions[0]?.textContent];
+      reportBusy=true;reportButton.disabled=true;
+      feedback.textContent=t('Preparazione del PDF…','Preparing the PDF…');
       try{
-        reportOverlay=globalThis.LannaMapReport.preview({
-          rows:visible.map(({item})=>{const place=effectiveMapPlace(item);return place?{...item,locationMapTest:place}:item;}),
-          filters:[...scopeNames(),cat.selectedOptions[0]?.textContent]
-        },{host:d,onClose:()=>{reportOverlay=null;panel.hidden=false;reportButton.focus();}});
-        panel.hidden=true;
+        const rows=visible.map(({item})=>{
+          const place=effectiveMapPlace(item), country=movementMapCountry(item,place);
+          const title=String(place?.name||'').trim();
+          let city=place?.city||'';
+          if(!city&&place?.precision!=='country'&&place?.precision!=='region'&&country){
+            const name=title.replace(/, [^,]+$/,'');
+            const local=bankCities.get(norm(name));
+            const candidate=(globalThis.LannaWorldCities?automaticIndex(country,globalThis.LannaWorldCities).get(norm(name)):null)||(country==='IT'?local:null);
+            if(candidate)city=candidate.name;
+          }
+          return {amount:item.amount,country,countryName:country?localCountryName(country):'',city,
+            point:Number.isFinite(place?.lat)&&Number.isFinite(place?.lng)?{lat:place.lat,lng:place.lng,name:city||title}:null};
+        });
+        reportOverlay=await globalThis.LannaMapReport.preview({rows,filters},
+          {host:d,isActive:()=>d.open&&d.isConnected,onClose:()=>{reportOverlay=null;panel.hidden=false;reportButton.focus();}});
+        if(reportOverlay)panel.hidden=true;
+        feedback.textContent='';
       }catch(_){
+        if(!d.isConnected)return;
         feedback.textContent=t('Non riesco a generare il PDF. Prova con un filtro più ristretto.','Could not generate the PDF. Try narrowing the filters.');
         feedback.focus({preventScroll:true});
-      }
+      }finally{reportBusy=false;reportButton.disabled=indexLoading||!scopeRows().some(({item})=>!cat.value||item.category===cat.value);}
     },'mini-btn lsm-primary lsm-pdf');
     const details=make('p',null,'lsm-note lsm-visually-hidden');details.setAttribute('role','status');
     const actions=make('div',null,'lsm-bulk');
@@ -765,7 +782,7 @@
       const countryOnly=labels.filter(r=>r.place.precision==='country').length;
       groups=townGroups(filtered,'',true);
       const proposals=groups.flatMap(g=>g.rows);
-      reportButton.disabled=indexLoading||!arr.length;
+      reportButton.disabled=reportBusy||indexLoading||!arr.length;
       const proposalIds=new Set(proposals.map(r=>r.idx));
       currentUnknown=arr.filter(r=>!r.place&&!proposalIds.has(r.idx));
       const missing=currentUnknown.length;
