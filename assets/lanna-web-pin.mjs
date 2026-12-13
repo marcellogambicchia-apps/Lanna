@@ -8,6 +8,11 @@ export function pinFocusDelta(panel,field,padding=12){
  if(field.top<panel.top+padding)return Math.floor(field.top-panel.top-padding);
  return 0;
 }
+// StorageEvent carries the actual browser key, not the virtual App Test key.
+export function isPinStorageEvent(event,store,isolated){
+ if(event.storageArea!==store)return false;
+ return event.key===null||event.key===(isolated?'lanna-app-test-v1:':'')+PIN_KEY;
+}
 if(typeof window!=='undefined'&&!window.Capacitor?.isNativePlatform?.())initialize();
 function initialize(){
  const html=document.documentElement;
@@ -97,7 +102,7 @@ function initialize(){
  }
  function forceLock(){
   let enabled=true;try{enabled=api.enabled();}catch{}
-  if(!enabled)return;
+  if(!enabled){if(html.classList.contains(lockedClass))reveal(lockGeneration);return;}
   lockGeneration++;
   html.classList.add(lockedClass);document.activeElement?.blur?.();dialog?.close();
   mask();lockBody.observe(document.body,{childList:true});
@@ -143,7 +148,7 @@ function initialize(){
   if(dialog?.open)return;
   const action={enable:t('Imposta PIN','Set PIN'),change:t('Cambia PIN','Change PIN'),question:t('Modifica recupero','Change recovery'),off:t('Disattiva PIN','Turn off PIN')};
   const d=el('dialog',null,document.body,'lwp-settings-dialog');d.dataset.lannaUserText='';dialog=d;d.setAttribute('aria-label',action[mode]);
-  heading(d,action[mode], mode==='enable'?t('Scegli un PIN di 6 cifre e come recuperarlo.','Choose a six-digit PIN and how to recover it.'):t('Per modificare il blocco serve il PIN attuale.','Enter your current PIN to change the lock.'));
+  heading(d,action[mode], mode==='enable'?t('Scegli un PIN di 6 cifre e come recuperarlo. Il PIN blocca la schermata, ma non cifra i dati salvati nel browser.','Choose a six-digit PIN and how to recover it. The PIN locks the screen but does not encrypt browser data.'):t('Per modificare il blocco serve il PIN attuale.','Enter your current PIN to change the lock.'));
   const f=form(d,async v=>{
    if(['enable','change'].includes(mode)&&v.get('pin')!==v.get('confirm')){error(f,t('I PIN non coincidono.','The PINs do not match.'));return;}
    const current=v.get('current');let ok;
@@ -182,10 +187,10 @@ function initialize(){
  }
  window.LannaWebPinUI=Object.freeze({mount});
  const settings=document.getElementById('lannaWebPinSettings');if(settings)mount(settings);
- window.addEventListener('storage',e=>{if(e.key===PIN_KEY||e.key===null){if(html.classList.contains(lockedClass)){lockGeneration++;showGate();}else forceLock();if(settingsHost)mount(settingsHost);}});
+ window.addEventListener('storage',e=>{if(isPinStorageEvent(e,localStorage,window.LannaAppTestIsolated===true)){forceLock();if(settingsHost)mount(settingsHost);}});
  window.addEventListener('pagehide',forceLock);
  window.addEventListener('pageshow',e=>{if(e.persisted)forceLock();});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)forceLock();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden||html.classList.contains(lockedClass))forceLock();});
  window.addEventListener('keydown',e=>{if(html.classList.contains(lockedClass)&&(!gate.contains(e.target)||e.key==='Escape')){e.preventDefault();e.stopImmediatePropagation();}},true);
  if(html.classList.contains(lockedClass))forceLock();
 }

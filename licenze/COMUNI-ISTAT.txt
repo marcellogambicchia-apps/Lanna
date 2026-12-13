@@ -1,0 +1,15 @@
+Comuni italiani — Analizza luoghi
+
+Dati ISTAT: denominazioni e sigle SITUAS (1 dicembre 2026);
+coordinate derivate dai confini amministrativi ISTAT (1 gennaio 2026).
+https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/
+https://www.istat.it/it/archivio/222527
+https://situas.istat.it/web/
+
+Fonte di estrazione: Lyubomyr Malay, Comuni, v2026.12.0, ItaDatasets.
+https://github.com/ItaDatasets/comuni/tree/d281096480656b5936d10b38fb4264b1d7657706
+data/comuni.csv, blob Git cec8dac74df23d965f41833e24eca65681cd0cfb.
+Solo i campi ISTAT municipality_name, municipality_name_alt, province_plate_number,
+latitude e longitude; coordinate arrotondate a quattro decimali e formato adattato.
+I punti rappresentano il centro approssimativo del territorio comunale, non indirizzi.
+Licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

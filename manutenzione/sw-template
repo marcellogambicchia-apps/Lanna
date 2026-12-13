@@ -1,8 +1,11 @@
-// LANNA_RELEASE_NOTES {"version":"1.1.4","it":["Aggiunta Mappa Movimenti: ora puoi chiedere a P.I.A. dove hai fatto acquisti e vederli sulla mappa.","Aggiunta la sincronizzazione con i tuoi dispositivi: aggiorna i movimenti sulla stessa rete Wi-Fi, anche senza Internet.","PIN facoltativo: puoi impostarlo in Opzioni → Aspetto e Sicurezza → Sicurezza."],"en":["Added the Transaction Map: ask P.I.A. where you shopped and see your purchases on the map.","Added device sync: update transactions on the same Wi-Fi network, even without Internet access.","Optional PIN: set it in Settings → Appearance and Security → Security."]}
+// LANNA_RELEASE_NOTES {"version":"1.3.0","it":["Archivio IndexedDB migliorato: le importazioni grandi non dipendono più dallo spazio di localStorage.","Mappa più precisa: analisi delle causali e salvataggio del comune senza coordinate del negozio.","Andamento stipendio unificato e lettura PDF/OCR ottimizzata, sempre sul dispositivo."],"en":["Improved IndexedDB archive: large imports no longer depend on localStorage capacity.","Improved map: description analysis and city saving without exact shop coordinates.","Combined salary trends and optimised PDF/OCR, still processed on device."]}
 const ROOT=new URL('./',self.registration.scope),PREFIX='lanna-web:'+encodeURIComponent(ROOT.pathname)+':',CACHE=PREFIX+VERSION;
 const absolute=p=>new URL(p,ROOT);
 const list=new Map(Object.keys(HASH).map(p=>[absolute(p).pathname,p]));
-const HOME=absolute('./index.html'), PLACE_INDEX='./assets/lanna-world-place-index.js';
+const HOME=absolute('./index.html');
+async function precache(paths,write,limit=4){
+ for(let i=0;i<paths.length;i+=limit){const results=await Promise.allSettled(paths.slice(i,i+limit).map(write));const failed=results.find(x=>x.status==='rejected');if(failed)throw failed.reason;}
+}
 async function load(path) {
  const req=new Request(absolute(path),{cache:'reload',credentials:'same-origin',redirect:'error'}),res=await fetch(req);
  if(!res.ok||res.type==='opaque')throw Error('Risorsa non disponibile: '+path);
@@ -13,12 +16,11 @@ async function load(path) {
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- try{const outcomes=await Promise.allSettled(Object.keys(HASH).filter(p=>p!==PLACE_INDEX).map(async p=>cache.put(absolute(p),await load(p))));
- const bad=outcomes.find(x=>x.status==='rejected');if(bad)throw bad.reason;
+ try{await precache(Object.keys(HASH).filter(p=>!['./assets/lanna-italy-municipalities.json','./assets/lanna-world-place-index.js'].includes(p)),async p=>cache.put(absolute(p),await load(p)));
  await self.skipWaiting();}catch(e){await caches.delete(CACHE);throw e;}
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- for(const key of await caches.keys())if(key!==CACHE&&key.startsWith(PREFIX))await caches.delete(key);
+ for(const key of await caches.keys())if(key!==CACHE&&key.startsWith(PREFIX)){try{await caches.delete(key);}catch(_){/* A failed cleanup must not prevent activation of the verified release. */}}
  await self.clients.claim();
 })()));
 async function range(response,value) {
@@ -38,7 +40,7 @@ self.addEventListener('fetch',event=>{
  if(!p)return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE),k=absolute(p);let hit=await cache.match(k);
-  if(!hit){try{hit=await load(p);await cache.put(k,hit.clone());}catch{return new Response('Risorsa non disponibile',{status:503});}}
+  if(!hit){try{hit=await load(p);}catch{return new Response('Risorsa non disponibile',{status:503});}try{await cache.put(k,hit.clone());}catch(_){/* The network response was integrity-verified; quota failure must not discard it. */}}
   const r=req.headers.get('Range');return r&&p.endsWith('.mp4')?range(hit,r):hit;
  })());
 });
@@ -60,4 +62,12 @@ self.addEventListener('notificationclick',event=>{
 
 self.addEventListener('message',event=>{
  if(event.data==='lanna-web-version'&&event.ports.length===1)event.ports[0].postMessage(VERSION);
+ if(event.data==='lanna-check-production-writer-v1'&&event.ports.length===1&&event.source?.id)event.waitUntil((async()=>{
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  const other=windows.filter(client=>{
+   const url=new URL(client.url);
+   return client.id!==event.source.id&&url.origin===ROOT.origin&&url.pathname.startsWith(ROOT.pathname);
+  }).length;
+  event.ports[0].postMessage({version:VERSION,other});
+ })());
 });

@@ -32,14 +32,14 @@
  if(!/^[a-f0-9]{12}$/.test(current??'')||window.Capacitor?.isNativePlatform?.())return;
  const root=new URL('./',location.href), worker=new URL('sw.js',root);
  const demo=false;
- let remote=demo?'preview':'', dismissed='', checking=false, updating=false, failure=false;
+ let remote=demo?'preview':'', dismissed='', checking=false, updating=false, failure=false, failureReason='';
  let notes=null;
  function releaseNotes(source){
    const line=source.match(/^\/\/ LANNA_RELEASE_NOTES ([^\r\n]{1,2048})$/m)?.[1];
    if(!line)return null;
    try{
      const p=JSON.parse(line);
-     if(typeof p?.version!=='string'||!/^\d+\.\d+\.\d+T?$/.test(p.version))return null;
+     if(typeof p?.version!=='string'||!/^\d+\.\d+\.\d+T?(?: R\d+(?:\.\d+)*)?$/.test(p.version))return null;
      const list=key=>Array.isArray(p[key])?p[key].filter(x=>typeof x==='string'&&x.trim()&&x.length<=160).slice(0,3):[];
      return {version:p.version,it:list('it'),en:list('en')};
    }catch{return null;}
@@ -67,7 +67,7 @@
  function render(){
    const en=document.documentElement.lang==='en';
    label.textContent=demo?(en?'Preview · '+notes.version:'Anteprima · '+notes.version):(notes?(en?'Version ':'Versione ')+notes.version:'Lanna');
-   message.textContent=failure?(en?'Update not ready. Try again shortly.':'Aggiornamento non pronto. Riprova tra poco.'):(en?'New version available':'Nuova versione disponibile');
+   message.textContent=failure?(failureReason==='draft'?(en?'Close editors and send or clear the chat draft before updating.':'Chiudi le schede di modifica e invia o svuota il testo in chat prima di aggiornare.'):(en?'Update not ready. Try again shortly.':'Aggiornamento non pronto. Riprova tra poco.')):(en?'New version available':'Nuova versione disponibile');
    const entries=notes?.[en?'en':'it']??[];
    improvements.replaceChildren(...entries.map(entry=>{const li=document.createElement('li');li.textContent=entry;return li;}));
    improvements.hidden=!entries.length;
@@ -91,7 +91,7 @@
      if(!response.ok)return;
      const source=await response.text();
      const version=source.match(/^const VERSION="([a-f0-9]{12})";$/m)?.[1];
-     if(version){if(remote!==version)failure=false;remote=version;notes=releaseNotes(source);render();}
+     if(version){if(remote!==version){failure=false;failureReason='';}remote=version;notes=releaseNotes(source);render();}
    }catch{}finally{clearTimeout(timeout);checking=false;}
  }
  function activeVersion(active){
@@ -105,29 +105,47 @@
    });
  }
  close.onclick=()=>{dismissed=remote;render();};
+ function updateBlockedR7(doc){
+   const classes=doc.documentElement.classList;
+   return classes.contains('lanna-startup')||classes.contains('lanna-preauth')||classes.contains('lanna-web-pin-locked')||
+     !!doc.querySelector('#addModal.open,.modal-backdrop.open,.bank-overlay-c,.w93-editor,.lwp-settings-dialog,.e71-tutorial-layer,#lannaNativeLock.active,#lannaPrimaryFault')||
+     !!doc.getElementById('lannaPaInput')?.value?.trim();
+ }
+ async function waitUpdateR7(reg,service,workerURL,target,versionOf,now=()=>Date.now(),pause=ms=>new Promise(r=>setTimeout(r,ms))){
+   const deadline=now()+12000;
+   while(now()<deadline){
+     const active=reg.active,control=service.controller;
+     if(active?.scriptURL===workerURL&&control?.scriptURL===workerURL&&await versionOf(active)===target&&await versionOf(control)===target)return true;
+     if(control&&control.scriptURL!==workerURL)throw Error('different controller');
+     await pause(200);
+   }
+   throw Error('version not activated');
+ }
+ async function boundedUpdateR7(work,ms){let timer;try{return await Promise.race([Promise.resolve().then(work),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),ms);})]);}finally{clearTimeout(timer);}}
  apply.onclick=async()=>{
    if(updating||!remote)return;
    if(demo){dismissed=remote;render();return;}
    const target=remote;
-   updating=true;failure=false;render();
+   updating=true;failure=false;failureReason='';render();
    try{
-     if(!navigator.onLine)throw Error('offline');
-     const reg=await navigator.serviceWorker?.getRegistration(root.href);
-     if(reg?.scope===root.href&&[reg.active,reg.waiting,reg.installing].some(s=>s?.scriptURL===worker.href)){
-       if(await activeVersion(reg.active)!==target){
-         await Promise.race([reg.update(),new Promise((_,no)=>setTimeout(()=>no(Error('timeout')),12000))]);
-         const deadline=Date.now()+10000;
-         for(;;){
-           if(await activeVersion(reg.active)===target)break;
-           if(Date.now()>deadline)throw Error('version not activated');
-           await new Promise(resolve=>setTimeout(resolve,200));
-         }
-       }
-       if(navigator.serviceWorker.controller&&await activeVersion(navigator.serviceWorker.controller)!==target)throw Error('controller not ready');
-     }else if(navigator.serviceWorker?.controller){throw Error('different controller');}
-     // Same URL, origin and app scope; no clearing of transactions or settings.
+     if(updateBlockedR7(document))throw Error('draft');
+     if(!navigator.onLine||!navigator.serviceWorker)throw Error('offline');
+     const archive=window.LannaDBPrimary;
+     if(!archive?.canWrite||typeof archive.flush!=='function'||typeof archive.check!=='function')throw Error('archive unavailable');
+     await boundedUpdateR7(()=>archive.flush(),12000);if(!await boundedUpdateR7(()=>archive.check(),12000))throw Error('archive not verified');
+     const service=navigator.serviceWorker;
+     let reg=await boundedUpdateR7(()=>service.getRegistration(root.href),8000);
+     if(!reg)reg=await boundedUpdateR7(()=>service.register(worker,{scope:root.pathname,updateViaCache:'none'}),12000);
+     if(reg?.scope!==root.href||![reg.active,reg.waiting,reg.installing].some(s=>s?.scriptURL===worker.href))throw Error('different registration');
+     if(service.controller&&service.controller.scriptURL!==worker.href)throw Error('different controller');
+     if(await activeVersion(reg.active)!==target)await boundedUpdateR7(()=>reg.update(),12000);
+     await waitUpdateR7(reg,service,worker.href,target,activeVersion);
+     if(updateBlockedR7(document))throw Error('draft');
+     if(!archive.canWrite)throw Error('archive unavailable');
+     await boundedUpdateR7(()=>archive.flush(),12000);if(!await boundedUpdateR7(()=>archive.check(),12000))throw Error('archive not verified');
+     if(updateBlockedR7(document))throw Error('draft');
      location.reload();
-   }catch{updating=false;failure=true;render();}
+   }catch(error){updating=false;failure=true;failureReason=error?.message==='draft'?'draft':'';render();}
  };
  window.addEventListener('pageshow',check);
  window.addEventListener('online',check);
